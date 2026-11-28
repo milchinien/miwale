@@ -677,6 +677,8 @@ export function kontenBauen(optionen) {
   const handler = handlerAus(verarbeiten, { herkunft: optionen.herkunft });
   handler.wer = wer;
   handler.nameVon = nameVon;
+  // Gesperrte Konten verschwinden auch aus der Suche des Flaggen-Atlas.
+  handler.istGesperrt = (id) => !!kontoVonId(id)?.gesperrt;
   // Konto zu einem Namen (ohne Gross-/Kleinschreibung), fuer oeffentliche Profile.
   handler.idVon = (name) => {
     const k = speicher.konten.find((x) => x.name.toLowerCase() === String(name).toLowerCase());
