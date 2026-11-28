@@ -10,6 +10,7 @@ import { verwaltungBauen } from '../server/verwaltung.mjs';
 import { adminSchutz } from '../server/gemeinsam.mjs';
 import { studioBauen } from '../server/studio.mjs';
 import { postBauen } from '../server/post.mjs';
+import { atlasBauen } from '../server/atlas.mjs';
 import { spieleAusKatalog, KATALOG } from '../server/bewertungen.mjs';
 import { existsSync, statSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
@@ -111,14 +112,15 @@ export function diensteDev() {
         },
         // Lokal ohne Mail-Versand: E-Mail-Konten gelten sofort als bestaetigt.
         email: { aktiv: true, post: { aktiv: () => false, schicken: async () => ({}) } },
-        beimLoeschen: (id) => { bewertungen.kontoLoeschen(id); ideen.kontoLoeschen(id); profil.kontoLoeschen(id); studioRef.studio.kontoLoeschen(id); },
-        datenVon: (id) => ({ bewertungen: bewertungen.kontoDaten(id), ...ideen.kontoDaten(id), profil: profil.kontoDaten(id), studio: studioRef.studio.kontoDaten(id) }),
+        beimLoeschen: (id) => { bewertungen.kontoLoeschen(id); ideen.kontoLoeschen(id); profil.kontoLoeschen(id); studioRef.studio.kontoLoeschen(id); atlas.kontoLoeschen(id); },
+        datenVon: (id) => ({ bewertungen: bewertungen.kontoDaten(id), ...ideen.kontoDaten(id), profil: profil.kontoDaten(id), studio: studioRef.studio.kontoDaten(id), flaggenAtlas: atlas.kontoDaten(id) }),
       });
       const bewertungen = anwendungBauen({ ...optionen, konten, weitereSpiele: () => studioRef.studio.liveIds(), beiBewertung: (id, spiel) => profil.ereignis(id, 'bewertung', spiel) });
       const ideen = ideenBauen({ ...optionen, konten, beiIdee: (id, idee) => profil.ereignis(id, 'idee', idee) });
       // Lokal sofort schreiben, damit man Aenderungen in der Datei sieht und ein Neustart nichts verliert.
       const profil = profilBauen({ ...optionen, konten, verzoegerungMs: 200, weitereSpiele: () => studioRef.studio.liveIds() });
       const stimmen = stimmenBauen(optionen);
+      const atlas = atlasBauen({ ...optionen, konten });
       const jam = jamBauen(optionen);
       // Studio: lokal auch ohne eigene Spiele-Adresse (lokal: true).
       const studio = studioBauen({
@@ -141,6 +143,7 @@ export function diensteDev() {
         if (pfad === '/api/ideen' || pfad.startsWith('/api/ideen/')) return ideen(req, res);
         if (pfad === '/api/stimmen' || pfad.startsWith('/api/stimmen/')) return stimmen(req, res);
         if (pfad === '/api/profil' || pfad.startsWith('/api/profil/')) return profil(req, res);
+        if (pfad === '/api/atlas' || pfad.startsWith('/api/atlas/')) return atlas(req, res);
         if (pfad === '/api/jam' || pfad.startsWith('/api/jam/')) return jam(req, res);
         if (pfad === '/api/studio' || pfad.startsWith('/api/studio/')) return studio(req, res);
         if (pfad === '/api/verwaltung' || pfad.startsWith('/api/verwaltung/')) return verwaltung(req, res);
