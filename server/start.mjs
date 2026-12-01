@@ -21,6 +21,7 @@ import { minecraftBauen } from "./minecraft.mjs";
 import { verwaltungBauen } from "./verwaltung.mjs";
 import { studioBauen } from "./studio.mjs";
 import { postBauen } from "./post.mjs";
+import { atlasBauen } from "./atlas.mjs";
 
 const port = Number(process.env.BEWERTUNGEN_PORT || 8081);
 const ordner = process.env.BEWERTUNGEN_ORDNER || "/data";
@@ -74,8 +75,8 @@ const konten = kontenBauen({
   anbieter,
   // Anmelden mit E-Mail und Passwort: dieselbe Regel wie Discord/Google.
   email: { aktiv: spieleGetrennt, post },
-  beimLoeschen: (id) => { bewertungen.kontoLoeschen(id); ideen.kontoLoeschen(id); profil.kontoLoeschen(id); studio.kontoLoeschen(id); },
-  datenVon: (id) => ({ bewertungen: bewertungen.kontoDaten(id), ...ideen.kontoDaten(id), profil: profil.kontoDaten(id), studio: studio.kontoDaten(id) })
+  beimLoeschen: (id) => { bewertungen.kontoLoeschen(id); ideen.kontoLoeschen(id); profil.kontoLoeschen(id); studio.kontoLoeschen(id); atlas.kontoLoeschen(id); },
+  datenVon: (id) => ({ bewertungen: bewertungen.kontoDaten(id), ...ideen.kontoDaten(id), profil: profil.kontoDaten(id), studio: studio.kontoDaten(id), flaggenAtlas: atlas.kontoDaten(id) })
 });
 const festeSpiele = spieleAusKatalog(process.env.BEWERTUNGEN_KATALOG || KATALOG);
 // Studio (/api/studio/): Builds nur mit eigener Spiele-Adresse -- fremder Code
@@ -100,6 +101,19 @@ const jam = jamBauen({ ...gemeinsam, ...(process.env.JAM_KATALOG ? { katalog: pr
 // Statistiken des Minecraft-Servers (miwale.com/minecraft/statistics); der Stand kommt vom Panel auf dem PC.
 const minecraft = minecraftBauen({ ...gemeinsam, schluessel: process.env.MINECRAFT_TOKEN || "" });
 
+// Spielerprofile des Flaggen-Atlas (miwale.com/atlas/). Meldungen gehen an dieselben
+// Empfaenger wie neue Einreichungen.
+const atlas = atlasBauen({
+  ...gemeinsam,
+  konten,
+  beiMeldung: (name, grund) => {
+    if (meldungAn.length) post.schicken({
+      an: meldungAn, art: "meldung", betreff: "miwale: Atlas-Profil gemeldet",
+      text: "Das Profil \"" + name + "\" wurde gemeldet (" + grund + "). Pruefen: " + adresse + "/admin/#atlas\n"
+    });
+  }
+});
+
 const unter = (url, basis) => url === basis || url.startsWith(basis + "/") || url.startsWith(basis + "?");
 
 http.createServer((req, res) => {
@@ -110,6 +124,7 @@ http.createServer((req, res) => {
   if (unter(req.url, "/api/jam")) return jam(req, res);
   if (unter(req.url, "/api/minecraft")) return minecraft(req, res);
   if (unter(req.url, "/api/studio")) return studio(req, res);
+  if (unter(req.url, "/api/atlas")) return atlas(req, res);
   if (unter(req.url, "/api/verwaltung")) return verwaltung(req, res);
   return bewertungen(req, res);
 }).listen(port, "127.0.0.1", () => console.log("Dienste auf 127.0.0.1:" + port));

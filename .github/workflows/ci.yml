@@ -50,7 +50,7 @@ jobs:
           node --check public/sdk/miwale.js
           node --check public/jam/jam.js
           node --check public/minecraft/statistics/statistik.js
-          node --test tools/bewertungen.test.mjs tools/ideen.test.mjs tools/konten.test.mjs tools/styles.test.mjs tools/stimmen.test.mjs tools/seiten.test.mjs tools/profil.test.mjs tools/jam.test.mjs tools/minecraft.test.mjs
+          node --test tools/bewertungen.test.mjs tools/ideen.test.mjs tools/konten.test.mjs tools/styles.test.mjs tools/stimmen.test.mjs tools/seiten.test.mjs tools/profil.test.mjs tools/jam.test.mjs tools/minecraft.test.mjs tools/atlas.test.mjs
           node -e 'global.window={}; require("./shop/spiele.js"); require("./shop/spiele-auto.js"); const s=window.MIWALE_SPIELE; if(!s.length) throw 1; for (const x of s) for (const l of ["en","de"]) if(!x.texte[l].kurz) throw new Error(x.id+" "+l)'
           test -d _ds
           test -d assets
@@ -225,6 +225,17 @@ jobs:
             test "$(status "$pfad")" = 200 || { echo "$pfad: $(status "$pfad")"; exit 1; }
           done
           grep -q 'shop/shop.js' <<< "$(curl -fsS http://127.0.0.1:8080/u/Tester_Eins)"
+          # Flaggen-Atlas hinter nginx: App samt Offline-Dateien, Manifest mit
+          # passendem Typ; die Profile sind ohne Konto nur lesbar.
+          for pfad in /atlas/ /atlas/sw.js /atlas/manifest.webmanifest /atlas/icons/icon-512.png /api/atlas/suche; do
+            test "$(status "$pfad")" = 200 || { echo "$pfad: $(status "$pfad")"; exit 1; }
+          done
+          curl -sSI http://127.0.0.1:8080/atlas/manifest.webmanifest | tr -d '\r' | grep -qi '^content-type: application/manifest+json'
+          grep -q '"treffer":\[\]' <<< "$(curl -fsS http://127.0.0.1:8080/api/atlas/suche)"
+          test "$(status /api/atlas/ich)" = 401
+          test "$(status /api/atlas/u/niemand)" = 404
+          test "$(status /api/atlas/admin/meldungen)" = 503
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X PUT -H 'Origin: https://evil.example' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8080/api/atlas/ich)" = 403
           # Link-Vorschauen und Suchmaschinen: jede Spielseite bringt ihre eigene
           # Vorschau und den Text schon im HTML mit (kein JS noetig).
           for id in dropfall wavebreaker chromatic timberline-idle; do

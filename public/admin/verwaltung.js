@@ -293,11 +293,49 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Gemeldete Profile des Flaggen-Atlas
+  // ---------------------------------------------------------------------------
+  const ATLAS_API = "/api/atlas/admin/";
+  const ATLAS_GRUND = { foto: "Foto", text: "Bio-Text", name: "Name" };
+
+  async function atlasZeigen() {
+    const { profile } = await rufen("meldungen", { basis: ATLAS_API });
+    const tun = async (konto, aktion, frage, fertig) => {
+      if (frage && !confirm(frage)) return;
+      try {
+        await rufen("profil/" + konto, { basis: ATLAS_API, methode: "PUT", koerper: { aktion } });
+        toast(fertig);
+        await atlasZeigen();
+      } catch (e) { if (e.message !== "abgemeldet") toast(fehlerText(e), true); }
+    };
+    const knopf = (text, onclick, gefahr) => el("button", { type: "button", class: gefahr ? "gefahr" : null, on: { click: onclick } }, text);
+    $("atlasListe").replaceChildren(...(profile.length ? profile.map((p) => {
+      const gruende = Object.entries(p.meldungen.reduce((z, m) => ({ ...z, [m.grund]: (z[m.grund] || 0) + 1 }), {}))
+        .map(([g, n]) => (ATLAS_GRUND[g] || g) + ": " + n).join(" · ");
+      // Fotos kommen als Daten-Adresse mit, auch verborgene
+      const foto = typeof p.foto === "string" && p.foto.startsWith("data:image/jpeg;base64,") ? el("img", { src: p.foto, alt: "Gemeldetes Profilfoto", width: "160", height: "160" }) : null;
+      return el("div", { class: "karte" },
+        el("h2", {}, p.name || p.konto),
+        el("p", { class: "klein" }, (gruende || "keine offenen Meldungen") + (p.versteckt ? " · Foto verborgen" : "") + (p.fotoVerboten ? " · Foto-Upload gesperrt" : "") + (p.oeffentlich ? " · öffentlich" : " · privat")),
+        foto,
+        p.bio ? el("p", {}, p.bio) : null,
+        el("div", { class: "zeile" },
+          knopf("In Ordnung", () => tun(p.konto, "freigeben", "", "Meldungen erledigt.")),
+          p.foto ? knopf("Foto löschen", () => tun(p.konto, "foto-loeschen", "Foto von „" + p.name + "“ löschen?", "Foto gelöscht."), true) : null,
+          p.fotoVerboten
+            ? knopf("Upload wieder erlauben", () => tun(p.konto, "foto-erlauben", "", "Upload erlaubt."))
+            : knopf("Foto-Upload sperren", () => tun(p.konto, "foto-verbieten", "„" + p.name + "“ darf dann keine Fotos mehr hochladen. Fortfahren?", "Upload gesperrt."), true),
+          p.bio ? knopf("Bio löschen", () => tun(p.konto, "text-loeschen", "Bio löschen?", "Bio gelöscht."), true) : null,
+          p.oeffentlich ? knopf("Profil verstecken", () => tun(p.konto, "verstecken", "Profil auf privat setzen?", "Profil ist jetzt privat."), true) : null));
+    }) : [el("p", { class: "klein" }, "Keine Meldungen.")]));
+  }
+
+  // ---------------------------------------------------------------------------
   // Reiter und Adressen
   // ---------------------------------------------------------------------------
   const REITER = {
     einreichungen: "b-einreichungen", spiele: "b-spiele", seite: "b-seite", admins: "b-admins", postausgang: "b-postausgang",
-    bewertungen: "bereich", requests: "ideenBereich", konten: "kontenBereich"
+    bewertungen: "bereich", requests: "ideenBereich", konten: "kontenBereich", atlas: "b-atlas"
   };
   let aktuell = "";
 
@@ -319,6 +357,7 @@
     else if (reiter === "seite") fehlerAuffangen(seiteZeigen());
     else if (reiter === "admins") fehlerAuffangen(adminsZeigen());
     else if (reiter === "postausgang") fehlerAuffangen(postZeigen());
+    else if (reiter === "atlas") fehlerAuffangen(atlasZeigen());
     else fehlerAuffangen(altLaden());
     if (neu) window.scrollTo(0, 0);
   }

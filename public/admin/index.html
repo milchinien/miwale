@@ -40,6 +40,7 @@
     <a href="#bewertungen" data-reiter="bewertungen">Bewertungen</a>
     <a href="#requests" data-reiter="requests">Game Requests</a>
     <a href="#konten" data-reiter="konten">Konten</a>
+    <a href="#atlas" data-reiter="atlas">Atlas-Profile</a>
   </nav>
 </header>
 
@@ -314,6 +315,11 @@
     <p id="kontenMeldung" class="klein" role="status" aria-live="polite"></p>
     <div id="kontenListe" class="liste"></div>
   </div>
+  <!-- Gemeldete Spielerprofile des Flaggen-Atlas (server/atlas.mjs). -->
+  <section id="b-atlas" class="bereich" hidden>
+    <p class="klein">Gemeldete Profile des Flaggen-Atlas. Ab 3 verschiedenen Meldungen ist ein Foto verborgen, bis du entschieden hast.</p>
+    <div id="atlasListe" class="liste"></div>
+  </section>
 </main>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

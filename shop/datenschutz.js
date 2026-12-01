@@ -6,7 +6,7 @@
   const TEXTE = {
     en: {
       titel: "Privacy policy",
-      stand: "Last updated: October 2026",
+      stand: "Last updated: November 2026",
       abschnitte: [
         ["Who is responsible", [
           "Michel Waggoner, contact: michi.waggoner@gmail.com. Write to this address for any question about your data or to use your rights."
@@ -24,17 +24,29 @@
           "Legal basis: providing the feature you use (Art. 6(1)(b) GDPR). They stay until you delete them, delete your account, or we remove them."
         ]],
         ["Account and sign-in with Discord or Google", [
-          "Writing reviews and sending game requests needs an account. You sign in with Discord or Google; we never see a password.",
+          "Writing reviews and sending game requests needs an account. You sign in with Discord or Google, where we never see your password, or with email and password (see below).",
           "When you click \"Continue with Discord/Google\", you go to their website, and their privacy policy applies there. We ask them only for a user ID (Discord: \"identify\", Google: \"openid\") — no email address, no real name, no friends list. Discord and Google may process data in the USA.",
           "We store: the name you pick, when you signed up and last visited, that you confirmed being at least 13, and a scrambled form of the ID (keyed hash) so we recognise you next time. We can't turn it back into your Discord or Google account.",
           "To keep you signed in, we set one cookie (sign-in session, 30 days after your last visit) and during sign-in two short-lived ones. They are strictly necessary, so no consent banner is needed. There are no tracking or advertising cookies.",
           "Legal basis: Art. 6(1)(b) GDPR. You need to be at least 13 years old to create an account."
+        ]],
+        ["Account with email and password", [
+          "If email sign-up is offered, you can create an account with an email address instead. We store your email address, a salted hash of your password (never the password itself), the name you pick, when you signed up and last visited, whether you confirmed the address, and that you confirmed being at least 13. Others never see your email address.",
+          "We use the address to confirm your account, to reset your password and for messages about your account or your submissions. These emails are sent through a mail provider. Confirmation and reset links work once and for a limited time; we only keep a checksum of them.",
+          "Legal basis: Art. 6(1)(b) GDPR. Downloading your data includes the address; deleting your account deletes it."
         ]],
         ["Profile, playtime and pearls", [
           "With an account you also get a profile. It stores: how long you played each game (counted only while the game window is open and the tab is visible), the achievements you unlocked, your level, your pearl balance and its history, the items you bought or picked (avatar, frame, banner, name style, title, accent colour), the achievements you show on your profile, your visit streak, and your privacy settings. We also keep which game page you reviewed and how many game requests you sent, only to pay out pearls once.",
           "Your public profile (/u/your-name) shows your name, avatar and other looks, level, achievements and the showcase. Your playtime is private unless you switch on \"Show my playtime\"; your pearl balance and history are never shown to others. You can hide your profile completely in the profile settings. Search engines are asked not to list profiles.",
           "Playtime is reported by your browser about every 30 seconds while a game window is open. It is only used for your profile, your pearls and achievements — not for advertising and not passed on. Pearls cannot be bought with money.",
           "Legal basis: providing the feature you use (Art. 6(1)(b) GDPR). Your profile is part of your account: downloading your data includes it, deleting your account deletes it."
+        ]],
+        ["Flag Atlas player profiles", [
+          "The Flag Atlas (/atlas/) has its own player profile for signed-in accounts. Playing needs no account; your progress stays in your browser.",
+          "If you use the profile, we store: your short bio, your profile picture (built from flags and colours, or a photo you upload), your favourite flag, your privacy setting and a summary of your game statistics (level, XP, streaks, accuracy, learned and mastered flags per continent, best flag, achievements, mini game highscores, daily challenge results). The app sends this summary again when it changes, as long as the profile is linked on that device.",
+          "Your profile is private until you switch it to public. Only public profiles appear in the search, and everyone can then see them together with your account name. You can make it private again or delete it at any time without deleting your account.",
+          "Uploaded photos are re-encoded in your browser; the server also removes metadata such as location. Signed-in users can report profiles. A reported photo may be hidden until we have checked it, and we may remove content or disable photo uploads.",
+          "Legal basis: providing the feature you use (Art. 6(1)(b) GDPR); handling reports: our legitimate interest in a safe site (Art. 6(1)(f) GDPR). Downloading your data includes this profile; deleting your account deletes it."
         ]],
         ["Blocking", [
           "Accounts that break the rules can be blocked. If a blocked account is deleted, we keep only its scrambled ID, so it can't simply sign up again (Art. 6(1)(f) GDPR)."
@@ -50,7 +62,7 @@
     },
     de: {
       titel: "Datenschutzerklärung",
-      stand: "Stand: Oktober 2026",
+      stand: "Stand: November 2026",
       abschnitte: [
         ["Verantwortlich", [
           "Michel Waggoner, Kontakt: michi.waggoner@gmail.com. An diese Adresse kannst du dich mit allen Fragen zu deinen Daten wenden und deine Rechte geltend machen."
@@ -68,17 +80,29 @@
           "Rechtsgrundlage: Bereitstellung der Funktion, die du nutzt (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben, bis du sie löschst, dein Konto löschst oder wir sie entfernen."
         ]],
         ["Konto und Anmeldung mit Discord oder Google", [
-          "Zum Schreiben von Bewertungen und für Game Requests brauchst du ein Konto. Du meldest dich mit Discord oder Google an; ein Passwort sehen wir nie.",
+          "Zum Schreiben von Bewertungen und für Game Requests brauchst du ein Konto. Du meldest dich mit Discord oder Google an, wobei wir dein Passwort nie sehen, oder mit E-Mail und Passwort (siehe unten).",
           "Klickst du auf „Weiter mit Discord/Google“, landest du auf deren Seite, und dort gilt deren Datenschutzerklärung. Wir fragen dort nur eine Nutzerkennung ab (Discord: „identify“, Google: „openid“) – keine E-Mail-Adresse, keinen echten Namen, keine Freundesliste. Discord und Google verarbeiten Daten unter Umständen in den USA.",
           "Wir speichern: den Namen, den du wählst, wann du dich angemeldet hast und zuletzt da warst, dass du bestätigt hast, mindestens 13 zu sein, und eine verschlüsselte Form der Kennung (Hash mit geheimem Schlüssel), damit wir dich wiedererkennen. Daraus lässt sich dein Discord- oder Google-Konto nicht zurückrechnen.",
           "Damit du angemeldet bleibst, setzen wir ein Cookie (Sitzung, 30 Tage nach deinem letzten Besuch) und während der Anmeldung zwei kurzlebige. Sie sind technisch notwendig, darum braucht es keinen Cookie-Banner. Tracking- oder Werbe-Cookies gibt es nicht.",
           "Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Ein Konto kannst du ab 13 Jahren anlegen."
+        ]],
+        ["Konto mit E-Mail und Passwort", [
+          "Wird die Anmeldung mit E-Mail angeboten, kannst du dein Konto stattdessen mit einer E-Mail-Adresse anlegen. Wir speichern deine E-Mail-Adresse, einen gesalzenen Hash deines Passworts (nie das Passwort selbst), den Namen, den du wählst, wann du dich angemeldet hast und zuletzt da warst, ob du die Adresse bestätigt hast und dass du bestätigt hast, mindestens 13 zu sein. Andere sehen deine E-Mail-Adresse nie.",
+          "Wir nutzen die Adresse, um dein Konto zu bestätigen, dein Passwort zurückzusetzen und für Nachrichten zu deinem Konto oder deinen Einreichungen. Diese E-Mails werden über einen E-Mail-Anbieter verschickt. Bestätigungs- und Zurücksetzen-Links gelten einmal und nur befristet; wir speichern nur eine Prüfsumme davon.",
+          "Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Der Datenabruf enthält die Adresse; beim Löschen des Kontos wird sie gelöscht."
         ]],
         ["Profil, Spielzeit und Perlen", [
           "Mit einem Konto bekommst du auch ein Profil. Darin stehen: wie lange du jedes Spiel gespielt hast (gezählt nur, solange das Spielfenster offen und der Tab sichtbar ist), deine freigeschalteten Erfolge, dein Level, dein Perlenstand samt Verlauf, die Gegenstände, die du gekauft oder gewählt hast (Avatar, Rahmen, Banner, Namensstil, Titel, Akzentfarbe), die Erfolge in deiner Vitrine, deine Besuchsserie und deine Datenschutz-Einstellungen. Außerdem merken wir uns, für welches Spiel du eine Bewertung geschrieben und wie viele Game Requests du gesendet hast – nur, damit Perlen dafür einmal ausgezahlt werden.",
           "Dein öffentliches Profil (/u/dein-name) zeigt Namen, Avatar und weitere Optik, Level, Erfolge und die Vitrine. Deine Spielzeit ist privat, solange du „Meine Spielzeit zeigen“ nicht einschaltest; Perlenstand und Verlauf sehen andere nie. In den Profil-Einstellungen kannst du dein Profil ganz verstecken. Suchmaschinen werden gebeten, Profile nicht aufzulisten.",
           "Die Spielzeit meldet dein Browser etwa alle 30 Sekunden, solange ein Spielfenster offen ist. Sie dient nur deinem Profil, deinen Perlen und Erfolgen – nicht für Werbung und nicht zur Weitergabe. Perlen lassen sich nicht mit Geld kaufen.",
           "Rechtsgrundlage: Bereitstellung der Funktion, die du nutzt (Art. 6 Abs. 1 lit. b DSGVO). Dein Profil gehört zu deinem Konto: Der Datenabruf enthält es, beim Löschen des Kontos wird es gelöscht."
+        ]],
+        ["Spielerprofile im Flaggen-Atlas", [
+          "Der Flaggen-Atlas (/atlas/) hat für angemeldete Konten ein eigenes Spielerprofil. Zum Spielen brauchst du kein Konto; dein Spielstand bleibt in deinem Browser.",
+          "Nutzt du das Profil, speichern wir: deine kurze Bio, dein Profilbild (aus Flaggen und Farben zusammengestellt oder ein hochgeladenes Foto), deine Lieblingsflagge, deine Sichtbarkeits-Einstellung und eine Zusammenfassung deiner Spielstatistik (Level, XP, Serien, Trefferquote, gelernte und gemeisterte Flaggen je Kontinent, beste Flagge, Erfolge, Minispiel-Rekorde, Ergebnisse der täglichen Challenge). Die App sendet diese Zusammenfassung erneut, wenn sie sich ändert, solange das Profil auf diesem Gerät verknüpft ist.",
+          "Dein Profil ist privat, bis du es selbst öffentlich schaltest. Nur öffentliche Profile erscheinen in der Suche; dann kann sie jeder zusammen mit deinem Kontonamen sehen. Du kannst es jederzeit wieder privat schalten oder löschen, ohne dein Konto zu löschen.",
+          "Hochgeladene Fotos werden in deinem Browser neu berechnet; zusätzlich entfernt der Server Metadaten wie den Aufnahmeort. Angemeldete Nutzer können Profile melden. Ein gemeldetes Foto kann bis zu unserer Prüfung verborgen sein, und wir können Inhalte entfernen oder das Hochladen von Fotos sperren.",
+          "Rechtsgrundlage: Bereitstellung der Funktion, die du nutzt (Art. 6 Abs. 1 lit. b DSGVO); Bearbeiten von Meldungen: berechtigtes Interesse an einer sicheren Seite (Art. 6 Abs. 1 lit. f DSGVO). Der Datenabruf enthält dieses Profil, beim Löschen des Kontos wird es gelöscht."
         ]],
         ["Sperren", [
           "Konten, die gegen die Regeln verstoßen, können gesperrt werden. Wird ein gesperrtes Konto gelöscht, behalten wir nur dessen verschlüsselte Kennung, damit es sich nicht einfach neu anmelden kann (Art. 6 Abs. 1 lit. f DSGVO)."
