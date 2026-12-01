@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, writeFileSync, rmSync, mkdtempSync } from 'node:
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { katalogLesen, hauptbild, text, esc, OG } from './seiten-lib.mjs';
+import { katalogLesen, startseiteAnwenden, hauptbild, text, esc, OG } from './seiten-lib.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const datei = (rel) => pathToFileURL(join(repo, rel.replace(/^\//, ''))).href;
@@ -84,8 +84,11 @@ ${bilder.map((b, i) => `<div class="kachel k${i + 1}" style="background-image:ur
 }
 
 export async function erzeugen(ids) {
+  // Flamme und "New" kommen aus shop/startseite.js; die allgemeine Karte zeigt die
+  // ersten drei der Startseite.
   const spiele = katalogLesen(repo);
-  const ziele = ids.map((id) => ({ id, karte: id === 'miwale' ? allgemeineKarte(spiele) : spielKarte(spiele.find((s) => s.id === id)) }));
+  const { alle } = startseiteAnwenden(repo, spiele);
+  const ziele = ids.map((id) => ({ id, karte: id === 'miwale' ? allgemeineKarte(alle) : spielKarte(spiele.find((s) => s.id === id)) }));
   if (!ziele.length) return 0;
   const { chromium } = await import('playwright');
   const ordner = join(repo, 'assets/og');

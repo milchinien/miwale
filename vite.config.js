@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import { createServer } from "node:net";
 import { gamesPreview } from "./tools/games-preview.mjs";
 import { diensteDev } from "./tools/dienste-dev.mjs";
+// Nur im Dev-Server (apply: "serve"), nie im Build: siehe tools/startseite-editor.mjs.
+import { startseiteEditor } from "./tools/startseite-editor.mjs";
 
 // miwale bekommt einen eigenen Port. 5173 ist Vites Standard und damit belegt,
 // sobald parallel ein anderes Projekt laeuft — Dropfall haengt dort seine
@@ -28,7 +30,7 @@ function istFrei(port) {
 }
 
 export default defineConfig(async () => ({
-  plugins: [diensteDev(), gamesPreview()],
+  plugins: [startseiteEditor(), diensteDev(), gamesPreview()],
   server: {
     // Production bundles update as a unit; do not reload the page for every asset.
     watch: { ignored: ['**/public/games/**'] },

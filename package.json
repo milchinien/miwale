@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "startseite": "vite --open /startseite-editor",
     "build": "node tools/build-site.mjs",
     "preview": "vite preview",
     "games:sync": "node tools/sync-games.mjs",

@@ -59,6 +59,25 @@ export function katalogLesen(wurzel) {
   return window.MIWALE_SPIELE || [];
 }
 
+/** Die Einstellung der Startseite (shop/startseite.js) oder null, wenn sie fehlt. */
+export function startseiteLesen(wurzel) {
+  const pfad = join(wurzel, 'shop/startseite.js');
+  if (!existsSync(pfad)) return null;
+  const window = {};
+  new Function('window', readFileSync(pfad, 'utf8'))(window);
+  return window.MIWALE_STARTSEITE || null;
+}
+
+/**
+ * Ordnet Spiele wie die Startseite (shop/startseite-ordnen.js): sichtbare in der
+ * eingestellten Reihenfolge, Highlights, und setzt trend/neu an den Spielen.
+ */
+export function startseiteAnwenden(wurzel, spiele = katalogLesen(wurzel), einstellung = startseiteLesen(wurzel)) {
+  const window = {};
+  new Function('window', readFileSync(join(wurzel, 'shop/startseite-ordnen.js'), 'utf8'))(window);
+  return window.MIWALE_STARTSEITE_ORDNEN(spiele, einstellung);
+}
+
 export function stylesLesen(wurzel) {
   for (const pfad of ['public/styles/styles.json', 'styles/styles.json']) {
     const voll = join(wurzel, pfad);
@@ -142,7 +161,8 @@ function spielListe(spiele) {
     `<li><a href="/games/${esc(sp.id)}">${esc(sp.name)}</a> — ${esc(text(sp).kurz)}</li>`).join('') + '</ul>';
 }
 
-export function startSeite(wurzel, spiele = katalogLesen(wurzel)) {
+// Wie auf der Startseite: ausgeblendete fehlen, Reihenfolge aus shop/startseite.js.
+export function startSeite(wurzel, spiele = startseiteAnwenden(wurzel).alle) {
   const inhalt = '<main class="sp-vorab sp-breite">' +
     '<h1>miwale games</h1>' +
     `<p class="sp-vorab__kurz">${esc(STARTTEXT)}</p>` +

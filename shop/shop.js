@@ -17,10 +17,24 @@
     .filter((s) => s && typeof s.id === "string" && s.name && !FESTE.some((f) => f.id === s.id))
     .map((s) => ({ ...s, bild: s.bild || s.kapsel, hochformat: s.kapselHoch || s.kapsel || s.bild }));
   const PER_ID = new Map(FESTE.concat(COMMUNITY).map((s) => [s.id, s]));
+  // Was wo steht, legt shop/startseite.js fest (Startseiten-Editor, nur lokal):
+  // Reihenfolge, ausgeblendete, Highlights, Trends und "Neu". Fehlt die Datei,
+  // bleibt die Reihenfolge des Katalogs und alle laufen im Banner.
+  const START = typeof window.MIWALE_STARTSEITE_ORDNEN === "function"
+    ? window.MIWALE_STARTSEITE_ORDNEN(FESTE.concat(COMMUNITY).filter((s) => !VERSTECKT.has(s.id)), window.MIWALE_STARTSEITE)
+    : null;
   const SPIELE = (() => {
-    const sichtbar = FESTE.concat(COMMUNITY).filter((s) => !VERSTECKT.has(s.id));
+    const sichtbar = START ? START.alle : FESTE.concat(COMMUNITY).filter((s) => !VERSTECKT.has(s.id));
     const vorn = HERVOR.map((id) => sichtbar.find((s) => s.id === id)).filter(Boolean);
     return vorn.concat(sichtbar.filter((s) => !vorn.includes(s)));
+  })();
+  // Das grosse Banner: von der Verwaltung hervorgehobene vorn, dann die Auswahl.
+  // Ist nichts ausgewaehlt, laufen alle durch, damit oben nie ein Loch klafft.
+  const HIGHLIGHTS = (() => {
+    const vorn = HERVOR.map((id) => SPIELE.find((s) => s.id === id)).filter(Boolean);
+    const auswahl = START && window.MIWALE_STARTSEITE ? START.highlights : SPIELE;
+    const liste = vorn.concat(auswahl.filter((s) => !vorn.includes(s)));
+    return liste.length ? liste : SPIELE;
   })();
   // Bibliothek und Benachrichtigungen lesen window.MIWALE_SPIELE: die sichtbaren
   // Community-Spiele hinten anhaengen. Die festen bleiben, wie sie sind.
@@ -486,7 +500,7 @@
   // ---- Startseite -------------------------------------------------------------------
 
   function startSeite() {
-    const beliebt = SPIELE;
+    const beliebt = HIGHLIGHTS;
     return '<main class="sp-start">' +
       '<section class="sp-abschnitt sp-breite" aria-labelledby="sp-h-highlights">' +
         '<h2 class="sp-ueberschrift" id="sp-h-highlights">' + esc(t.highlights) + "</h2>" +
@@ -553,7 +567,8 @@
   function reiheReihenfolge() {
     const vorn = HERVOR.map((id) => SPIELE.find((s) => s.id === id)).filter(Boolean);
     const trend = SPIELE.filter((s) => s.trend && !vorn.includes(s)).sort((a, b) => a.trend - b.trend);
-    const rest = sortiert("neueste").filter((s) => !s.trend && !vorn.includes(s));
+    // Nach den Trends: die Reihenfolge aus shop/startseite.js, ohne sie das Neueste.
+    const rest = (START && window.MIWALE_STARTSEITE ? SPIELE : sortiert("neueste")).filter((s) => !s.trend && !vorn.includes(s));
     return vorn.concat(trend, rest);
   }
   function reiheSeiten() {
@@ -847,16 +862,16 @@
 
   function zeigeHighlight(i, sofort) {
     const buehne = app.querySelector("[data-highlight-buehne]");
-    if (!buehne || !SPIELE.length) return;
+    if (!buehne || !HIGHLIGHTS.length) return;
     if (!sofort && i !== zustand.highlight) klang("wisch", i - zustand.highlight);
-    zustand.highlight = (i + SPIELE.length) % SPIELE.length;
+    zustand.highlight = (i + HIGHLIGHTS.length) % HIGHLIGHTS.length;
     const neu = document.createElement("div");
     neu.className = "sp-highlight__folie" + (sofort ? "" : " sp-highlight__folie--rein");
-    neu.innerHTML = highlightHtml(SPIELE[zustand.highlight]);
+    neu.innerHTML = highlightHtml(HIGHLIGHTS[zustand.highlight]);
     buehne.replaceChildren(neu);
     app.querySelectorAll("[data-highlight-ziel]").forEach((b, k) => b.setAttribute("aria-current", String(k === zustand.highlight)));
     app.querySelectorAll("[data-highlight-nachbar]").forEach((b) => {
-      const n = SPIELE[(zustand.highlight + Number(b.dataset.highlightNachbar) + SPIELE.length) % SPIELE.length];
+      const n = HIGHLIGHTS[(zustand.highlight + Number(b.dataset.highlightNachbar) + HIGHLIGHTS.length) % HIGHLIGHTS.length];
       b.querySelector("img").src = n.bild;
       b.title = n.name;
     });

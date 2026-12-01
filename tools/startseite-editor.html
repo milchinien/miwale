@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Startseite bearbeiten · miwale (lokal)</title>
+<link rel="icon" type="image/png" href="/assets/favicon-whale-light.png">
+<!-- Startseiten-Editor. Gibt es nur im lokalen Dev-Server, siehe tools/startseite-editor.mjs. -->
+<style>
+@font-face { font-family: "Manrope"; font-weight: 400 800; src: url("/assets/fonts/manrope-v20-latin.woff2") format("woff2"); }
+@font-face { font-family: "Quicksand"; font-weight: 400 700; src: url("/assets/fonts/quicksand-v37-latin.woff2") format("woff2"); }
+:root {
+  --grund: #06121f; --flaeche: #0c2233; --flaeche-2: #11304a; --linie: rgba(127, 224, 238, .16);
+  --text: #edf3f9; --leise: rgba(237, 243, 249, .66); --aqua: #7fe0ee; --aqua-tief: #3fc6dc;
+  --flamme: linear-gradient(135deg, #ffb25b, #ff6a3d); --neu: #b7f59a; --warn: #ffb4a8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 15px/1.45 Manrope, system-ui, sans-serif; color: var(--text); min-height: 100vh;
+  background: radial-gradient(900px 500px at 10% -10%, rgba(127, 224, 238, .12), transparent 70%), linear-gradient(180deg, #0a2335, var(--grund) 420px);
+}
+h1, h2 { font-family: Quicksand, Manrope, sans-serif; margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+
+.kopf {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between;
+  padding: 14px 28px; background: rgba(6, 18, 31, .86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linie);
+}
+.kopf__titel { display: flex; align-items: center; gap: 16px; }
+.kopf__titel img { height: 26px; }
+.kopf h1 { font-size: 22px; }
+.kopf p { margin: 2px 0 0; color: var(--leise); font-size: 13px; }
+.aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.stand { font-size: 13px; color: var(--leise); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--linie); white-space: nowrap; }
+.stand--offen { color: #ffd59a; border-color: rgba(255, 213, 154, .4); }
+.stand--live { color: var(--neu); border-color: rgba(183, 245, 154, .4); }
+.knopf {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--linie);
+  background: var(--flaeche-2); text-decoration: none; color: var(--text); font-weight: 700; font-size: 14px;
+}
+.knopf:hover:not(:disabled) { border-color: var(--aqua); }
+.knopf--haupt { background: linear-gradient(180deg, #8beaf3, var(--aqua-tief)); color: #062a33; border-color: transparent; }
+.knopf--leise { background: transparent; }
+
+.hinweise { max-width: 1280px; margin: 18px auto 0; padding: 0 28px; display: grid; gap: 8px; }
+.hinweis { padding: 10px 14px; border-radius: 10px; background: rgba(127, 224, 238, .08); border: 1px solid var(--linie); font-size: 14px; }
+.hinweis--warn { background: rgba(255, 180, 168, .08); border-color: rgba(255, 180, 168, .35); color: var(--warn); }
+.hinweis button { margin-left: 8px; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 18px 28px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.feld { background: rgba(12, 34, 51, .72); border: 1px solid var(--linie); border-radius: 16px; padding: 18px 18px 14px; }
+.feld--breit { grid-column: 1 / -1; }
+.feld h2 { font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.feld > p { margin: 4px 0 14px; color: var(--leise); font-size: 13.5px; }
+.zahl { font: 700 12px Manrope, sans-serif; color: var(--leise); background: var(--flaeche-2); border-radius: 999px; padding: 2px 9px; }
+
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.leer { color: var(--leise); font-size: 14px; padding: 14px; border: 1px dashed var(--linie); border-radius: 10px; text-align: center; }
+.eintrag {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px;
+  background: var(--flaeche); border: 1px solid transparent; transition: background .15s, opacity .15s;
+}
+.eintrag:hover { border-color: var(--linie); }
+.eintrag.zieht { opacity: .35; }
+.eintrag.ueber-oben::before, .eintrag.ueber-unten::after {
+  content: ""; position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 3px; background: var(--aqua);
+}
+.eintrag.ueber-oben::before { top: -5px; }
+.eintrag.ueber-unten::after { bottom: -5px; }
+.eintrag--aus { opacity: .55; }
+.eintrag--aus .eintrag__bild { filter: grayscale(1); }
+.griff { cursor: grab; color: var(--leise); font-size: 18px; line-height: 1; padding: 0 2px; user-select: none; }
+.nr { min-width: 30px; text-align: right; font-weight: 800; color: var(--aqua); font-variant-numeric: tabular-nums; }
+.eintrag__bild { width: 72px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--flaeche-2); flex: none; }
+.eintrag__name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.eintrag__name strong { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--flaeche-2); color: var(--leise); }
+.chip--neu-da { background: rgba(255, 213, 154, .16); color: #ffd59a; }
+.chip--online { background: rgba(127, 224, 238, .14); color: var(--aqua); }
+.klein { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--leise); font-size: 15px; }
+.klein:hover:not(:disabled) { border-color: var(--linie); color: var(--text); }
+.klein--weg:hover:not(:disabled) { color: var(--warn); border-color: rgba(255, 180, 168, .4); }
+.schalter-reihe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.marke {
+  padding: 5px 10px; border-radius: 8px; border: 1px solid var(--linie); background: transparent; color: var(--leise);
+  font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.marke[aria-pressed="true"] { color: #062a33; background: var(--aqua); border-color: transparent; }
+.marke--trend[aria-pressed="true"] { background: var(--flamme); color: #2b1204; }
+.marke--neu[aria-pressed="true"] { background: var(--neu); color: #12300a; }
+.marke--neu.verdeckt[aria-pressed="true"] { opacity: .5; }
+.marke--an[aria-pressed="false"] { color: var(--warn); border-color: rgba(255, 180, 168, .4); }
+.marke--an { min-width: 152px; }
+.marke--trend { min-width: 96px; }
+.dazu { margin-top: 10px; }
+.dazu select { width: 100%; padding: 9px 12px; border-radius: 10px; background: var(--flaeche); border: 1px dashed var(--linie); }
+
+.meldung {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: min(640px, calc(100vw - 32px));
+  padding: 12px 18px; border-radius: 12px; background: #13405a; border: 1px solid var(--linie); box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.meldung.zeigen { opacity: 1; pointer-events: auto; }
+.meldung--fehler { background: #4a1c1c; border-color: rgba(255, 180, 168, .45); color: #ffd9d2; }
+
+@media (max-width: 920px) {
+  main { grid-template-columns: 1fr; }
+  .kopf { padding: 12px 16px; }
+  main, .hinweise { padding-left: 16px; padding-right: 16px; }
+  .eintrag { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="kopf__titel">
+    <img src="/assets/logo-wordmark-light.png" alt="miwale">
+    <div>
+      <h1>Startseite bearbeiten</h1>
+      <p>Nur auf diesem PC. Diese Seite gibt es auf miwale.com nicht.</p>
+    </div>
+  </div>
+  <div class="aktionen">
+    <span class="stand" id="stand">Lädt …</span>
+    <a class="knopf knopf--leise" href="/" target="_blank" rel="noopener">Startseite ansehen ↗</a>
+    <button class="knopf knopf--leise" id="verwerfen" type="button" disabled>Verwerfen</button>
+    <button class="knopf" id="speichern" type="button" disabled title="Speichert in shop/startseite.js. Auf localhost sofort zu sehen, noch nicht live.">Speichern</button>
+    <button class="knopf knopf--haupt" id="live" type="button" title="Speichert, lädt die Änderung zu GitHub hoch und bringt sie auf miwale.com.">Live stellen</button>
+  </div>
+</header>
+
+<div class="hinweise" id="hinweise"></div>
+
+<main>
+  <section class="feld" aria-labelledby="h-highlights">
+    <h2 id="h-highlights">★ Highlights <span class="zahl" data-zahl="highlights"></span></h2>
+    <p>Das große Banner ganz oben. Wechselt alle 9 Sekunden, in dieser Reihenfolge.</p>
+    <ol class="liste" data-liste="highlights"></ol>
+    <div class="dazu"><select data-dazu="highlights" aria-label="Spiel zu den Highlights hinzufügen"></select></div>
+  </section>
+
+  <section class="feld" aria-labelledby="h-trends">
+    <h2 id="h-trends">🔥 Trends <span class="zahl" data-zahl="trends"></span></h2>
+    <p>Flamme „Trending #1, #2 …“ am Spiel. Stehen vorn in „Beliebt &amp; neu“.</p>
+    <ol class="liste" data-liste="trends"></ol>
+    <div class="dazu"><select data-dazu="trends" aria-label="Spiel zu den Trends hinzufügen"></select></div>
+  </section>
+
+  <section class="feld feld--breit" aria-labelledby="h-alle">
+    <h2 id="h-alle">Alle Spiele <span class="zahl" data-zahl="reihenfolge"></span></h2>
+    <p>Die Reihenfolge gilt für „Alle Spiele“ und für „Beliebt &amp; neu“ nach den Trends. Ziehen oder mit ↑ ↓ verschieben.
+      Ausgeblendete Spiele stehen nirgends auf der Startseite, ihre Spielseite bleibt per Link erreichbar.</p>
+    <ol class="liste" data-liste="reihenfolge"></ol>
+  </section>
+</main>
+
+<div class="meldung" id="meldung" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const API = "/__startseite/";
+  const FELDER = ["highlights", "trends", "neu", "reihenfolge", "versteckt"];
+  const QUELLE = { github: "GitHub", jam: "Jam", community: "Community" };
+
+  let spiele = [];
+  const perId = new Map();
+  let e = null;                 // bearbeiteter Stand (nur Spiele, die es gibt)
+  let fremd = {};               // IDs aus der Datei ohne Spiel; bleiben gespeichert
+  let gespeichert = "";         // JSON des gespeicherten Stands
+  let neuDa = new Set();        // Spiele, die in der Datei noch fehlten
+  let online = { erreichbar: false, hervorgehoben: [], versteckt: [] };
+  let lokal = { hervorgehoben: [], versteckt: [] };   // lokale Test-Verwaltung, nur localhost
+  let stand = { zweig: null, nichtHochgeladen: null };
+  let liveStatus = null;        // true / false / null (unbekannt)
+  let warten = null;            // Timer fuer "ist es schon live?"
+  let ziehen = null;            // { feld, id } beim Ziehen
+
+  const $ = (s) => document.querySelector(s);
+  function el(tag, attr, ...kinder) {
+    const k = document.createElement(tag);
+    for (const [n, w] of Object.entries(attr || {})) {
+      if (w === null || w === undefined || w === false) continue;
+      if (n.startsWith("on")) k.addEventListener(n.slice(2), w);
+      else if (n === "class") k.className = w;
+      else k.setAttribute(n, w === true ? "" : w);
+    }
+    for (const c of kinder.flat()) if (c !== null && c !== undefined && c !== false) k.append(c);
+    return k;
+  }
+
+  // ---- Laden und Speichern -------------------------------------------------------
+
+  async function rufen(weg, koerper) {
+    const r = await fetch(API + weg, koerper === undefined ? { cache: "no-store" } : {
+      method: "POST", cache: "no-store",
+      headers: { "Content-Type": "application/json", "X-Miwale-Editor": "1" },
+      body: JSON.stringify(koerper),
+    });
+    let daten = {};
+    try { daten = await r.json(); } catch { /* leer */ }
+    if (!r.ok) throw new Error(daten.fehler || "Fehler " + r.status);
+    return daten;
+  }
+
+  function uebernehmen(roh) {
+    const bekannt = (id) => perId.has(id);
+    const r = roh || { highlights: spiele.map((s) => s.id), trends: [], neu: [], reihenfolge: [], versteckt: [] };
+    e = {}; fremd = {};
+    for (const f of FELDER) {
+      const liste = Array.isArray(r[f]) ? r[f] : [];
+      e[f] = liste.filter(bekannt);
+      fremd[f] = liste.filter((id) => !bekannt(id));
+    }
+    // Ausgeblendete zeigt die Startseite weder im Banner noch als Trend.
+    e.highlights = e.highlights.filter((id) => !e.versteckt.includes(id));
+    e.trends = e.trends.filter((id) => !e.versteckt.includes(id));
+    // Was in der Datei fehlt, steht hinten (so ordnet es die Startseite auch).
+    neuDa = new Set(spiele.filter((s) => !e.reihenfolge.includes(s.id)).map((s) => s.id));
+    e.reihenfolge = e.reihenfolge.concat([...neuDa]);
+    gespeichert = JSON.stringify(e);
+  }
+
+  const zumSpeichern = () => Object.fromEntries(FELDER.map((f) => [f, e[f].concat(fremd[f] || [])]));
+  const geaendert = () => e && JSON.stringify(e) !== gespeichert;
+
+  async function laden() {
+    const d = await rufen("daten");
+    spiele = d.spiele;
+    perId.clear();
+    for (const s of spiele) perId.set(s.id, s);
+    online = d.online;
+    lokal = d.lokal || lokal;
+    stand = d.stand;
+    uebernehmen(d.einstellung);
+    zeichnen();
+    liveNachsehen();
+  }
+
+  async function speichern() {
+    const d = await rufen("speichern", zumSpeichern());
+    stand = d.stand;
+    gespeichert = JSON.stringify(e);
+    neuDa = new Set();
+    liveStatus = null;
+    zeichnen();
+  }
+
+  async function liveNachsehen() {
+    try { liveStatus = (await rufen("live-stand")).live; } catch { liveStatus = null; }
+    standZeigen();
+    return liveStatus;
+  }
+
+  function wartenBisLive() {
+    clearInterval(warten);
+    const start = Date.now();
+    warten = setInterval(async () => {
+      if (await liveNachsehen()) {
+        clearInterval(warten); warten = null;
+        melden("Die Startseite ist live auf miwale.com. ✓");
+        standZeigen();
+      } else if (Date.now() - start > 25 * 60 * 1000) {
+        clearInterval(warten); warten = null;
+        melden("miwale.com zeigt nach 25 Minuten noch den alten Stand. Sag Claude Bescheid.", true);
+        standZeigen();
+      }
+    }, 20000);
+    standZeigen();
+  }
+
+  // ---- Aendern -------------------------------------------------------------------
+
+  function verschieben(feld, id, ziel, dahinter) {
+    const liste = e[feld].filter((x) => x !== id);
+    let i = ziel === null ? liste.length : liste.indexOf(ziel) + (dahinter ? 1 : 0);
+    if (i < 0) i = liste.length;
+    liste.splice(i, 0, id);
+    e[feld] = liste;
+    zeichnen();
+  }
+
+  function schritt(feld, id, richtung) {
+    const liste = e[feld];
+    const i = liste.indexOf(id), j = i + richtung;
+    if (i < 0 || j < 0 || j >= liste.length) return;
+    [liste[i], liste[j]] = [liste[j], liste[i]];
+    zeichnen();
+    // Fokus auf demselben Knopf behalten, damit man mehrmals drücken kann.
+    const knopf = document.querySelector('[data-liste="' + feld + '"] [data-id="' + id + '"] [data-schritt="' + richtung + '"]');
+    if (knopf && !knopf.disabled) knopf.focus();
+  }
+
+  function umschalten(feld, id, an) {
+    const drin = e[feld].includes(id);
+    if (an === undefined) an = !drin;
+    if (an && !drin) e[feld].push(id);
+    if (!an && drin) e[feld] = e[feld].filter((x) => x !== id);
+  }
+
+  function sichtbarSetzen(id, an) {
+    const name = perId.get(id).name;
+    if (an) {
+      umschalten("versteckt", id, false);
+      melden(name + " steht wieder auf der Startseite.");
+    } else {
+      const warDrin = ["highlights", "trends"].filter((f) => e[f].includes(id));
+      umschalten("versteckt", id, true);
+      for (const f of warDrin) umschalten(f, id, false);
+      melden(name + " ausgeblendet" + (warDrin.length ? " und aus " + warDrin.map((f) => (f === "trends" ? "den Trends" : "den Highlights")).join(" und ") + " genommen" : "") + ".");
+    }
+    zeichnen();
+  }
+
+  // ---- Zeichnen ------------------------------------------------------------------
+
+  const sichtbar = (id) => !e.versteckt.includes(id);
+
+  function bild(s) {
+    const src = typeof s.bild === "string" && (s.bild.startsWith("/") || s.bild.startsWith("https://")) ? s.bild : "";
+    return el("img", { class: "eintrag__bild", src: src || null, alt: "", loading: "lazy" });
+  }
+
+  function ziehbar(li, feld, id) {
+    li.draggable = true;
+    li.addEventListener("dragstart", (ev) => {
+      ziehen = { feld, id };
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", id);
+      li.classList.add("zieht");
+    });
+    li.addEventListener("dragend", () => {
+      ziehen = null;
+      document.querySelectorAll(".zieht, .ueber-oben, .ueber-unten").forEach((x) => x.classList.remove("zieht", "ueber-oben", "ueber-unten"));
+    });
+    li.addEventListener("dragover", (ev) => {
+      if (!ziehen || ziehen.feld !== feld || ziehen.id === id) return;
+      ev.preventDefault();
+      const r = li.getBoundingClientRect();
+      const unten = ev.clientY > r.top + r.height / 2;
+      li.classList.toggle("ueber-unten", unten);
+      li.classList.toggle("ueber-oben", !unten);
+    });
+    li.addEventListener("dragleave", () => li.classList.remove("ueber-oben", "ueber-unten"));
+    li.addEventListener("drop", (ev) => {
+      if (!ziehen || ziehen.feld !== feld || ziehen.id === id) return;
+      ev.preventDefault();
+      verschieben(feld, ziehen.id, id, li.classList.contains("ueber-unten"));
+    });
+  }
+
+  function pfeile(feld, id, i, anzahl, name) {
+    return [
+      el("button", { type: "button", class: "klein", "data-schritt": "-1", "aria-label": name + " nach oben", title: "Nach oben", disabled: i === 0, onclick: () => schritt(feld, id, -1) }, "↑"),
+      el("button", { type: "button", class: "klein", "data-schritt": "1", "aria-label": name + " nach unten", title: "Nach unten", disabled: i === anzahl - 1, onclick: () => schritt(feld, id, 1) }, "↓"),
+    ];
+  }
+
+  function kleineListe(feld, titel) {
+    const ol = $('[data-liste="' + feld + '"]');
+    const ids = e[feld].filter(sichtbar);
+    ol.replaceChildren(...ids.map((id, i) => {
+      const s = perId.get(id);
+      const li = el("li", { class: "eintrag", "data-id": id },
+        el("span", { class: "griff", "aria-hidden": "true", title: "Ziehen zum Verschieben" }, "⠿"),
+        el("span", { class: "nr" }, (feld === "trends" ? "#" : "") + (i + 1)),
+        bild(s),
+        el("span", { class: "eintrag__name" }, el("strong", {}, s.name)),
+        pfeile(feld, id, i, ids.length, s.name),
+        el("button", { type: "button", class: "klein klein--weg", "aria-label": s.name + " aus " + titel + " nehmen", title: "Aus " + titel + " nehmen", onclick: () => { umschalten(feld, id, false); zeichnen(); } }, "✕"));
+      ziehbar(li, feld, id);
+      return li;
+    }));
+    if (!ids.length) ol.append(el("li", { class: "leer" }, feld === "highlights" ? "Keine Highlights: Dann laufen alle Spiele im Banner durch." : "Keine Trends: Kein Spiel trägt die Flamme."));
+    $('[data-zahl="' + feld + '"]').textContent = ids.length;
+
+    const auswahl = $('[data-dazu="' + feld + '"]');
+    const frei = e.reihenfolge.filter((id) => sichtbar(id) && !e[feld].includes(id));
+    auswahl.replaceChildren(
+      el("option", { value: "" }, frei.length ? "+ Spiel hinzufügen …" : "Alle sichtbaren Spiele sind schon drin"),
+      ...frei.map((id) => el("option", { value: id }, perId.get(id).name)));
+    auswahl.disabled = !frei.length;
+  }
+
+  function alleListe() {
+    const ol = $('[data-liste="reihenfolge"]');
+    let platz = 0;
+    ol.replaceChildren(...e.reihenfolge.map((id, i) => {
+      const s = perId.get(id);
+      const an = sichtbar(id);
+      const trend = e.trends.filter(sichtbar).indexOf(id);
+      const hervor = online.hervorgehoben.includes(id);
+      const li = el("li", { class: "eintrag" + (an ? "" : " eintrag--aus"), "data-id": id },
+        el("span", { class: "griff", "aria-hidden": "true", title: "Ziehen zum Verschieben" }, "⠿"),
+        el("span", { class: "nr" }, an ? String(++platz) : "–"),
+        bild(s),
+        el("span", { class: "eintrag__name" },
+          el("strong", {}, s.name),
+          QUELLE[s.quelle] ? el("span", { class: "chip" }, QUELLE[s.quelle]) : null,
+          neuDa.has(id) ? el("span", { class: "chip chip--neu-da", title: "Stand noch nicht in der Datei. Ohne Speichern steht es hinten und nicht im Banner." }, "neu dazugekommen") : null,
+          hervor ? el("span", { class: "chip chip--online", title: "In der Online-Verwaltung (/admin) hervorgehoben: steht dadurch ganz vorn." }, "online hervorgehoben") : null,
+          online.versteckt.includes(id) ? el("span", { class: "chip chip--online", title: "In der Online-Verwaltung (/admin) ausgeblendet." }, "online ausgeblendet") : null),
+        el("span", { class: "schalter-reihe" },
+          el("button", { type: "button", class: "marke marke--an", "aria-pressed": String(an), title: an ? "Von der Startseite nehmen" : "Wieder auf die Startseite", onclick: () => sichtbarSetzen(id, !an) }, an ? "✓ Auf der Startseite" : "Ausgeblendet"),
+          el("button", { type: "button", class: "marke", "aria-pressed": String(e.highlights.includes(id)), disabled: !an, title: "Im großen Banner oben", onclick: () => { umschalten("highlights", id); zeichnen(); } }, "★ Highlight"),
+          el("button", { type: "button", class: "marke marke--trend", "aria-pressed": String(trend >= 0), disabled: !an, title: "Flamme „Trending #…“", onclick: () => { umschalten("trends", id); zeichnen(); } }, trend >= 0 ? "🔥 Trend #" + (trend + 1) : "🔥 Trend"),
+          el("button", { type: "button", class: "marke marke--neu" + (trend >= 0 ? " verdeckt" : ""), "aria-pressed": String(e.neu.includes(id)), disabled: !an, title: trend >= 0 ? "Abzeichen „Neu“. Die Flamme hat Vorrang, solange das Spiel ein Trend ist." : "Abzeichen „Neu“", onclick: () => { umschalten("neu", id); zeichnen(); } }, "Neu")),
+        pfeile("reihenfolge", id, i, e.reihenfolge.length, s.name));
+      ziehbar(li, "reihenfolge", id);
+      return li;
+    }));
+    $('[data-zahl="reihenfolge"]').textContent = e.reihenfolge.filter(sichtbar).length + " sichtbar · " + e.versteckt.length + " ausgeblendet";
+  }
+
+  function hinweiseZeigen() {
+    const box = $("#hinweise");
+    const teile = [];
+    const namen = (ids) => ids.map((id) => (perId.get(id) || { name: id }).name).join(", ");
+    if (stand.zweig && stand.zweig !== "main") teile.push(el("div", { class: "hinweis hinweis--warn" }, "Das Projekt ist gerade auf dem Branch „" + stand.zweig + "“. Speichern geht, Live stellen nur von „main“ aus."));
+    if (!online.erreichbar) teile.push(el("div", { class: "hinweis" }, "miwale.com ist gerade nicht erreichbar. Community-Spiele fehlen deshalb in der Liste."));
+    if (online.hervorgehoben.length) teile.push(el("div", { class: "hinweis" }, "In der Online-Verwaltung (/admin) hervorgehoben: " + namen(online.hervorgehoben) + ". Diese Spiele stehen dadurch zusätzlich ganz vorn, auch im Banner."));
+    if (online.versteckt.length) teile.push(el("div", { class: "hinweis" }, "In der Online-Verwaltung (/admin) ausgeblendet: " + namen(online.versteckt) + "."));
+    if (lokal.hervorgehoben.length || lokal.versteckt.length) teile.push(el("div", { class: "hinweis" },
+      "Nur auf localhost: Deine lokale Test-Verwaltung (localhost/admin, Reiter Spiele) hat " +
+      [lokal.hervorgehoben.length ? namen(lokal.hervorgehoben) + " hervorgehoben" : "", lokal.versteckt.length ? namen(lokal.versteckt) + " ausgeblendet" : ""].filter(Boolean).join(" und ") +
+      ". Darum sieht die Startseite auf localhost etwas anders aus als später auf miwale.com. Live gilt das nicht."));
+    const fremdeIds = [...new Set(FELDER.flatMap((f) => fremd[f] || []))];
+    if (fremdeIds.length) teile.push(el("div", { class: "hinweis" }, "In der Datei stehen Spiele, die es gerade nicht gibt: " + fremdeIds.join(", ") + ". Sie bleiben gespeichert und tauchen wieder auf, wenn das Spiel zurückkommt.",
+      el("button", { type: "button", class: "knopf knopf--leise", onclick: () => { fremd = {}; gespeichert = ""; zeichnen(); } }, "Aus der Datei entfernen")));
+    if (neuDa.size && gespeichert) teile.push(el("div", { class: "hinweis" }, "Neu dazugekommen: " + namen([...neuDa]) + ". Sie stehen hinten in „Alle Spiele“ und nicht im Banner, bis du sie einordnest."));
+    box.replaceChildren(...teile);
+  }
+
+  function standZeigen() {
+    const s = $("#stand");
+    const offen = geaendert();
+    let text, art = "";
+    if (offen) { text = "Ungespeicherte Änderungen"; art = "offen"; }
+    else if (stand.nichtHochgeladen) { text = "Gespeichert · noch nicht live"; art = "offen"; }
+    else if (warten) text = "Hochgeladen · miwale.com aktualisiert sich …";
+    else if (liveStatus === true) { text = "Live auf miwale.com ✓"; art = "live"; }
+    else if (liveStatus === false) { text = "Hochgeladen · miwale.com zeigt noch den alten Stand"; art = "offen"; }
+    else text = "Gespeichert";
+    s.textContent = text;
+    s.className = "stand" + (art ? " stand--" + art : "");
+    $("#speichern").disabled = !offen;
+    $("#verwerfen").disabled = !offen;
+    $("#live").disabled = Boolean(warten) && !offen && !stand.nichtHochgeladen;
+  }
+
+  function zeichnen() {
+    kleineListe("highlights", "den Highlights");
+    kleineListe("trends", "den Trends");
+    alleListe();
+    hinweiseZeigen();
+    standZeigen();
+  }
+
+  let meldungTimer = null;
+  function melden(text, fehler) {
+    const m = $("#meldung");
+    m.textContent = text;
+    m.className = "meldung zeigen" + (fehler ? " meldung--fehler" : "");
+    clearTimeout(meldungTimer);
+    meldungTimer = setTimeout(() => { m.className = "meldung"; }, fehler ? 9000 : 3200);
+  }
+
+  // ---- Knoepfe -------------------------------------------------------------------
+
+  for (const feld of ["highlights", "trends"]) {
+    $('[data-dazu="' + feld + '"]').addEventListener("change", (ev) => {
+      const id = ev.target.value;
+      if (!id) return;
+      umschalten(feld, id, true);
+      zeichnen();
+    });
+  }
+
+  $("#speichern").addEventListener("click", async () => {
+    try { await speichern(); melden("Gespeichert. Auf localhost schon zu sehen, auf miwale.com erst nach „Live stellen“."); }
+    catch (f) { melden(f.message, true); }
+  });
+
+  $("#verwerfen").addEventListener("click", async () => {
+    if (!confirm("Alle ungespeicherten Änderungen verwerfen?")) return;
+    try { await laden(); melden("Verworfen."); } catch (f) { melden(f.message, true); }
+  });
+
+  $("#live").addEventListener("click", async () => {
+    if (!confirm("Die Startseite jetzt auf miwale.com live stellen?")) return;
+    const knopf = $("#live");
+    knopf.disabled = true;
+    knopf.textContent = "Lädt hoch …";
+    try {
+      if (geaendert()) await speichern();
+      const r = await rufen("live", {});
+      stand = r.stand;
+      if (r.hochgeladen) {
+        melden("Hochgeladen. miwale.com zeigt die neue Startseite in ein paar Minuten.");
+        wartenBisLive();
+      } else {
+        melden("Nichts Neues hochzuladen.");
+        await liveNachsehen();
+        if (liveStatus === false) wartenBisLive();
+      }
+    } catch (f) {
+      melden(f.message, true);
+    } finally {
+      knopf.textContent = "Live stellen";
+      standZeigen();
+    }
+  });
+
+  addEventListener("beforeunload", (ev) => { if (geaendert()) { ev.preventDefault(); ev.returnValue = ""; } });
+
+  laden().catch((f) => {
+    $("#stand").textContent = "Fehler";
+    $("#hinweise").replaceChildren(el("div", { class: "hinweis hinweis--warn" }, "Der Editor konnte nicht laden: " + f.message));
+  });
+})();
+</script>
+</body>
+</html>
