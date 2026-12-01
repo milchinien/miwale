@@ -212,6 +212,40 @@ GitHub"); ein handgeschriebener Eintrag hier ersetzt den automatischen. Nicht im
 nicht spielen kann (Bestellsystem, Dungeons & Diplomas mit kaputter Anmeldung,
 mindforge, The Last Outpost, Flappy).
 
+### Startseiten-Editor (nur lokal)
+
+Welche Spiele auf der Startseite wo stehen, steht nicht im Katalog, sondern in
+`shop/startseite.js`:
+
+- **highlights**: das große Banner oben, in dieser Reihenfolge
+- **trends**: Flamme „Trending #1, #2 …“, vorn in „Beliebt & neu“
+- **neu**: Abzeichen „Neu“ (die Flamme hat Vorrang)
+- **reihenfolge**: „Alle Spiele“ (Beliebt), Suche und „Beliebt & neu“ nach den Trends
+- **versteckt**: gar nicht auf der Startseite; `/games/<id>` bleibt per Link erreichbar
+
+Spiele, die dort fehlen (neu von GitHub dazugekommen), stehen hinten und nicht im
+Banner. Angewendet wird das von `shop/startseite-ordnen.js`, im Browser
+(`shop.js`) und beim Vorab-Zeichnen der Startseite und der Teilen-Karten
+(`tools/seiten-lib.mjs`, `tools/og-bilder.mjs`). Die Online-Verwaltung (`/admin`,
+Reiter Spiele) wirkt zusätzlich: Was sie hervorhebt, steht ganz vorn, was sie
+ausblendet, fehlt.
+
+Bearbeitet wird die Datei mit dem **Startseiten-Editor**: `npm run startseite`
+(oder `npm run dev`, dann `http://localhost:5310/startseite-editor`). Ziehen oder
+↑ ↓ ändert die Reihenfolge, Knöpfe je Spiel schalten Startseite, Highlight, Trend
+und Neu. **Speichern** schreibt die Datei, localhost zeigt es sofort. **Live
+stellen** committet nur `shop/startseite.js` auf `main` und schiebt sie zu GitHub;
+miwale.com zeigt es nach ein paar Minuten, der Editor meldet, wenn es so weit ist.
+Liegen auf `main` andere, noch nicht hochgeladene Commits oder ist ein anderer
+Branch ausgecheckt, bricht er ab, statt sie mitzunehmen.
+
+Den Editor gibt es nur im Vite-Dev-Server (`tools/startseite-editor.mjs`, Plugin
+mit `apply: 'serve'`). Er liegt in `tools/`, das weder das Dockerfile noch
+`tools/build-site.mjs` kopiert. Er antwortet nur Anfragen vom eigenen Rechner an
+`localhost`, nicht dem Handy im WLAN, und speichert nur aus der eigenen Seite
+(Origin, eigener Header, JSON), damit keine fremde Webseite über localhost
+schreiben kann. `tools/startseite.test.mjs` prüft das.
+
 Trailer und Screenshots im Querformat liegen unter `assets/games/shop/`. Ohne
 eigene Aufnahmen faellt die Seite auf die Bilder aus `bilder` zurueck.
 Screenshots als WebP, Trailer als VP9-WebM mit hoechstens 960×540 (siehe

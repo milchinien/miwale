@@ -5,7 +5,9 @@
 // Spiele von GitHub ohne Eintrag hier nimmt tools/sync-games.mjs selbst auf
 // (shop/spiele-auto.js); ein Eintrag hier ersetzt den automatischen.
 //
-// Reihenfolge = "Beliebt". trend setzt die Flamme, neu das Abzeichen "Neu".
+// Was auf der Startseite wo steht (Highlights, Trends, "Neu", Reihenfolge,
+// ausgeblendet), steht nicht hier, sondern in shop/startseite.js. Die pflegt
+// der Startseiten-Editor (npm run startseite).
 // spielen: Adresse, die im Spielfenster geladen wird.
 // medien: Trailer und Screenshots im Querformat (assets/games/shop/).
 // texte: kurz (neben dem Bild), tags, ueber (Absaetze), features, steuerung.
@@ -13,7 +15,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "timberline-idle",
     "name": "Timberline Idle",
-    "trend": 1,
     "veroeffentlicht": "2026-10-09",
     "geraete": [
       "pc"
@@ -92,7 +93,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "dropfall",
     "name": "Dropfall",
-    "trend": 2,
     "veroeffentlicht": "2026-09-04",
     "geraete": [
       "pc",
@@ -170,7 +170,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "wavebreaker",
     "name": "Wavebreaker",
-    "trend": 3,
     "veroeffentlicht": "2026-08-04",
     "geraete": [
       "pc"
@@ -247,7 +246,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "chromatic",
     "name": "Chromatic 2",
-    "trend": 4,
     "veroeffentlicht": "2026-09-29",
     "geraete": [
       "pc",
@@ -326,7 +324,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "aleator",
     "name": "Aleator",
-    "neu": true,
     "veroeffentlicht": "2026-11-01",
     "geraete": [
       "pc"
@@ -399,7 +396,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "zombie-horde",
     "name": "Zombie Horde",
-    "neu": true,
     "veroeffentlicht": "2026-10-31",
     "geraete": [
       "pc",
@@ -475,7 +471,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "last-ember",
     "name": "Last Ember",
-    "neu": true,
     "veroeffentlicht": "2026-10-31",
     "geraete": [
       "pc"
@@ -550,7 +545,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "keepers-light",
     "name": "Keeper's Light",
-    "neu": true,
     "veroeffentlicht": "2026-10-31",
     "geraete": [
       "pc"
@@ -625,7 +619,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "jack-vs-the-turnip-ancestors",
     "name": "Jack vs. the Turnip Ancestors",
-    "neu": true,
     "veroeffentlicht": "2026-10-10",
     "geraete": [
       "pc"
@@ -698,7 +691,6 @@ window.MIWALE_SPIELE = [
   {
     "id": "reliktenschieber",
     "name": "Reliktenschieber",
-    "neu": true,
     "veroeffentlicht": "2026-09-17",
     "geraete": [
       "pc"

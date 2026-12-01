@@ -13,7 +13,7 @@
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { katalogLesen, startSeite, spielSeite, presseSeite, presseZip, sitemap, robots, feed } from './seiten-lib.mjs';
+import { katalogLesen, startseiteAnwenden, startSeite, spielSeite, presseSeite, presseZip, sitemap, robots, feed } from './seiten-lib.mjs';
 
 export function schreiben({ wurzel, ziel }) {
   const spiele = katalogLesen(wurzel);
@@ -25,7 +25,7 @@ export function schreiben({ wurzel, ziel }) {
   };
   // Alte Spielseiten weg, damit entfernte Spiele nicht als Leichen liegenbleiben.
   rmSync(join(ziel, 'seiten'), { recursive: true, force: true });
-  schreibe('seiten/start.html', startSeite(wurzel, spiele));
+  schreibe('seiten/start.html', startSeite(wurzel, startseiteAnwenden(wurzel, spiele).alle));
   for (const sp of spiele) schreibe(`seiten/spiel/${sp.id}.html`, spielSeite(wurzel, sp.id, spiele));
   const zip = presseZip(wurzel, spiele);
   schreibe('press/miwale-presskit.zip', zip);
