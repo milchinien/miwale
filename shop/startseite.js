@@ -15,41 +15,36 @@
 // gilt zusaetzlich: hervorgehobene stehen dann ganz vorn.
 window.MIWALE_STARTSEITE = {
   "highlights": [
-    "timberline-idle",
+    "aleator",
     "dropfall",
+    "timberline-idle",
     "wavebreaker",
     "chromatic",
-    "aleator",
-    "zombie-horde",
     "last-ember",
     "keepers-light",
     "jack-vs-the-turnip-ancestors",
     "reliktenschieber",
     "runecall",
     "harmonics",
-    "mathuniverse",
     "castle-scaremore"
   ],
   "trends": [
-    "timberline-idle",
+    "aleator",
     "dropfall",
+    "timberline-idle",
     "wavebreaker",
     "chromatic"
   ],
   "neu": [
-    "aleator",
     "zombie-horde",
-    "last-ember",
-    "keepers-light",
-    "jack-vs-the-turnip-ancestors",
-    "reliktenschieber"
+    "aleator"
   ],
   "reihenfolge": [
-    "timberline-idle",
+    "aleator",
     "dropfall",
+    "timberline-idle",
     "wavebreaker",
     "chromatic",
-    "aleator",
     "zombie-horde",
     "last-ember",
     "keepers-light",
@@ -60,5 +55,8 @@ window.MIWALE_STARTSEITE = {
     "mathuniverse",
     "castle-scaremore"
   ],
-  "versteckt": []
+  "versteckt": [
+    "zombie-horde",
+    "mathuniverse"
+  ]
 };
