@@ -20,3 +20,7 @@ public/press/
 public/robots.txt
 public/sitemap.xml
 public/feed.xml
+
+# Lokales Material (KI-Bilder, Discord-Grafiken, Short-Vorlagen), nicht Teil der Seite
+material/
+output/

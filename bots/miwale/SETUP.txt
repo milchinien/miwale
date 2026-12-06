@@ -1,0 +1,110 @@
+MIWALE HARBOR BOT
+
+AKTUELL EINGERICHTET (26.10.2026)
+Anwendung: miwale Harbor, ID 1564405981205635172
+Server: miwale, ID 1564385292125868083
+Bot verbunden, englische Panels veroeffentlicht, Neon-Wal als Bot-Avatar.
+Native Discord-Begrüssung deaktiviert; Begruessungen uebernimmt der Bot.
+Live getestet: Vorschlag, Stimme, Statuswechsel, privates Ticket, Schliessen,
+englische Begruessungsvorschau, normale Rollenberechtigungen, Neustart/Persistenz.
+Ein echter neuer Mitgliederbeitritt wurde fuer diesen Test nicht erzeugt.
+Die temporaeren Testbeitraege und der Testkanal wurden entfernt.
+
+START NACH PC-NEUSTART
+PowerShell in diesem Ordner oeffnen und .\start-background.ps1 ausfuehren.
+Beenden: .\stop.ps1. Status: logs/bot.log und logs/error.log.
+Autostart: Verknuepfung "miwale Harbor Bot" im Windows-Autostart-Ordner (seit 15.11.2026).
+Verpasste Beitritte (Bot offline) werden beim Start nachgeholt: Begruessung + Crew.
+Die erstmalige Einrichtung unten ist bereits abgeschlossen.
+
+Kostenlose lokale Software fuer Node.js >= 24.17.0. Keine Premium-Abos oder
+kostenpflichtigen APIs. Der Bot ist nur online, solange sein Prozess und PC laufen.
+Alle Nachrichten, Formulare und Buttons fuer Mitglieder sind auf Englisch.
+
+FUNKTIONEN
+- Persoenliche Begruessung in new-arrivals mit Links zu Regeln, Chat, Ideen und Hilfe.
+  Bots werden nicht begruesst. Noch ausstehende Regelpruefung wird abgewartet.
+- Vorschlaege per /suggest oder Button in ideas. Eine Stimme je Mitglied,
+  aenderbar/entfernbar. Nur Serverbesitzer und Harbor Mods setzen den Status.
+- Private Hilfe per /support oder Button in help-desk. Ein offenes Ticket je Person.
+  Geschlossene Tickets bleiben privat und fuer den Ersteller schreibgeschuetzt.
+  Besitzer und Harbor Mods koennen sie schliessen; Administratoren haben technisch
+  immer Kanalzugriff. Keine zusaetzlichen Rollen werden automatisch zugewiesen.
+
+EINMALIG EINRICHTEN
+1. https://discord.com/developers/applications oeffnen, anmelden, New Application:
+   Name: miwale Harbor. Unter Bot den SERVER MEMBERS INTENT aktivieren.
+   Presence Intent und Message Content Intent werden NICHT benoetigt.
+2. Unter Bot den BOT-Token erzeugen/kopieren. Diesen niemals im Chat teilen.
+   In diesem Ordner configure.ps1 ausfuehren und den Token verdeckt eingeben.
+   Er wird nur lokal in der Git-ignorierten .env gespeichert.
+3. Unter Installation/OAuth2 den Server-Installationslink erstellen:
+   Scopes: bot, applications.commands.
+   Berechtigungen: View Channels, Send Messages, Embed Links, Read Message History,
+   Attach Files, Manage Channels, Manage Roles.
+   KEIN Administrator. Manage Roles wird nur fuer Kanalberechtigungen benoetigt.
+   Den Bot nur zum miwale-Server hinzufuegen. Seine Rolle unter Harbor Mod lassen.
+   Alternativ erzeugt node install-url.mjs APPLICATION_ID den passenden Link.
+   APPLICATION_ID ist die oeffentliche ID aus General Information, kein Token.
+4. npm ci, dann npm test und npm run check (bereits beim Bau ausgefuehrt).
+5. start.ps1 ausfuehren. Das Fenster offen lassen. Mit Strg+C beenden.
+   Alternativ start-background.ps1 fuer Betrieb im Hintergrund; stop.ps1 beendet ihn.
+   Nach einem PC-Neustart startet die Autostart-Verknuepfung den Bot automatisch.
+6. Als Serverbesitzer /harbor-setup ausfuehren. Der Befehl erzeugt help-desk,
+   die private Ticketkategorie und die beiden Button-Panels. Er ist wiederholbar.
+   Existierende Begruessungs-, Regel- und Ideenbeitraege werden nicht geloescht.
+   In new-arrivals muss die Bot-Rolle ausdruecklich Nachrichten senden duerfen.
+   Fuer lokale Einrichtung kann auch node --env-file=.env src/index.mjs --setup
+   gestartet werden. Das fuehrt dieselbe einmalige Einrichtung aus.
+7. /welcome-preview pruefen. Erst danach in Servereinstellungen > Beteiligung
+   die native Discord-Begrüssungsnachricht deaktivieren, um Doppelungen zu vermeiden.
+
+GAME JAMS (eingerichtet 15.11.2026)
+Kategorie 🕹️ GAME JAMS mit:
+- 📢・jam-news  Ankuendigungskanal. Nur miwale, Harbor Mods und Bots schreiben.
+               Mitglieder koennen ihm folgen. Enthaelt das Jam-Panel mit Buttons
+               "I'm a jammer" / "Remove jammer role".
+- 💬・jam-chat  Offener Chat fuer alle.
+Rollen: 🕹️ Jammer (orange) und 🏆 Jam Champion (gold, separat angezeigt).
+Jam-Einladungslink fuer itch.io: https://discord.gg/CBVsusF9KW (laeuft nie ab).
+Automatische Rollen: Jedes neue Mitglied bekommt 🌊 Crew, sobald es die
+Regelpruefung/Freigabe hinter sich hat. Wer ueber den Jam-Link kommt, bekommt
+zusaetzlich 🕹️ Jammer. Wer anders kommt, kann sich Jammer per Button holen.
+Champions: /jam-champion member place jam [game] (nur Besitzer/Harbor Mods)
+vergibt 🏆 Jam Champion + Jammer und postet eine Glueckwunsch-Ankuendigung in jam-news.
+Optional in .env: JAM_URL=<itch.io-Jamseite> fuer einen Link-Button im Panel,
+danach Bot neu starten und /harbor-setup ausfuehren.
+Der Bot darf Rollen nur vergeben, solange seine hoechste Rolle (aktuell 🤖 Clanker)
+ueber Crew, Jammer und Champion steht.
+
+BEFEHLE
+/harbor-setup    Nur Besitzer: Kanaele und Panels einrichten/aktualisieren.
+/welcome-preview Nur Besitzer/Harbor Mods: private Vorschau ohne Testbeitritt.
+/suggest        Englisches Vorschlagsformular.
+/support        Englisches privates Hilfsformular.
+/jam-champion   Nur Besitzer/Harbor Mods: Platz 1-3 eines Jams kroenen.
+/close-ticket   Ticket schliessen (mit Bestaetigung) im aktiven Ticketkanal.
+
+PRUEFUNG VOR FREIGABE
+Mit einem normalen Testmitglied pruefen: Ticket nicht fuer andere Mitglieder
+sichtbar; Statuswechsel verweigert; Stimmen aendern und nach Neustart vorhanden;
+Ticket nach Schliessen schreibgeschuetzt; ein echter neuer Beitritt begruesst.
+Einen echten Testbeitritt nicht durch einen vorgetaeuschten Nutzer ersetzen.
+
+DATEN UND BETRIEB
+SQLite in data/bot.sqlite speichert Nutzer-/Nachrichten-IDs, Vorschlaege, Stimmen,
+Ticketbetreff und Erstbeschreibung sowie Begruessungsstatus. Kein Mitlesen von
+normalen Chats, keine Chat-Transkripte, keine Passwortsammlung.
+Ticketunterhaltungen verbleiben in privaten Discord-Kanaelen. Geschlossene Tickets
+werden nicht automatisch geloescht; Aufbewahrung und Loeschung verwaltet das Team.
+Beim Backup den Bot stoppen und data/ sichern. .env niemals veroeffentlichen.
+Nach Loeschung einer Rolle/Kategorie ggf. Konfiguration pruefen und Setup wiederholen.
+Nur EINE Bot-Instanz mit dieser Datenbank betreiben.
+Beitritte waehrend Offline-Zeiten werden nicht nachtraeglich rekonstruiert.
+Bei kurzem Versandfehler werden gespeicherte Begruessungen erneut versucht;
+ein Absturz unmittelbar nach Versand kann in seltenen Faellen eine Doppelung ausloesen.
+
+TECHNIK
+discord.js 14.27.0; Node SQLite; keine externen Datendienste.
+Offizielle Dokumentation: https://discord.js.org/docs
+Bot-Einrichtung: https://discord.com/developers/docs/quick-start/getting-started

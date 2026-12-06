@@ -19,7 +19,7 @@ services:
     # Repository. Ohne Passwort laufen die Bewertungen, nur die Verwaltung ist zu.
     #
     # Ebenso dort: die Zugaenge fuer "Anmelden mit Discord/Google" (siehe
-    # README, Abschnitt Konten). Fehlt einer, wird er einfach nicht angeboten.
+    # docs/konten-und-studio.md). Fehlt einer, wird er einfach nicht angeboten.
     # SPIELE_ADRESSE erst setzen, wenn play.miwale.com im DNS und im Ingress
     # steht -- sonst laden die Spiele nicht. Ohne SPIELE_ADRESSE bleibt Anmelden
     # aus: Spiele unter derselben Adresse wie die Konten waeren nicht sicher.
@@ -42,7 +42,7 @@ services:
       SMTP_ABSENDER: ${SMTP_ABSENDER:-}
       MELDUNG_AN: ${MELDUNG_AN:-}
     # Ohne das Volume waeren alle Bewertungen und Konten nach dem naechsten
-    # Deployment weg. Es gehoert ins naechtliche Backup (README, Abschnitt Konten).
+    # Deployment weg. Es gehoert ins naechtliche Backup (docs/konten-und-studio.md).
     volumes:
       - miwale-bewertungen:/data
     healthcheck:

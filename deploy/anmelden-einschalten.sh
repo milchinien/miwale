@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Schaltet "Anmelden mit Google/Discord" auf miwale.com ein (README, "Anmelden
+# Schaltet "Anmelden mit Google/Discord" auf miwale.com ein (docs/konten-und-studio.md, "Anmelden
 # einschalten"). Einmal auf dem Server ausfuehren, wenn play.miwale.com im DNS
 # und im Ingress steht:
 #
