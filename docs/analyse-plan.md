@@ -1,6 +1,6 @@
 # Plan: miwale Analyse (Tracking und große Auswertungsseite)
 
-Stand 2026-12-07. Ziel: Wir wissen genau, wie miwale.com genutzt wird: wie viele
+Stand 2026-12-07 (Entscheidungen mit dem Nutzer geklärt). Ziel: Wir wissen genau, wie miwale.com genutzt wird: wie viele
 Menschen da sind, woher sie kommen, welchen Weg sie über die Seite nehmen, welche
 Spiele besucht und gespielt werden, wie lange, wer wiederkommt und wo Leute
 aussteigen. Alles läuft in einer eigenen, großen Analyse-Seite in `/admin`, die
@@ -21,8 +21,23 @@ aussteigen. Alles läuft in einer eigenen, großen Analyse-Seite in `/admin`, di
 - **SQLite statt JSON-Dateien.** Die übrigen Dienste speichern JSON (`sicherSchreiben`).
   Für Millionen Ereignisse geht das nicht. `node:sqlite` ist in Node eingebaut,
   also kommt keine neue Abhängigkeit dazu. Datei: `/data/analyse.db`.
-- **Rohdaten 90 Tage, Zusammenfassungen dauerhaft.** Nach 90 Tagen löscht ein Job
-  die Einzelereignisse. Tages- und Stundenwerte bleiben für immer.
+- **Rohdaten 1 Jahr, Zusammenfassungen dauerhaft.** Nach 365 Tagen löscht ein Job
+  die Einzelereignisse. Tages- und Stundenwerte bleiben für immer. Ausnahme:
+  Mauspunkte werden schon nach 30 Tagen zu Heatmap-Rastern zusammengefasst.
+- **Maus: Klicks und Bewegung als Stichprobe** (alle 100 ms ein Punkt), nicht
+  jede Bewegung.
+- **Sitzungsaufnahmen ja, aber erst in Phase 5.**
+- **Zugriff:** Die volle Analyse sehen alle Admins in `/admin`. Öffentlich gibt es
+  nur wenige zusammengefasste Zahlen (siehe unten). Studio-Entwickler bekommen
+  vorerst keine eigene Statistik.
+- **Land über eine GeoIP-Datenbank** auf dem Server (DB-IP Lite). Gespeichert wird
+  nur das Land.
+- **Banner als Leiste unten im miwale-Stil**, blockiert nichts.
+- **Extras** (alle im Abschnitt „Extras“ beschrieben): Wochenbericht im Discord,
+  Warnungen, CSV-/JSON-Export, A/B-Tests, Markierungen in Diagrammen, Prognose &
+  Trends, Spiele vergleichen, Abwanderung erkennen, Bewertungen & Perlen verknüpfen,
+  Frust-Erkennung, Suche ohne Treffer, Ladezeit-Budget, Ziele & Meilensteine,
+  öffentliche Stats-Seite.
 - **Diagramme mit Apache ECharts**, als Datei in `assets/vendor/` (wie React) und nur
   in `/admin` geladen. ECharts kann alles, was wir brauchen: Linien, Histogramme,
   Sankey (Wege), Heatmaps, Trichter, Karten.
@@ -120,8 +135,9 @@ GET /api/analyse/... (nur Admin-Sitzung) ◄────────────
 - `kohorten`: erster Tag, Tage danach, aktive Besucher (für Wiederkehr)
 
 Grobe Größe: 1 000 Besucher am Tag mit 50 Ereignissen sind 50 000 Zeilen am Tag,
-in 90 Tagen etwa 4,5 Mio. Zeilen, rund 1–2 GB. Mausdaten sind der größte Teil und
-werden nach 30 Tagen zu Heatmap-Rastern zusammengefasst.
+in einem Jahr etwa 18 Mio. Zeilen. Mausdaten sind der größte Teil und werden nach
+30 Tagen zu Heatmap-Rastern zusammengefasst; ohne sie bleiben rund 3–6 GB im Jahr.
+Wächst miwale stark, lässt sich die Frist in einer Einstellung kürzen.
 
 ### Schutz
 
@@ -134,7 +150,7 @@ werden nach 30 Tagen zu Heatmap-Rastern zusammengefasst.
 
 ## Die Analyse-Seite (`/admin` → „Analyse“)
 
-Oben immer: Zeitraum (heute, 7, 30, 90 Tage, frei), Vergleich, Filterleiste,
+Oben immer: Zeitraum (heute, 7, 30, 90 Tage, 1 Jahr, frei), Vergleich, Filterleiste,
 CSV-Export für jede Tabelle.
 
 1. **Übersicht**: Kacheln (Besucher, Sitzungen, Spielstarts, Spielzeit gesamt,
@@ -162,12 +178,109 @@ CSV-Export für jede Tabelle.
    Balken am Rand.
 10. **Besucher & Konten**: Suche nach Konto oder Besucher-ID, Zeitachse aller
     Sitzungen und Spiele dieser Person.
-11. **Technik**: Ladezeiten je Seite (P75), JS-Fehler gruppiert, Fehler je Spiel.
-12. **Sitzungsaufnahmen** (Phase 5): Liste aufgenommener Sitzungen, Wiedergabe.
+11. **Technik**: Ladezeiten je Seite (P75) mit Budget-Linie, JS-Fehler gruppiert,
+    Fehler je Spiel.
+12. **Vergleich**: 2–4 Spiele nebeneinander (siehe Extras).
+13. **Abwanderung**: wer nicht wiederkommt und was diese Spieler gemeinsam haben.
+14. **Frust**: Wut-Klicks, Klicks ins Leere, Hin-und-her, gruppiert je Seite.
+15. **Suche**: Begriffe, vor allem die ohne Treffer.
+16. **Ziele**: Fortschritt aller Meilensteine.
+17. **A/B-Tests**: laufende und beendete Tests mit Ergebnis.
+18. **Einstellungen**: Ladezeit-Budgets, Warnregeln, Ziele, Markierungen,
+    Aufbewahrungsfrist, welche Zahlen öffentlich sind.
+19. **Sitzungsaufnahmen** (Phase 5): Liste aufgenommener Sitzungen, Wiedergabe.
+
+## Extras
+
+### Markierungen in Diagrammen
+Jede Zeitachse zeigt Ereignisse als Punkt mit Text: neues Spiel oder Update (aus
+`shop/spiele.js` bzw. dem Studio), Änderung der Startseite (`shop/startseite.js`),
+Jam-Start und -Ende, Deployments (Commit-Datum), dazu frei eingetragene
+Markierungen („Video von XY“, „Reddit-Post“). So sieht man, was einen Anstieg
+ausgelöst hat.
+
+### Prognose & Trends
+- Erwarteter Verlauf der nächsten 30 Tage für Besucher, Spielstarts und Spielzeit
+  (Wochenmuster + Trend, mit Unsicherheitsband).
+- Automatische Hinweise oben in der Übersicht, z. B. „Zombie Horde: Spielzeit
+  +40 % in 3 Wochen“, „Mobil-Anteil steigt“, „Quelle Discord bricht ein“.
+
+### Spiele direkt vergleichen
+2–4 Spiele nebeneinander: Dauer-Histogramme übereinander, Wiederkehr-Kurven,
+Anteil Besuch→Start, Herkunft, Geräte, Uhrzeiten. Auch ein Spiel mit sich selbst
+vor und nach einem Update.
+
+### Abwanderung erkennen
+- Als abgewandert gilt, wer 30 Tage nicht wiederkommt (nur Besucher mit Einwilligung
+  oder Konto).
+- Vergleich „Wiederkehrer gegen Abgewanderte“: erstes Spiel, Spielzeit in der
+  ersten Sitzung, Gerät, Herkunft, Fehler erlebt, Ladezeit. Die stärksten
+  Unterschiede stehen oben („Wer als Erstes Chromatic spielt, kommt doppelt so oft
+  wieder“).
+
+### Bewertungen & Perlen verknüpfen
+Neben jedem Spiel: Sterne (`server/bewertungen.mjs`), Erfolge und Perlen-Käufe
+(`server/profil.mjs`), Game Requests (`server/ideen.mjs`). Fragen wie „Bewerten
+Leute nach 30 min besser als nach 5?“ oder „Was kaufen Vielspieler im Perlen-Shop?“.
+
+### Frust-Erkennung
+- **Wut-Klicks**: 3+ Klicks in 1 s auf dieselbe Stelle.
+- **Klicks ins Leere**: Klick auf etwas, das wie ein Knopf aussieht, aber nichts tut.
+- **Hin-und-her**: Seite auf, nach < 5 s zurück, mehrmals.
+- Je Seite gezählt, mit Heatmap-Punkten; ab Phase 5 mit Link zur Aufnahme.
+
+### Suche ohne Treffer
+Alle Suchbegriffe mit Anzahl und Treffern; die Liste „ohne Treffer“ ist direkt eine
+Ideenliste für neue Spiele und lässt sich mit einem Klick als Game Request anlegen.
+
+### Ladezeit-Budget
+Grenzen je Seite und Spiel (z. B. LCP < 2,5 s bei P75, Spiel startet < 4 s). Liegt
+ein Wert 2 Tage drüber, kommt eine Warnung.
+
+### Warnungen
+Ein Job prüft stündlich: Fehler eines Spiels sprunghaft gestiegen, Besucher
+deutlich unter derselben Stunde der Vorwoche, ein sonst gespieltes Spiel seit 24 h
+ohne Start, Ladezeit-Budget gerissen, Analyse-Endpunkt bekommt keine Daten mehr.
+Meldung im Admin-Kanal auf Discord.
+
+### Wochenbericht im Discord
+Montags 9 Uhr: Besucher, Spieler, Spielzeit, Top-Spiele, größte Gewinner und
+Verlierer, neue Ziele erreicht, Hinweise aus „Prognose & Trends“. Der Server
+schickt das per **Discord-Webhook** (Adresse als Umgebungsvariable), weil der Bot
+miwale Harbor nur lokal läuft und nicht immer an ist.
+
+### Ziele & Meilensteine
+Ziele wie „10 000 Spieler“, „1 000 h Spielzeit“, „Zombie Horde 5 000 Starts“.
+Fortschrittsbalken in der Analyse; beim Erreichen postet der Webhook eine Feier
+im öffentlichen Discord-Kanal und optional auf der Stats-Seite.
+
+### A/B-Tests
+- Test anlegen: Name, Varianten (z. B. zwei Reihenfolgen der Startseiten-Highlights,
+  anderer Text auf dem Spielen-Knopf), Anteil der Besucher, Zielwert (Klickrate,
+  Spielstarts, Spielzeit).
+- Zuteilung: mit Einwilligung fest über die Besucher-ID, ohne pro Sitzung.
+- Ergebnis mit Sicherheit („Variante B ist mit 96 % besser“), Test endet von selbst,
+  wenn genug Daten da sind.
+
+### CSV-/JSON-Export
+Jede Tabelle und jedes Diagramm als CSV oder JSON; dazu ein Rohdaten-Export für
+einen Zeitraum (JSON Lines) zum Weiterrechnen in Excel oder Python.
+
+## Öffentliche Zahlen
+
+- **Auf der Seite**: „X spielen gerade“ und „Y-mal gespielt“ auf Spielkarten und
+  Spielseiten.
+- **Stats-Seite `miwale.com/stats`**: Gesamtzahlen (Spieler, Spielzeit,
+  Spielstarts), meistgespielte Spiele der Woche, Live-Spieler, erreichte
+  Meilensteine, Länderkarte.
+- Nur zusammengefasste Zahlen, `GET /api/analyse/oeffentlich`, 60 s im Cache.
+  „Spielen gerade“ erscheint erst ab 3, damit niemand einzeln erkennbar ist. Was
+  öffentlich ist, lässt sich in den Einstellungen abschalten.
 
 ## Cookie-Banner und Datenschutz
 
-- Erscheint beim ersten Besuch unten, gleichwertige Knöpfe **„Nur notwendig“** und
+- Leiste unten im miwale-Stil, blockiert die Seite nicht. Erscheint beim ersten
+  Besuch, gleichwertige Knöpfe **„Nur notwendig“** und
   **„Alles erlauben“**, dazu „Einstellungen“ mit *Statistik* und *Maus &
   Aufnahmen* einzeln.
 - Die Wahl liegt in `localStorage` (technisch notwendig). Ein Link
@@ -185,32 +298,32 @@ CSV-Export für jede Tabelle.
 
 | Phase | Inhalt | Fertig, wenn |
 | --- | --- | --- |
-| **1 Fundament** | Banner, `shop/analyse.js` (Seiten, aktive Zeit, Spielzeit), `server/analyse.mjs` mit SQLite, nginx-Pfad `/api/analyse/`, Datenschutztext, Reiter Analyse mit Übersicht und Live | Besucher, Aufrufe, Spielstarts und Spielzeit je Spiel stimmen mit einem Testlauf (Playwright) überein |
-| **2 Spiele & Wege** | Zusammenfassungs-Job, Spiel-Rangliste und Detailseite, Sankey, Übergänge, Trichter, Kohorten | Dauer-Histogramm und Median je Spiel; Weg Startseite→Spiel→Spiel sichtbar |
-| **3 Interaktion** | Klicks mit `data-analyse`-Kennungen, Scrolltiefe, Maus-Stichproben, Heatmaps, Startseiten-Klickraten, Suche | Heatmap der Startseite auf Desktop und Mobil |
-| **4 Im Spiel** | `miwale.event()` im SDK (`public/sdk/miwale.js`), Weiterleitung in `shop/profil.js`, Level-Trichter und Tode-Karte; erst in 2–3 eigenen Spielen einbauen | Ein Spiel zeigt, an welchem Level die meisten aufhören |
-| **5 Ausbau** | Sitzungsaufnahmen mit rrweb (selbst gehostet, nur mit Einwilligung, Eingaben maskiert), Besucher-Zeitachse, CSV-Export, Wochenbericht per Discord-Bot (miwale Harbor) | Wochenbericht kommt montags im Admin-Kanal an |
+| **1 Fundament** | Banner, `shop/analyse.js` (Seiten, aktive Zeit, Spielzeit), `server/analyse.mjs` mit SQLite, GeoIP, nginx-Pfad `/api/analyse/`, Datenschutztext, Reiter Analyse mit Übersicht und Live, Markierungen | Besucher, Aufrufe, Spielstarts und Spielzeit je Spiel stimmen mit einem Testlauf (Playwright) überein |
+| **2 Spiele & Wege** | Zusammenfassungs-Job, Spiel-Rangliste und Detailseite, Spiele vergleichen, Sankey, Übergänge, Trichter, Kohorten, CSV-/JSON-Export, öffentliche Zahlen und `/stats` | Dauer-Histogramm und Median je Spiel; Weg Startseite→Spiel→Spiel sichtbar; `/stats` live |
+| **3 Interaktion** | Klicks mit `data-analyse`-Kennungen, Scrolltiefe, Maus-Stichproben, Heatmaps, Startseiten-Klickraten, Suche ohne Treffer, Frust-Erkennung, A/B-Tests | Heatmap der Startseite auf Desktop und Mobil; erster A/B-Test auf den Highlights läuft |
+| **4 Im Spiel & Verknüpfung** | `miwale.event()` im SDK (`public/sdk/miwale.js`), Weiterleitung in `shop/profil.js`, Level-Trichter und Tode-Karte (erst in 2–3 eigenen Spielen), Bewertungen & Perlen verknüpfen, Abwanderung | Ein Spiel zeigt, an welchem Level die meisten aufhören |
+| **5 Berichte & Aufnahmen** | Webhook: Wochenbericht, Warnungen, Ziele & Meilensteine; Ladezeit-Budget; Prognose & Trends; Besucher-Zeitachse; Sitzungsaufnahmen mit rrweb (selbst gehostet, nur mit Einwilligung, Eingaben maskiert) | Wochenbericht kommt montags im Admin-Kanal an; eine Aufnahme lässt sich abspielen |
 
 Phase 1 und 2 sind der Kern und liefern schon alles zu „wie viele Spieler, welche
-Spiele, wie lange, von wo nach wo“. Phase 3–5 bringen Maus, Spielinhalt und
-Aufnahmen dazu.
+Spiele, wie lange, von wo nach wo“. Phase 3–5 bringen Maus, Spielinhalt, Berichte
+und Aufnahmen dazu.
 
 ## Tests
 
 - `tools/analyse.test.mjs`: Sitzungsgrenzen, aktive Zeit, Perzentile aus
-  Histogramm-Eimern, Übergänge, Löschung nach 90 Tagen.
+  Histogramm-Eimern, Übergänge, Löschung nach einem Jahr, Mausraster nach 30 Tagen,
+  Schwelle „ab 3“ bei öffentlichen Zahlen, Zuteilung und Auswertung der A/B-Tests.
 - Playwright-Lauf: Besuch mit „Nur notwendig“ (keine ID im Speicher, keine
   Maus-Ereignisse) und mit „Alles erlauben“; danach stimmen die Zahlen in der
   Analyse-API.
 - `tools/ladezeit.mjs`: `analyse.js` macht die Seite höchstens um ~5 KB schwerer,
   ECharts landet nur auf `/admin`.
 
-## Offen (mit Tobias bzw. dem Nutzer klären)
+## Offen (mit Tobias klären)
 
-- Hat der Server Platz für die Datenbank (1–3 GB) und liefert das Alpine-Paket
-  `nodejs` eine Version mit `node:sqlite` (ab 22.13 ohne Schalter)?
-- Sitzungsaufnahmen wirklich? Sie sind am aufwendigsten und datenschutzrechtlich
-  am heikelsten.
-- Sollen Spiele von anderen Entwicklern (Studio) ihre eigenen Zahlen im Studio
-  sehen? Dann bekommt `/studio` später eine abgespeckte Version der Spiel-Detailseite.
-- Rohdaten 90 Tage, oder länger/kürzer?
+- Hat der Server Platz für die Datenbank (3–6 GB im Jahr, dazu Aufnahmen ab
+  Phase 5) und liefert das Alpine-Paket `nodejs` eine Version mit `node:sqlite`
+  (ab 22.13 ohne Schalter)?
+- Zwei Discord-Webhooks (Admin-Kanal für Berichte und Warnungen, öffentlicher
+  Kanal für Meilensteine) als Umgebungsvariablen auf dem Server.
+- Monatliches Update der GeoIP-Datei: beim Bauen des Images oder per Timer.
