@@ -287,7 +287,7 @@
     const zaehltMit = (() => { try { return localStorage.getItem("miwale-analyse-aus") === "0"; } catch { return false; } })();
     const geraet = el("button", {
       type: "button", class: "an-geraet" + (zaehltMit ? " an" : ""),
-      title: zaehltMit ? "Deine eigenen Besuche auf miwale.com erscheinen in der Statistik. Klick: nicht mehr mitzählen." : "Wer in der Verwaltung angemeldet war, wird nicht gezählt, damit deine eigenen Besuche die Zahlen nicht verfälschen. Klick: mitzählen.",
+      title: zaehltMit ? "Deine eigenen Besuche auf miwale.com erscheinen in der Statistik. Klick: nicht mehr mitzählen." : "Wer in der Verwaltung angemeldet war, wird nicht gezählt, damit deine eigenen Besuche die Zahlen nicht verfälschen. Klick: mitzählen (offene miwale-Tabs danach einmal neu laden).",
       on: { click: () => { try { localStorage.setItem("miwale-analyse-aus", zaehltMit ? "1" : "0"); } catch { /* egal */ } zeichnen(); } }
     }, zaehltMit ? "Dieses Gerät zählt mit" : "Dieses Gerät zählt nicht mit · mitzählen");
     const kopf = el("div", { class: "an-kopf" },

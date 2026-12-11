@@ -4,7 +4,8 @@
 // Sitzung ist eine Zufallskennung, die nur in diesem Tab lebt; nach 30 Minuten
 // ohne Aktivitaet beginnt eine neue. Gemessen wird:
 //   - Seitenaufrufe mit aktiver Zeit (Tab sichtbar, in den letzten 2 Minuten
-//     bewegt oder ein Spiel offen) und Scrolltiefe,
+//     bewegt oder ein Spiel offen) und Scrolltiefe; ein Tab im Hintergrund
+//     zaehlt nicht als aktive Zeit, meldet sich fuer „Gerade live“ aber jede Minute,
 //   - Spielzeit je Spiel (Spielfenster offen, Tab sichtbar), wie im Profil,
 //   - Suchbegriffe samt Trefferzahl.
 // Alle 20 Sekunden und beim Verlassen geht der Stand gesammelt an den Server.
@@ -148,8 +149,11 @@
   });
 
   // ---- Senden ----
-  function senden(zumSchluss) {
-    if (!geaendert && !fertig.length) return;
+  let gesendet = 0;
+  let verstecktSeit = 0;
+  function senden(zumSchluss, lebenszeichen) {
+    if (!geaendert && !fertig.length && !lebenszeichen) return;
+    gesendet = Date.now();
     const e = fertig.splice(0, 50);
     if (aufruf) e.push(alsEreignis(aufruf));
     if (spiel) e.push(alsSpiel(spiel));
@@ -165,8 +169,15 @@
       }).catch(() => {});
     } catch (err) { /* egal */ }
   }
-  setInterval(() => { if (document.visibilityState === "visible") senden(false); }, SENDEN_MS);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") senden(true); });
+  // Im Hintergrund zaehlt keine aktive Zeit, aber ein Lebenszeichen pro Minute
+  // haelt den offenen Tab in „Gerade live“ (hoechstens 30 Minuten lang).
+  setInterval(() => {
+    if (document.visibilityState === "visible") senden(false);
+    else if (Date.now() - gesendet >= 60000 && Date.now() - verstecktSeit < SITZUNG_ENDE_MS) senden(false, true);
+  }, SENDEN_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { verstecktSeit = Date.now(); senden(true); }
+  });
   window.addEventListener("pagehide", () => senden(true));
 
   pfadPruefen();
