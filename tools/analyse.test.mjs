@@ -103,6 +103,13 @@ test("counts pages, sessions, games and transitions; report for admins only", as
   assert.equal(b.uebergaenge.length, 2);
   assert.deepEqual(b.quellen.find((q) => q.name === "discord"), { name: "discord", n: 1 });
   assert.deepEqual(b.sucheOhneTreffer, [{ begriff: "zombie", n: 1, treffer: 0 }]);
+  // Zeit auf der Seite: Summe der aktiven Zeit aller Aufrufe; Vergleich mit dem Zeitraum davor
+  assert.equal(b.kacheln.seitenSek, b.proTag.reduce((x, t) => x + t.seitenSek, 0));
+  assert.ok(b.kacheln.seitenSek >= 25 + 10 + 300 + 5);
+  assert.equal(b.kacheln.sitzungMittel, Math.round(b.kacheln.seitenSek / 2));
+  assert.equal(b.kacheln.spielMittel, chromatic.dauer.summe);
+  assert.equal(b.vorher.aufrufe, 0);
+  assert.equal(Date.parse(b.von) - Date.parse(b.vorher.bis), 86400000);
   const start = b.seiten.find((s) => s.pfad === "/");
   assert.equal(start.einstiege, 2);
   assert.equal(start.aufrufe, 2);
@@ -111,6 +118,9 @@ test("counts pages, sessions, games and transitions; report for admins only", as
   assert.equal(r.status, 200);
   assert.equal(r.daten.besucher, 2);
   assert.deepEqual(r.daten.spiele, [{ spiel: "chromatic", n: 1 }]);
+  assert.equal(r.daten.stunden48.length, 48);
+  assert.equal(r.daten.aufrufe48, 4);
+  assert.equal(r.daten.spiele48[0].spiel, "chromatic");
 });
 
 test("stores no IP address or user agent, salt changes per day", async (t) => {
