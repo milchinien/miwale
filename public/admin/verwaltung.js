@@ -183,7 +183,8 @@
     $("ichName").textContent = wer.name + " · " + (wer.rolle === "inhaber" ? "Inhaber" : "Admin");
     for (const id of ["ePass", "ePass2", "eAlt", "aPass", "cCode"]) $(id).value = "";
     // Wer verwaltet, zaehlt nicht in der Analyse mit (shop/analyse.js).
-    try { localStorage.setItem("miwale-analyse-aus", "1"); } catch { /* egal */ }
+    // Ausnahme: im Reiter Analyse ausdruecklich auf "mitzaehlen" gestellt ("0").
+    try { if (localStorage.getItem("miwale-analyse-aus") !== "0") localStorage.setItem("miwale-analyse-aus", "1"); } catch { /* egal */ }
     zaehlerLaden();
     route();
   }

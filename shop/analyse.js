@@ -10,7 +10,8 @@
 // Alle 20 Sekunden und beim Verlassen geht der Stand gesammelt an den Server.
 //
 // Aus: Global Privacy Control, automatisierte Browser und wer in der Verwaltung
-// war (localStorage "miwale-analyse-aus", gesetzt von public/admin/verwaltung.js).
+// war (localStorage "miwale-analyse-aus" = "1", gesetzt von public/admin/verwaltung.js;
+// "0" heisst: dieses Geraet zaehlt trotzdem mit, umschaltbar im Reiter Analyse).
 (() => {
   "use strict";
   try {

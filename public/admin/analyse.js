@@ -229,9 +229,21 @@
 
     const live = el("section", { class: "karte", id: "an-live" }, el("h2", {}, "Live"), el("p", { class: "klein" }, "Lade …"));
 
-    ziel.replaceChildren(
+    const zaehltMit = (() => { try { return localStorage.getItem("miwale-analyse-aus") === "0"; } catch { return false; } })();
+    const geraet = el("div", { class: "hinweis" + (zaehltMit ? "" : " warn") },
+      el("div", { class: "zeile zwischen" },
+        el("span", {}, zaehltMit
+          ? "Dieses Gerät zählt mit: deine eigenen Besuche auf miwale.com erscheinen in der Statistik."
+          : "Dieses Gerät zählt nicht mit: Wer in der Verwaltung angemeldet war, wird nicht gezählt, damit deine eigenen Besuche die Zahlen nicht verfälschen."),
+        el("button", { type: "button", class: "klein-knopf", on: { click: () => {
+          try { localStorage.setItem("miwale-analyse-aus", zaehltMit ? "1" : "0"); } catch { /* egal */ }
+          zeichnen();
+        } } }, zaehltMit ? "Nicht mehr mitzählen" : "Dieses Gerät mitzählen")));
+    const leer = !d.kacheln.aufrufe ? el("div", { class: "hinweis" }, "Im gewählten Zeitraum ist noch nichts gezählt. Die Zählung läuft seit dem 11.12.2026; neue Besuche erscheinen sofort, live in den letzten 5 Minuten.") : null;
+    ziel.replaceChildren(...[
       el("p", { class: "klein" }, "Anonyme Zählung ohne Cookies und ohne gespeicherte Kennung. Besucher werden nur innerhalb eines Tages wiedererkannt."),
-      kopf, live, kacheln, verlauf, spielzeit, spiele, spielDetail, sitzungsDauer, seiten, wege, herkunft, uhrzeiten, suche);
+      geraet, leer,
+      kopf, live, kacheln, verlauf, spielzeit, spiele, spielDetail, sitzungsDauer, seiten, wege, herkunft, uhrzeiten, suche].filter(Boolean));
     liveLaden();
   }
 
