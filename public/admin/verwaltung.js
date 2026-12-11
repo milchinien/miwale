@@ -182,6 +182,8 @@
     $("ichName").hidden = false;
     $("ichName").textContent = wer.name + " · " + (wer.rolle === "inhaber" ? "Inhaber" : "Admin");
     for (const id of ["ePass", "ePass2", "eAlt", "aPass", "cCode"]) $(id).value = "";
+    // Wer verwaltet, zaehlt nicht in der Analyse mit (shop/analyse.js).
+    try { localStorage.setItem("miwale-analyse-aus", "1"); } catch { /* egal */ }
     zaehlerLaden();
     route();
   }
@@ -331,11 +333,22 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Analyse (public/admin/analyse.js, server/analyse.mjs)
+  // ---------------------------------------------------------------------------
+  let analyseGeladen = null;
+  async function analyseZeigen() {
+    analyseGeladen = analyseGeladen || skriptLaden("/admin/analyse.js").catch((e) => { analyseGeladen = null; throw e; });
+    await analyseGeladen;
+    const spieleLaden = () => (festeGeladen = festeGeladen || skriptLaden("/shop/spiele.js").then(() => skriptLaden("/shop/spiele-auto.js")).catch((e) => { festeGeladen = null; throw e; }));
+    await window.MIWALE_ANALYSE_ADMIN.zeigen($("analyseInhalt"), { el, rufen, toast, spieleLaden });
+  }
+
+  // ---------------------------------------------------------------------------
   // Reiter und Adressen
   // ---------------------------------------------------------------------------
   const REITER = {
     einreichungen: "b-einreichungen", spiele: "b-spiele", seite: "b-seite", admins: "b-admins", postausgang: "b-postausgang",
-    bewertungen: "bereich", requests: "ideenBereich", konten: "kontenBereich", atlas: "b-atlas"
+    bewertungen: "bereich", requests: "ideenBereich", konten: "kontenBereich", atlas: "b-atlas", analyse: "b-analyse"
   };
   let aktuell = "";
 
@@ -350,6 +363,7 @@
       if (a.dataset.reiter === reiter) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
     const neu = reiter !== aktuell;
+    if (neu && aktuell === "analyse" && window.MIWALE_ANALYSE_ADMIN) window.MIWALE_ANALYSE_ADMIN.verlassen();
     aktuell = reiter;
     const fehlerAuffangen = (p) => p.catch((e) => { if (e.message !== "abgemeldet") toast(fehlerText(e), true); });
     if (reiter === "einreichungen") fehlerAuffangen(teil === "einreichung" && arg ? detailZeigen(arg) : listeZeigen());
@@ -358,6 +372,7 @@
     else if (reiter === "admins") fehlerAuffangen(adminsZeigen());
     else if (reiter === "postausgang") fehlerAuffangen(postZeigen());
     else if (reiter === "atlas") fehlerAuffangen(atlasZeigen());
+    else if (reiter === "analyse") fehlerAuffangen(analyseZeigen());
     else fehlerAuffangen(altLaden());
     if (neu) window.scrollTo(0, 0);
   }
