@@ -6,6 +6,23 @@ Spiele besucht und gespielt werden, wie lange, wer wiederkommt und wo Leute
 aussteigen. Alles läuft in einer eigenen, großen Analyse-Seite in `/admin`, die
 **Verteilungen, Verläufe, Wege und Einzelsitzungen** zeigt, nicht nur Durchschnitte.
 
+## Umgesetzt
+
+**11.12.2026, erster Teil von Phase 1 (ohne Einwilligung, ohne Banner):**
+- `shop/analyse.js`: anonyme Zählung ohne Cookie und ohne gespeicherte Kennung.
+  Gezählt werden Seitenaufrufe mit aktiver Zeit und Scrolltiefe, Spielzeit je Spiel, Herkunft, Kampagne,
+  Gerät, Sprache und Suchbegriffe. Nicht gezählt wird bei Global Privacy Control, in iframes, in
+  automatisierten Browsern und nach einem Besuch in `/admin`.
+- `server/analyse.mjs`: `/api/analyse/`, SQLite in `/data/analyse.db`, Tagessalz, Bot-Filter,
+  Löschung nach einem Jahr. Ohne `node:sqlite` ist nur die Analyse aus.
+- Reiter **Analyse** in `/admin` (`public/admin/analyse.js`) mit folgenden Bereichen: Live, Kacheln, Verlauf, Spielzeit je Tag,
+  Spiele (Median, P25–P75, P90, Histogramm, Uhrzeiten), Sitzungsdauer, Seiten, Wege,
+  Herkunft, Kampagnen, Geräte, Sprachen, Wochentag × Uhrzeit, Suche mit und ohne Treffer, Export als JSON/CSV.
+- Datenschutzerklärung: Abschnitt „Anonyme Nutzungsstatistik“.
+- Tests: `tools/analyse.test.mjs`.
+
+Noch offen aus Phase 1: Cookie-Banner, Besucher-ID mit Einwilligung, GeoIP (Land), Markierungen.
+
 ## Entscheidungen
 
 - **Cookie-Banner ist ok.** Es gibt zwei Stufen:

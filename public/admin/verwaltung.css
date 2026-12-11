@@ -223,3 +223,28 @@ video.trailer { width: 100%; max-height: 420px; border-radius: 12px; background:
   html { scroll-padding-top: 12px; }
   .kopf__rechts { gap: 10px; }
 }
+
+/* ---- Analyse (public/admin/analyse.js) ---- */
+.an-zeitraum .an-an { background: rgba(127,224,238,.2); border-color: var(--aqua); color: #fff; }
+.an-gross { font-size: 24px !important; font-weight: 800; display: flex !important; align-items: center; gap: 8px; }
+.an-diagramm { width: 100%; height: auto; display: block; }
+.an-diagramm .an-gitter { stroke: rgba(255,255,255,.08); }
+.an-diagramm .an-achse { fill: var(--leise); font-size: 11px; font-family: inherit; }
+.an-punkt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.an-live-punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--gruen); box-shadow: 0 0 10px var(--gruen); }
+.an-balken { display: flex; flex-direction: column; gap: 6px; }
+.an-balken__zeile { display: grid; grid-template-columns: minmax(120px, 40%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.an-balken__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; }
+.an-balken__spur { height: 10px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.an-balken__fuell { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--aqua), #B49BFF); }
+.an-balken__zahl { font-variant-numeric: tabular-nums; color: #fff; min-width: 48px; text-align: right; }
+.an-tabelle-rahmen { overflow-x: auto; }
+.an-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.an-tabelle th { text-align: left; font-weight: 600; color: var(--leise); padding: 8px 10px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+.an-tabelle td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
+.an-tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.an-tabelle tr.klickbar { cursor: pointer; }
+.an-tabelle tr.klickbar:hover, .an-tabelle tr.klickbar:focus-visible { background: rgba(127,224,238,.07); outline: none; }
+.an-waerme { display: grid; grid-template-columns: 28px repeat(24, 1fr); gap: 3px; }
+.an-waerme__kopf { font-size: 11px; color: var(--leise); text-align: center; }
+.an-waerme__feld { aspect-ratio: 1; border-radius: 4px; min-width: 8px; }

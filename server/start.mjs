@@ -3,7 +3,7 @@
 // (/api/konto/), die Stimmen der Style Library (/api/stimmen/) und Profile mit
 // Spielzeit, Erfolgen und Perlen-Shop (/api/profil/) und die Sterne der
 // Jam-Spiele (/api/jam/) und die Statistiken des Minecraft-Servers
-// (/api/minecraft/). Gestartet von docker/40-dienste.sh; nginx reicht alle
+// (/api/minecraft/) und die anonyme Analyse (/api/analyse/). Gestartet von docker/40-dienste.sh; nginx reicht alle
 // sieben Pfade hierher durch.
 //
 // Alle teilen Datenordner, Wortsperrliste und das Passwort der Verwaltung.
@@ -22,6 +22,7 @@ import { verwaltungBauen } from "./verwaltung.mjs";
 import { studioBauen } from "./studio.mjs";
 import { postBauen } from "./post.mjs";
 import { atlasBauen } from "./atlas.mjs";
+import { analyseBauen } from "./analyse.mjs";
 
 const port = Number(process.env.BEWERTUNGEN_PORT || 8081);
 const ordner = process.env.BEWERTUNGEN_ORDNER || "/data";
@@ -114,6 +115,16 @@ const atlas = atlasBauen({
   }
 });
 
+// Anonyme Analyse der Seite (/api/analyse/, server/analyse.mjs). Ohne node:sqlite ist nur sie aus.
+// Ein Fehler beim Start darf nur die Analyse abschalten, nie die anderen Dienste.
+let analyse;
+try { analyse = analyseBauen({ ...gemeinsam, spiele: festeSpiele, weitereSpiele: () => studio.liveIds() }); }
+catch (e) {
+  console.warn("Analyse ist aus: " + e.message);
+  analyse = (req, res) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end('{"ok":true,"n":0,"aus":true}'); };
+  analyse.schliessen = () => {};
+}
+
 const unter = (url, basis) => url === basis || url.startsWith(basis + "/") || url.startsWith(basis + "?");
 
 http.createServer((req, res) => {
@@ -126,8 +137,9 @@ http.createServer((req, res) => {
   if (unter(req.url, "/api/studio")) return studio(req, res);
   if (unter(req.url, "/api/atlas")) return atlas(req, res);
   if (unter(req.url, "/api/verwaltung")) return verwaltung(req, res);
+  if (unter(req.url, "/api/analyse")) return analyse(req, res);
   return bewertungen(req, res);
 }).listen(port, "127.0.0.1", () => console.log("Dienste auf 127.0.0.1:" + port));
 
 // Profile werden gesammelt geschrieben; beim Beenden den Rest sichern.
-for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => { profil.flush(); process.exit(0); });
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => { profil.flush(); analyse.schliessen(); process.exit(0); });

@@ -6,7 +6,7 @@
   const TEXTE = {
     en: {
       titel: "Privacy policy",
-      stand: "Last updated: November 2026",
+      stand: "Last updated: December 2026",
       abschnitte: [
         ["Who is responsible", [
           "Michel Waggoner, contact: michi.waggoner@gmail.com. Write to this address for any question about your data or to use your rights."
@@ -17,6 +17,11 @@
         ]],
         ["Server logs", [
           "Like every website, the server briefly records technical access data (IP address, time, requested page, browser). This is needed to run and protect the site (Art. 6(1)(f) GDPR). The logs are rotated automatically and overwritten after a short time."
+        ]],
+        ["Anonymous usage statistics", [
+          "To see how the site is used, we count anonymously: which pages are opened and how long they are actively used (tab visible), how far you scroll, which games are started and how long they are played, which website you came from (only its address, e.g. discord.com), the type of device (phone, tablet, computer), your browser language and search terms with the number of results.",
+          "For this we set no cookie and store nothing in your browser. A visit is a random number that only lives in the open tab. To count visitors per day, the server forms a checksum of your IP address and browser with a key that changes every day and is then discarded. We never store the IP address or the browser string, and we can't recognise you on another day.",
+          "The data is only used for statistics about the site and kept for at most one year. Legal basis: our legitimate interest in improving the site (Art. 6(1)(f) GDPR). If your browser sends Global Privacy Control, nothing is counted."
         ]],
         ["Reviews and game requests", [
           "Reviews (thumbs, public text, private feedback) and game requests (text, images, optional name) are stored on our server. Next to them we store a salted checksum of your IP address to spot abuse — not the address itself.",
@@ -62,7 +67,7 @@
     },
     de: {
       titel: "Datenschutzerklärung",
-      stand: "Stand: November 2026",
+      stand: "Stand: Dezember 2026",
       abschnitte: [
         ["Verantwortlich", [
           "Michel Waggoner, Kontakt: michi.waggoner@gmail.com. An diese Adresse kannst du dich mit allen Fragen zu deinen Daten wenden und deine Rechte geltend machen."
@@ -73,6 +78,11 @@
         ]],
         ["Server-Protokolle", [
           "Wie jede Website speichert der Server kurz technische Zugriffsdaten (IP-Adresse, Zeit, aufgerufene Seite, Browser). Das ist nötig, um die Seite zu betreiben und zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Die Protokolle werden automatisch rotiert und nach kurzer Zeit überschrieben."
+        ]],
+        ["Anonyme Nutzungsstatistik", [
+          "Um zu sehen, wie die Seite genutzt wird, zählen wir anonym: welche Seiten aufgerufen und wie lange sie aktiv genutzt werden (Tab sichtbar), wie weit du scrollst, welche Spiele gestartet und wie lange gespielt werden, von welcher Website du kommst (nur deren Adresse, z. B. discord.com), die Art des Geräts (Handy, Tablet, Computer), die Sprache deines Browsers und Suchbegriffe mit der Zahl der Treffer.",
+          "Dafür setzen wir kein Cookie und speichern nichts in deinem Browser. Ein Besuch ist eine Zufallszahl, die nur im offenen Tab existiert. Um Besucher pro Tag zu zählen, bildet der Server eine Prüfsumme aus IP-Adresse und Browser mit einem Schlüssel, der jeden Tag wechselt und danach verworfen wird. IP-Adresse und Browserkennung speichern wir nie, und an einem anderen Tag können wir dich nicht wiedererkennen.",
+          "Die Daten dienen nur der Statistik über die Seite und bleiben höchstens ein Jahr. Rechtsgrundlage: unser berechtigtes Interesse, die Seite zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Sendet dein Browser Global Privacy Control, wird nichts gezählt."
         ]],
         ["Bewertungen und Game Requests", [
           "Bewertungen (Daumen, öffentlicher Text, privates Feedback) und Game Requests (Text, Bilder, freiwilliger Name) werden auf unserem Server gespeichert. Dazu speichern wir eine Prüfsumme deiner IP-Adresse mit geheimem Zusatz, um Missbrauch zu erkennen – nicht die Adresse selbst.",
