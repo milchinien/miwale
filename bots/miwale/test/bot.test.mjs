@@ -165,5 +165,7 @@ test('weekly jam runs Friday 18:00 to Sunday 18:00 Berlin time',async()=>{
   const four=weeklyJams(Date.parse('2026-12-07T12:00:00Z')).find(x=>x.id==='weekly-4');
   assert.equal(four.start,'2026-12-04T17:00:00.000Z'); assert.equal(four.abgabe,'2026-12-09T17:00:00.000Z');
   const five=weeklyJams(Date.parse('2026-12-12T12:00:00Z')).find(x=>x.id==='weekly-5');
-  assert.equal(five.start,'2026-12-11T17:00:00.000Z'); assert.equal(five.abgabe,'2026-12-13T17:00:00.000Z');
+  assert.equal(five.start,'2026-12-11T17:00:00.000Z'); assert.equal(five.abgabe,'2026-12-16T17:00:00.000Z');
+  const six=weeklyJams(Date.parse('2026-12-19T12:00:00Z')).find(x=>x.id==='weekly-6');
+  assert.equal(six.start,'2026-12-18T17:00:00.000Z'); assert.equal(six.abgabe,'2026-12-20T17:00:00.000Z');
 });

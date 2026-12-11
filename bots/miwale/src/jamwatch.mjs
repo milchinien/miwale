@@ -42,7 +42,10 @@ export function jamAnnouncement(type, jam, roleId) {
 // Jam #2 started 2026-11-20; the number counts up weekly. itch.io slug: miwale-weekly-ai-game-jam-<n>.
 const ANCHOR = { n: 2, y: 2026, m: 11, d: 20 };
 // Single jams that run longer than the weekend. Deadline in Berlin time: [year, month, day, hour].
-const LONGER = { 4: [2026, 12, 9, 18] }; // #4: 5 days, Fri 2026-12-04 to Wed 2026-12-09
+const LONGER = {
+  4: [2026, 12, 9, 18],  // #4: 5 days, Fri 2026-12-04 to Wed 2026-12-09
+  5: [2026, 12, 16, 18], // #5: 5 days, Fri 2026-12-11 to Wed 2026-12-16
+};
 function berlinOffset(utcMs) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utcMs).map(x => [x.type, +x.value]));
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(utcMs / 60_000) * 60_000;
