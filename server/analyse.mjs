@@ -266,9 +266,9 @@ export function analyseBauen(optionen) {
     // Je Tag
     const tage = [];
     for (let t = von; t <= bis; t = tagPlus(t, 1)) tage.push(t);
-    const proTag = new Map(tage.map((t) => [t, { tag: t, besucher: 0, sitzungen: 0, aufrufe: 0, starts: 0, spielSek: 0, spieler: 0 }]));
-    for (const r of alle("SELECT tag, COUNT(DISTINCT besucher) b, COUNT(DISTINCT sitzung) s, COUNT(*) a FROM aufrufe WHERE tag BETWEEN ? AND ? GROUP BY tag", ...B)) {
-      Object.assign(proTag.get(r.tag) || {}, { besucher: r.b, sitzungen: r.s, aufrufe: r.a });
+    const proTag = new Map(tage.map((t) => [t, { tag: t, besucher: 0, sitzungen: 0, aufrufe: 0, seitenSek: 0, starts: 0, spielSek: 0, spieler: 0 }]));
+    for (const r of alle("SELECT tag, COUNT(DISTINCT besucher) b, COUNT(DISTINCT sitzung) s, COUNT(*) a, SUM(aktiv) sek FROM aufrufe WHERE tag BETWEEN ? AND ? GROUP BY tag", ...B)) {
+      Object.assign(proTag.get(r.tag) || {}, { besucher: r.b, sitzungen: r.s, aufrufe: r.a, seitenSek: r.sek || 0 });
     }
     for (const r of alle("SELECT tag, COUNT(*) n, SUM(aktiv) sek, COUNT(DISTINCT besucher) b FROM spielzeiten WHERE tag BETWEEN ? AND ? GROUP BY tag", ...B)) {
       Object.assign(proTag.get(r.tag) || {}, { starts: r.n, spielSek: r.sek || 0, spieler: r.b });
@@ -345,9 +345,13 @@ export function analyseBauen(optionen) {
       kacheln: {
         besucher: summe("besucher"), sitzungen: sitzungen.size, aufrufe: aufrufe.length,
         starts: summe("starts"), spielSek: summe("spielSek"), spieler: summe("spieler"),
+        seitenSek: summe("seitenSek"),
+        sitzungMittel: sitzungen.size ? Math.round(summe("seitenSek") / sitzungen.size) : 0,
+        spielMittel: summe("starts") ? Math.round(summe("spielSek") / summe("starts")) : 0,
         sitzungMedian: sitzungsDauer.median, seitenProSitzung: sitzungen.size ? Math.round((aufrufe.length / sitzungen.size) * 10) / 10 : 0,
         absprung: Math.round(absprung * 1000) / 1000
       },
+      vorher: vergleich(von, bis),
       proTag: [...proTag.values()],
       sitzungsDauer,
       spiele: spieleAus,
@@ -363,13 +367,44 @@ export function analyseBauen(optionen) {
     };
   }
 
+  // Dieselben Kennzahlen fuer den gleich langen Zeitraum direkt davor (Pfeile).
+  function vergleich(von, bis) {
+    const laenge = Math.round((Date.parse(bis) - Date.parse(von)) / 86400000) + 1;
+    const vBis = tagPlus(von, -1), vVon = tagPlus(von, -laenge);
+    const a = db.prepare("SELECT COUNT(*) a, COUNT(DISTINCT sitzung) s, COALESCE(SUM(aktiv), 0) sek FROM aufrufe WHERE tag BETWEEN ? AND ?").get(vVon, vBis);
+    const b = db.prepare("SELECT COALESCE(SUM(n), 0) b FROM (SELECT COUNT(DISTINCT besucher) n FROM aufrufe WHERE tag BETWEEN ? AND ? GROUP BY tag)").get(vVon, vBis);
+    const p = db.prepare("SELECT COUNT(*) n, COALESCE(SUM(aktiv), 0) sek FROM spielzeiten WHERE tag BETWEEN ? AND ?").get(vVon, vBis);
+    const q = db.prepare("SELECT COALESCE(SUM(n), 0) b FROM (SELECT COUNT(DISTINCT besucher) n FROM spielzeiten WHERE tag BETWEEN ? AND ? GROUP BY tag)").get(vVon, vBis);
+    return {
+      von: vVon, bis: vBis,
+      aufrufe: a.a, sitzungen: a.s, besucher: b.b, seitenSek: a.sek,
+      starts: p.n, spielSek: p.sek, spieler: q.b,
+      sitzungMittel: a.s ? Math.round(a.sek / a.s) : 0,
+      spielMittel: p.n ? Math.round(p.sek / p.n) : 0
+    };
+  }
+
   function live() {
     const ab = jetzt() - ANALYSE_GRENZEN.liveMs;
     const aufrufe = db.prepare("SELECT sitzung, pfad, MAX(zuletzt) z FROM aufrufe WHERE zuletzt >= ? GROUP BY sitzung").all(ab);
     const spiele = db.prepare("SELECT spiel, COUNT(DISTINCT sitzung) n FROM spielzeiten WHERE zuletzt >= ? GROUP BY spiel ORDER BY n DESC").all(ab);
     const seiten = new Map();
     for (const a of aufrufe) seiten.set(a.pfad, (seiten.get(a.pfad) || 0) + 1);
+    // Letzte 48 Stunden je Stunde (aelteste zuerst), wie bei YouTube.
+    const t = jetzt(), stunde = 3600000;
+    const ende = Math.floor(t / stunde) * stunde + stunde;
+    const ab48 = ende - 48 * stunde;
+    const stunden48 = Array(48).fill(0);
+    const vonTag = tagPlus(zeitTeile(ab48).tag, -1);
+    for (const r of db.prepare("SELECT zeit FROM aufrufe WHERE tag >= ? AND zeit >= ?").all(vonTag, ab48)) {
+      const i = Math.floor((r.zeit - ab48) / stunde);
+      if (i >= 0 && i < 48) stunden48[i]++;
+    }
+    const spiele48 = db.prepare("SELECT spiel, COUNT(*) n, SUM(aktiv) sek FROM spielzeiten WHERE tag >= ? AND zeit >= ? GROUP BY spiel ORDER BY n DESC, sek DESC LIMIT 5").all(vonTag, ab48);
     return {
+      stunden48, stunden48Ende: ende,
+      aufrufe48: stunden48.reduce((x, n) => x + n, 0),
+      spiele48: spiele48.map((s) => ({ spiel: s.spiel, n: s.n, sek: s.sek || 0 })),
       besucher: aufrufe.length,
       spielen: spiele.reduce((x, s) => x + s.n, 0),
       seiten: [...seiten].map(([pfad, n]) => ({ pfad, n })).sort((a, b) => b.n - a.n),
