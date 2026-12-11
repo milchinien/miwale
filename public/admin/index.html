@@ -53,9 +53,9 @@
     <!-- Ersteinrichtung: nur solange es kein Admin-Konto gibt. -->
     <form id="einrichten" class="karte login__karte" autocomplete="on" hidden>
       <h1>Verwaltung einrichten</h1>
-      <p class="klein">Es gibt noch kein Admin-Konto. Lege das erste an. Dafür brauchst du das alte Verwaltungs-Passwort (Variable <code>BEWERTUNGEN_ADMIN_PASSWORT</code> auf dem Server, lokal „dev“). Danach gilt es nicht mehr.</p>
-      <label class="feld">Altes Verwaltungs-Passwort
-        <input id="eAlt" type="password" autocomplete="off" required></label>
+      <p class="klein">Es gibt noch kein Admin-Konto. Lege das erste an. Dafür brauchst du den Einrichtungscode (oder das alte Verwaltungs-Passwort <code>BEWERTUNGEN_ADMIN_PASSWORT</code>, lokal „dev“). Sobald es ein Konto gibt, gilt beides nicht mehr.</p>
+      <label class="feld">Einrichtungscode
+        <input id="eAlt" type="password" autocomplete="off" required spellcheck="false"></label>
       <label class="feld">Benutzername
         <input id="eName" type="text" autocomplete="username" required pattern="[a-z0-9_.\-]{3,32}" maxlength="32" autocapitalize="none" spellcheck="false">
         <span class="klein">3–32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Minus, Unterstrich.</span></label>

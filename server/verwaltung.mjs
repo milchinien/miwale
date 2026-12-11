@@ -159,6 +159,12 @@ export function einstellungenPruefen(k, alt) {
 // optionen: ordner, passwort (altes Verwaltungs-Passwort, nur fuer die
 // Ersteinrichtung), herkunft, sicher (Cookies mit Secure/__Host-), post
 // (server/post.mjs), jetzt (Tests).
+// Einrichtungscode fuer das erste Admin-Konto, ohne Zugang zum Server: Hier steht
+// nur die SHA-256-Pruefsumme, den Code selbst hat der Inhaber. Er gilt nur, solange
+// es noch kein Admin-Konto gibt, danach nie wieder. Neuer Code: zufaellig erzeugen
+// (mind. 20 Zeichen) und hier dessen Pruefsumme eintragen.
+export const EINRICHTUNG_PRUEFSUMME = "eba0f88868b0926c947d5d96b053719e91d7318817bc47b406491c15f49f683b";
+
 export function verwaltungBauen(optionen) {
   const datei = join(optionen.ordner, "verwaltung.json");
   const einstellungenDatei = join(optionen.ordner, "einstellungen.json");
@@ -207,8 +213,13 @@ export function verwaltungBauen(optionen) {
       if (daten.admins.length) return nein(409, "schon-eingerichtet");
       if (begrenzt("einrichten|" + anschluss(ip), VERWALTUNG_GRENZEN.anmeldenProFenster)) return nein(429, "zu-viele-versuche");
       const k = await lesen(req);
-      if (!optionen.passwort) return nein(503, "verwaltung-aus");
-      if (!gleich(String(k.altesPasswort || ""), optionen.passwort)) return nein(401, "passwort");
+      // Altes Verwaltungs-Passwort (Umgebung) oder der Einrichtungscode.
+      const pruefsumme = optionen.einrichtungPruefsumme === undefined ? EINRICHTUNG_PRUEFSUMME : optionen.einrichtungPruefsumme;
+      if (!optionen.passwort && !pruefsumme) return nein(503, "verwaltung-aus");
+      const eingabe = String(k.altesPasswort || "").trim();
+      const passt = (optionen.passwort && gleich(eingabe, optionen.passwort)) ||
+        (pruefsumme && eingabe.length >= 20 && gleich(createHash("sha256").update(eingabe.toUpperCase()).digest("hex"), pruefsumme));
+      if (!passt) return nein(401, "passwort");
       const fehler = await kontoFehler(k.name, k.passwort);
       if (fehler) return nein(400, fehler);
       if (k.email && !emailOk(k.email)) return nein(400, "email");
