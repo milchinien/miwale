@@ -419,7 +419,8 @@ export function analyseBauen(optionen) {
   }
 
   // Live zaehlt Personen, nicht Tabs: wer zwei Tabs offen hat, ist einmal da.
-  function live() {
+  // ich: die Kennungen, unter denen dieser Admin-Browser gezaehlt wuerde (siehe unten).
+  function live(ich = []) {
     const ab = jetzt() - ANALYSE_GRENZEN.liveMs;
     const leute = db.prepare("SELECT besucher, pfad, MAX(zuletzt) z FROM aufrufe WHERE zuletzt >= ? GROUP BY besucher").all(ab);
     const spiele = db.prepare("SELECT spiel, COUNT(DISTINCT besucher) n FROM spielzeiten WHERE zuletzt >= ? GROUP BY spiel ORDER BY n DESC").all(ab);
@@ -446,8 +447,24 @@ export function analyseBauen(optionen) {
       besucher: leute.length,
       spielen,
       seiten: [...seiten].map(([pfad, n]) => ({ pfad, n })).sort((a, b) => b.n - a.n),
-      spiele: spiele.map((s) => ({ spiel: s.spiel, n: s.n }))
+      spiele: spiele.map((s) => ({ spiel: s.spiel, n: s.n })),
+      // Ist der Browser, der gerade die Verwaltung offen hat, selbst gezaehlt?
+      du: {
+        live: leute.some((a) => ich.includes(a.besucher)),
+        heute: ich.length ? db.prepare("SELECT COUNT(DISTINCT pfad) n FROM aufrufe WHERE tag = ? AND besucher IN (" + ich.map(() => "?").join(",") + ")").get(zeitTeile(t).tag, ...ich).n : 0
+      }
     };
+  }
+
+  // Unter welchen Kennungen wuerde dieser Browser gezaehlt? Ohne Einwilligung ist
+  // es der heutige Hash aus IP und Browser (dieselbe Rechnung wie bei den
+  // Ereignissen), mit Einwilligung zusaetzlich die feste Kennung (?v=).
+  function meineKennungen(req, url) {
+    const ip = besucherAdresse(req);
+    const ids = [createHash("sha256").update(tagesSalz(zeitTeile(jetzt()).tag) + "|" + ip + "|" + String(req.headers["user-agent"] || "")).digest("hex").slice(0, 16)];
+    const v = url.searchParams.get("v") || "";
+    if (BESUCHER_ID_RE.test(v)) ids.push("z" + createHash("sha256").update("besucher|" + v).digest("hex").slice(0, 15));
+    return ids;
   }
 
   async function verarbeiten(req) {
@@ -480,7 +497,7 @@ export function analyseBauen(optionen) {
       if (!db) return [503, { fehler: "analyse-aus", grund: sqliteFehler || "datenbank" }];
       if (req.method !== "GET") return [405, { fehler: "methode" }];
       if (teile[1] === "bericht") { const z = zeitraum(url); return [200, bericht(z.von, z.bis)]; }
-      if (teile[1] === "live") return [200, live()];
+      if (teile[1] === "live") return [200, live(meineKennungen(req, url))];
       return [404, { fehler: "unbekannt" }];
     }
     return [404, { fehler: "unbekannt" }];
