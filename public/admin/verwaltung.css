@@ -297,6 +297,8 @@ video.trailer { width: 100%; max-height: 420px; border-radius: 12px; background:
 .an-live-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .an-live-zahlen > div { display: flex; flex-direction: column; }
 .an-live-zahlen b { display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 800; color: #fff; }
+.an-du { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); }
+.an-du--dabei { background: rgba(255, 196, 0, .1); color: #ffd666; }
 .an-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 760px) { .an-top { grid-template-columns: minmax(0, 1fr); } }
 .an-topliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }

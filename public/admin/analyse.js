@@ -406,13 +406,24 @@
     const k48 = document.getElementById("an-48");
     const kSp = document.getElementById("an-gespielt");
     try {
-      const l = await h.rufen("live", { basis: API });
+      // Mit Einwilligung zaehlt dieser Browser unter seiner festen Kennung; der Server
+      // rechnet daraus (und aus IP und Browser) aus, ob du selbst in den Zahlen steckst.
+      const v = (() => { try { return localStorage.getItem("miwale-besucher") || ""; } catch { return ""; } })();
+      const l = await h.rufen("live" + (v ? "?v=" + encodeURIComponent(v) : ""), { basis: API });
+      const zaehltMit = (() => { try { return localStorage.getItem("miwale-analyse-aus") === "0"; } catch { return false; } })();
+      const du = l.du || {};
+      const duZeile = el("p", { class: "an-du klein" + (du.live || du.heute ? " an-du--dabei" : "") },
+        du.live ? "Davon bist du 1: dieser Browser ist gerade auf miwale."
+          : du.heute ? "Dieser Browser wurde heute mitgezählt (" + zahl(du.heute) + (du.heute === 1 ? " Seite" : " Seiten") + "), ist aber gerade nicht live."
+          : zaehltMit ? "Dieser Browser zählt mit, ist heute aber noch nicht in den Zahlen."
+          : "Du bist nicht dabei: dieser Browser wird nicht gezählt.");
       kasten.replaceChildren(
         el("div", { class: "zeile zwischen" }, el("h3", {}, "Gerade live"), el("span", { class: "klein" }, "letzte 5 Min. · " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }))),
         el("div", { class: "an-live-zahlen" },
           el("div", {}, el("b", {}, el("span", { class: "an-live-punkt" }), zahl(l.besucher)), el("span", { class: "klein" }, "auf miwale")),
           el("div", {}, el("b", {}, zahl(l.spielen)), el("span", { class: "klein" }, "spielen gerade"))),
-        l.seiten.length ? balkenListe(l.seiten.slice(0, 4).map((s) => ({ name: s.pfad, n: s.n }))) : el("p", { class: "klein" }, "Gerade niemand da."));
+        l.seiten.length ? balkenListe(l.seiten.slice(0, 4).map((s) => ({ name: s.pfad, n: s.n }))) : el("p", { class: "klein" }, "Gerade niemand da."),
+        duZeile);
       if (k48 && l.stunden48) {
         k48.replaceChildren(el("h3", {}, "Aufrufe in den letzten 48 Std."), el("div", { class: "an-klein__wert" }, zahl(l.aufrufe48)), balken48(l.stunden48, l.stunden48Ende));
       }
