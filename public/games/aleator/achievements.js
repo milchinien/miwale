@@ -127,8 +127,8 @@
     S('konami', 'Old School', 'Enter the Konami code in the main menu', [cups(1)]),
     S('logo', 'Hands Off', 'Click the title logo ten times', []),
     S('menu_yahtzee', 'Warm-Up Yahtzee', 'Roll the same number on all five menu dice', [cups(1)]),
-    S('teacher_pet', "Teacher's Pet", 'Finish the tutorial without a single mistake', [cups(2)]),
-    S('breaking_point', 'Breaking Point', 'Make Jonny give up on you in the tutorial', []),
+    S('teacher_pet', "Teacher's Pet", 'Finish the tutorial without a single off-script move', [cups(2)]),
+    S('free_spirit', 'Free Spirit', 'Finish the tutorial with 8 or more off-script moves', []),
     S('heartbreaker', 'Heartbreaker', 'Say no to Jonny until he walks away', []),
     S('tough_crowd', 'Tough Crowd', 'Skip 10 songs in a row', []),
     S('silence', 'Sound of Silence', 'Turn every volume slider down to zero', []),
@@ -172,6 +172,8 @@
   function ensure(p) {
     if (!p) return p;
     if (!p.ach) p.ach = {};
+    if (p.ach.breaking_point && !p.ach.free_spirit) p.ach.free_spirit = p.ach.breaking_point;   // altes Tutorial: Breaking Point heißt jetzt Free Spirit
+    delete p.ach.breaking_point;
     if (!p.track) p.track = {};
     for (const k of ['hands', 'bosses', 'enc', 'cupWins']) if (!p.track[k]) p.track[k] = {};
     if (!p.cups) p.cups = {};
