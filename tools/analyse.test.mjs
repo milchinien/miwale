@@ -165,3 +165,43 @@ test("deletes raw data older than a year", async (t) => {
   h2.schliessen();
   assert.equal(b.kacheln.aufrufe, 0);
 });
+
+test("one person switching pages in two tabs counts once; consent ID survives days", async (t) => {
+  const { rufen, uhr } = await starten(t);
+  const S3 = "sitzungccccccccccccc";
+  // Tab 1: Home -> Library -> Home -> Library (gleiche Person)
+  const wege = ["/", "/library", "/", "/library"];
+  await rufen("ereignisse", { methode: "POST", koerper: { s: S1, e: wege.map((pfad, i) => ({ t: "a", id: "aufruf" + i, nr: i + 1, pfad, akt: 10 })) } });
+  uhr.t += 60 * 1000;
+  // Tab 2 (neu geladen) derselben Person, eine Minute spaeter
+  await rufen("ereignisse", { methode: "POST", koerper: { s: S2, e: [{ t: "a", id: "aufrufz", nr: 1, pfad: "/", akt: 10 }] } });
+  let r = await rufen("admin/bericht?tage=1", { auth: PASSWORT });
+  let b = r.daten;
+  assert.equal(b.kacheln.aufrufe, 2, "Home und Library je einmal");
+  assert.equal(b.kacheln.wechsel, 5);
+  assert.equal(b.kacheln.sitzungen, 1, "beide Tabs sind ein Besuch");
+  assert.equal(b.kacheln.besucher, 1);
+  assert.equal(b.seiten.find((s) => s.pfad === "/").aufrufe, 1);
+  assert.equal(b.seiten.find((s) => s.pfad === "/").wechsel, 3);
+  assert.deepEqual(b.uebergaenge.map((u) => u.n), [1, 1], "jeder Weg einmal pro Besuch");
+  r = await rufen("admin/live", { auth: PASSWORT });
+  assert.equal(r.daten.besucher, 1, "zwei Tabs, eine Person");
+  assert.equal(r.daten.aufrufe48, 2);
+
+  // Mit Einwilligung: gleiche Kennung an zwei Tagen und mit anderer IP = eine Person
+  const v = "einwilligungabcdefgh1234";
+  await rufen("ereignisse", { methode: "POST", ip: "198.51.100.20", koerper: { s: S3, v, e: [{ t: "a", id: "aufrufv", nr: 1, pfad: "/", akt: 5 }] } });
+  uhr.t += 86400000;
+  await rufen("ereignisse", { methode: "POST", ip: "198.51.100.21", koerper: { s: "sitzungddddddddddddd", v, e: [{ t: "a", id: "aufrufw", nr: 1, pfad: "/", akt: 5 }] } });
+  r = await rufen("admin/bericht?tage=2", { auth: PASSWORT });
+  b = r.daten;
+  assert.equal(b.kacheln.mitEinwilligung, 1);
+  assert.equal(b.kacheln.besucher, 2, "anonyme Person + eine Person mit Einwilligung");
+  // Einwilligung mitten im Besuch: der Teil davor zieht zur Kennung um, keine zweite Person
+  const S5 = "sitzungeeeeeeeeeeeee";
+  await rufen("ereignisse", { methode: "POST", ip: "198.51.100.30", koerper: { s: S5, e: [{ t: "a", id: "aufrufa", nr: 1, pfad: "/library", akt: 5 }] } });
+  await rufen("ereignisse", { methode: "POST", ip: "198.51.100.30", koerper: { s: S5, v: "andereskennungxyz98765", e: [{ t: "a", id: "aufrufb", nr: 2, pfad: "/", akt: 5 }] } });
+  r = await rufen("admin/bericht?tage=1", { auth: PASSWORT });
+  assert.equal(r.daten.kacheln.besucher, 2, "Person mit Kennung v + Person mit Kennung andereskennung");
+  assert.equal(r.daten.kacheln.mitEinwilligung, 2);
+});

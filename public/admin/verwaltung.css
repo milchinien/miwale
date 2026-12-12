@@ -290,7 +290,8 @@ video.trailer { width: 100%; max-height: 420px; border-radius: 12px; background:
 .an-trend { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 900; line-height: 1; color: #050A16; flex: none; }
 .an-trend.gut { background: #3BC46B; }
 .an-trend.schlecht { background: #F2735B; }
-.an-kleine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.an-kleine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.an-kleine .an-klein__wert { font-size: 24px; }
 .an-klein__wert { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .an-einheit { font-size: .55em; font-weight: 700; color: var(--leise); margin-left: 3px; }
 .an-live-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -309,6 +310,7 @@ video.trailer { width: 100%; max-height: 420px; border-radius: 12px; background:
 .an-trenner { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--linie); }
 @media (max-width: 1180px) {
   .an-reiter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .an-kleine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .an-reiter__knopf:nth-child(3) { border-right: 0; }
   .an-reiter__knopf:nth-child(-n+3) { border-bottom: 1px solid rgba(255,255,255,.06); }
 }
