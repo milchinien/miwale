@@ -117,6 +117,15 @@
       text: 'One switch for a safe picture: no flashes, no CRT, no screen shake, calm background, less motion and fewer particles. While it is on, it wins over those single settings. Turn it off and your own settings come back as they were.',
     },
     accBack: { text: 'Back to the first page of the access options.' },
+    fxMore: { text: 'Opens the second page with the extra effects: screen transitions, sliding menus, counting money, extra and floating particles and dice that breathe while you think.' },
+    fxBack: { text: 'Back to the first page of the video options.' },
+    transitions: { text: 'Screens change behind a curtain of burning pixel blocks. With Less motion it is a short fade instead.' },
+    entranceAnims: { text: 'Menu screens slide in with a little bounce when they open.' },
+    countUp: { text: 'Your money counts up and down to the new amount instead of jumping.' },
+    extraParticles: { text: 'Coins when you earn money, stars when a hand levels up, and a tiny freeze frame on every xPower hit.' },
+    ambientParticles: { text: 'A few specks of dust float up through the light. Follows the Particles setting.' },
+    idleLife: { text: 'When you stop to think, the dice you are not holding breathe softly.' },
+    table3d: { text: 'Rolls the dice on a real 3D table under a desk lamp: a cup throw, bouncing dice, a pile of coins. Off: the flat pixel table. Turns itself off if your browser has no WebGL2.' },
 
     // ── Reiter ohne Zeilen ──
     'tab:controls': { text: 'Every key does the same thing everywhere in the game. Tab and Enter let you play without a mouse. The focused button gets a white frame.' },

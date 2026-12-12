@@ -369,7 +369,7 @@
     { id: 'video', label: 'Video', rows: [
       { key: 'font', label: 'Font' },
       { key: 'crt', label: 'CRT effect' }, { key: 'shake', label: 'Screen shake' }, { key: 'particles', label: 'Particles' },
-      { key: 'fullscreen', label: 'Fullscreen' }] },
+      { key: 'fullscreen', label: 'Fullscreen' }, { key: 'fxMore', label: 'More effects', action: 'More >', soft: true }] },
     { id: 'style', label: 'Style', rows: [
       { key: 'palette', label: 'Colours' }, { key: 'background', label: 'Background' }, { key: 'material', label: 'Dice material' },
       { key: 'studio', label: 'Colour Studio', action: 'Open', soft: true }] },
@@ -391,7 +391,15 @@
       { key: 'clickShift', label: 'Shift by clicking' }, { key: 'photosafe', label: 'Photosensitive safe' },
       { key: 'accBack', label: 'Back to first page', action: '< Back', soft: true }] },
     { id: 'run', label: 'Run', rows: [] },   // Handy: Statistik des Runs (am PC steht sie links neben den Einstellungen)
+    { id: 'fx', label: 'Video', rows: [   // zweite Seite von Video: Effekte aus der Unreal-Version
+      { key: 'transitions', label: 'Screen transitions' }, { key: 'entranceAnims', label: 'Entrance animations' }, { key: 'countUp', label: 'Counting numbers' },
+      { key: 'extraParticles', label: 'Extra particles' }, { key: 'ambientParticles', label: 'Ambient particles' }, { key: 'idleLife', label: 'Idle life' },
+      { key: 'table3d', label: '3D dice table' },
+      { key: 'fxBack', label: 'Back to video', action: '< Back', soft: true }] },
   ];
+  // Zweite Seiten: gehören optisch zu ihrem Reiter
+  const SUB_PAGE = { access2: 'access', fx: 'video' };
+  const tabRoot = (i) => SUB_PAGE[SET_TABS[i].id] || SET_TABS[i].id;
   if (MOBILE) {
     // Handy: Tooltips per langem Druck (keine Verzögerung einstellbar), Vollbild nur, wenn der Browser es kann
     const fsOK = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
@@ -414,7 +422,7 @@
   }));
   const setRows = () => SET_TABS[setTab].rows;
   const tabVisible = (i) => SET_TABS[i].id !== 'run' || (MOBILE && !inMenus() && !TUT.active);
-  const visTabBtns = () => SET_TAB_BTNS.filter((b) => tabVisible(b.setTab) && SET_TABS[b.setTab].id !== 'access2');
+  const visTabBtns = () => SET_TAB_BTNS.filter((b) => tabVisible(b.setTab) && !SUB_PAGE[SET_TABS[b.setTab].id]);
   const setBtnsNow = () => SET_BTNS.filter((b) => b.inTab === setTab);
   B.shift = btn(0, 0, 140, 42, 'Shift', P.PURPLE, { size: 20 });   // Barrierefreiheit: Shift per Klick statt Ziehen
   // Einstellungen: Anwenden (speichert), Warnung bei ungespeicherten Änderungen; Pause-Menü am PC (Esc im Spiel)
@@ -488,7 +496,7 @@
   const canPay = (price) => S.money - price >= minMoney();
   const drawCount = () => Math.min(S.bag.length, upg('spare_die') ? 6 : 5);
   // Formation: die Lage auf dem Tisch zählt (außer im Tutorial). Shifts = Tauschzüge pro Hand.
-  const formationOn = () => !TUT.active;
+  const formationOn = () => true;   // auch im Tutorial (Lektion 7: Shift und Links)
   const chalkOn = (kind) => !!(S.enc && S.enc.chalk && S.enc.chalk.stage <= S.ante && S.ante <= (S.enc.chalk.until || S.enc.chalk.stage) && S.enc.chalk.kind === kind);
   const linkPips = () => (cup().linkPips || (chalkOn('links') ? 8 : R.LINK_PIPS)) + Phone.linkPips(phoneOwned());
   const shiftsMax = () => (formationOn() ? (cup().shifts || 1) + (upg('turntable') ? 1 : 0) + (setOn('formation', 3) ? 1 : 0) + (chalkOn('shift') ? 1 : 0) : 0);
@@ -631,13 +639,15 @@
     eng.emit(x, y, { count: 10, colours: [P.MULT, '#FFFFFF'], speed: 260, size: 9, life: 0.5 });
   }
   function xMult(v, x, y) {
-    S.mult *= v; J.mult.up(0.5); sfx('xpower');
+    S.mult *= v; J.mult.up(0.5); sfx('xpower'); hitStop(0.05);
+    if (T3 && t3Live()) T3.cameraPunch(0.6);
     eng.popup(x, y, 'X' + fmtX(v) + ' Power', { colour: P.XMULT, size: 30 });
     eng.emit(x, y, { count: 18, colours: [P.MULT, P.ORANGE, '#FFFFFF'], speed: 360, size: 11, life: 0.6, shape: 'diamond' });
     eng.shake(3);
   }
   function addMoney(v, x, y) {
     S.money += v; J.money.up(0.4);
+    if (v > 0 && x !== undefined) extraBurst('coins', x, y);
     if (v > 0 && S.stats) S.stats.earned += v;
     sfx(v < 0 ? 'pay' : 'coin');
     if (v < 0) { eng.popup(x, y, '-$' + -v, { colour: P.RED }); return; }
@@ -655,6 +665,7 @@
       if (!d.dragging) d.moveTo(dieX(i), dieY() - (d.data.held ? L.die.lift : 0), 0);
       d.tint = d.data.held ? [d.data.anchored ? P.BLUE : P.ORANGE, 0.3] : frozen(d) ? ['#9FD8FF', 0.45] : null;
     });
+    if (t3Ready() && S.phase === 'select' && !T3.isBusy()) { T3.setDice(tableDice()); T3.setLinks(formationOn() ? 'auto' : []); }
   }
   function refreshDieTex(sp) { sp.tex = faceTex(upFace(sp), sp.data.die.type); }
 
@@ -677,6 +688,7 @@
     const keep = S.anchored.filter((a) => a.i < dice.length && S.bag.includes(a.die));
     S.anchored = [];
     const kept = new Set(keep.map((a) => a.die));
+    if (keep.length) jonnyTip('anchor');
     const pool = shuffle(S.bag.filter((d) => !kept.has(d)), rng('bag'));
     dice.forEach((sp, i) => {
       const a = keep.find((x) => x.i === i);
@@ -693,7 +705,9 @@
     if (S.hands === 1 && handsMax() > 1) { jonnyLastHand(); jonnyEvents('lastHand'); }
     layoutDice();
     if (TUT.active) TUT.beginHand();
-    animate(outcomes(allIdx().filter((i) => !dice[i].data.anchored), true), eggOpeningRoll);
+    else if (!S.played.length) jonnyPose('roll_first', 0.5); else jonnyPose('roll', 0.25);
+    if (t3Ready()) T3.beginHand(tableDice());
+    animate(outcomes(allIdx().filter((i) => !dice[i].data.anchored), true), eggOpeningRoll, true);
   }
 
   // Boss-Regeln, die jede Hand neu gelten: Judge ruft eine Handart aus, Ghost wählt Geisterwürfel, Thief stiehlt Relikte
@@ -722,13 +736,14 @@
   // Geisterwürfel durchsichtig, gestohlene Relikte grau (jedes Bild)
   function bossVisuals() {
     const inPlay = isBossBlind() && ['rolling', 'select', 'scoring'].includes(S.phase);
-    dice.forEach((d) => { d.alpha = inPlay && d.data.ghost ? 0.42 + 0.08 * Math.sin(eng.time * 3) : 1; });
+    const t3 = t3Live();
+    dice.forEach((d) => { d.alpha = t3 ? 0 : inPlay && d.data.ghost ? 0.42 + 0.08 * Math.sin(eng.time * 3) : 1; });
     relicSprites.forEach((rs, i) => { if (!rs) return; const st = inPlay && S.relics[i] && S.relics[i].stolen; rs.alpha = st ? 0.35 : 1; });
   }
 
   // Ergebnisse vorab berechnen (Luck wirkt nur beim Neu-Würfeln mit gehaltenen Würfeln)
-  function outcomes(idx, initial, extra) {
-    if (TUT.active && !extra) return TUT.rig(idx, initial);   // Tutorial: gezinkte Würfel
+  function outcomes(idx, initial, extra, honest) {
+    if (TUT.active && !extra && !honest) return TUT.rig(idx, initial);   // Tutorial: gezinkte Würfel
     const L = initial ? 0 : luck(extra);
     const targets = initial ? [] : R.luckTargets(dice.filter((d) => d.data.held).map(upFace), has('spiral'));
     const out = {};
@@ -738,14 +753,28 @@
   }
 
   // Würfel-Animation; danach ist wieder Eingabe möglich.
-  function animate(out, done) {
+  function animate(out, done, initial) {
     S.phase = 'rolling';
     const idx = Object.keys(out).map(Number);
     const rolled = idx.map((i) => dice[i]);
     let pending = idx.length;
     const finishRoll = () => { if (rolled.some((d) => !dice.includes(d))) return;   // inzwischen neue Hand (z. B. neuer Kampf): alte Animation verwerfen
-      magnetize(rolled); recFrame('roll'); layoutDice(); S.phase = 'select'; eggAfterRoll(); if (done) done(); autosave(); TUT.event('handReady'); };
+      magnetize(rolled); recFrame('roll'); layoutDice(); S.phase = 'select'; eggAfterRoll(); if (done) done(); autosave(); TUT.event('handReady'); tipFaces(); };
     if (!pending) { eng.after(0.2, finishRoll); return; }
+    if (t3Ready() && t3Live()) {
+      // 3D: das Ergebnis steht fest, der Tisch wirft die Würfel genau darauf
+      idx.forEach((i) => { const d = dice[i]; d.data.up = out[i].up; d.data.rnd = fresh(); refreshDieTex(d); });
+      T3.roll(idx, tableDice(), !!initial, () => {
+        idx.forEach((i) => {
+          if (!out[i].lucky || !dice[i]) return;
+          const [x, y] = t3Anchor(i);
+          eng.popup(x, y - 70, 'Lucky!', { colour: P.GREEN, size: 22 }); sfx('lucky');
+          eng.emit(x, y, { count: 18, colours: [P.GREEN, '#FFFFFF', P.GOLD], speed: 320, size: 9, life: 0.7, shape: 'star' });
+        });
+        finishRoll();
+      });
+      return;
+    }
     sfx('rattle', { n: idx.length, dur: 0.55 + 0.1 * (idx.length - 1) });
     idx.forEach((i, k) => {
       const d = dice[i], die = d.data.die, x = dieX(i);
@@ -763,6 +792,7 @@
         d.moveTo(x, dieY(), 0); d.juiceUp(0.5); d.flashWhite(0.6); sfx('land');
         eng.emit(d.x, d.y + 40, { count: 14, colours: [P.WHITE, P.ORANGE, P.GOLD], speed: 300, size: 8, life: 0.6, angle: -Math.PI / 2, spread: 2.4 });
         if (out[i].lucky) {
+          jonnyTip('lucky_hit');
           eng.popup(x, dieY() - 70, 'Lucky!', { colour: P.GREEN, size: 22 }); sfx('lucky');
           eng.emit(x, dieY(), { count: 18, colours: [P.GREEN, '#FFFFFF', P.GOLD], speed: 320, size: 9, life: 0.7, shape: 'star' });
         }
@@ -832,6 +862,8 @@
     }
     const jackpot = fire('beforeReroll').some((r) => r.jackpot);
     if (TUT.active) TUT.beginReroll();
+    else if (luck() > 0) jonnyTip('luck');
+    if (S.hands === 1 && S.rerolls === 0) jonnyPose('reroll_last');
     const out = outcomes(idx, false);
     if (jackpot) forceFive(idx, out);
     else if (has('last_call') && !free && S.rerolls === 0) forcePair(idx, out);
@@ -860,6 +892,7 @@
   function swapDice(a, b, free) {
     if (a === b || !dice[a] || !dice[b]) return;
     [dice[a], dice[b]] = [dice[b], dice[a]];
+    if (t3Ready()) T3.swap(a, b);
     const col = FORM_COL();
     for (const d of [dice[a], dice[b]]) { d.juiceUp(0.35); eng.emit(d.x, d.y, { count: 10, colours: [col, P.WHITE], speed: 200, size: 7, life: 0.45 }); }
     recFrame('shift');
@@ -869,10 +902,12 @@
     fire('onShift');
     achieve('shift');
     jonnyEvents('shift');
+    TUT.event('shift');
   }
   function dropDie(d, m) {
     d.dragging = false;
-    const from = dice.indexOf(d), to = nearestSlot(m.x);
+    const to3 = T3 && t3Live() ? T3.dragEnd() : -1;
+    const from = dice.indexOf(d), to = to3 >= 0 ? to3 : nearestSlot(m.x);
     dragSlot = -1;
     if (from >= 0 && to >= 0 && to !== from && canShift()) swapDice(from, to, false);
     layoutDice();
@@ -951,6 +986,7 @@
     if (!handRec && !TUT.active) { recBegin(); recFrame('roll'); }   // Hand kam aus einem Speicherstand
     S.phase = 'scoring';
     S.scoreStep = 0;
+    tutBust = false;
     selected = null;
     S.hands--; J.hands.up(0.4);
     fire('beforeHand');
@@ -966,6 +1002,8 @@
       if (--prophecy.left <= 0) S.enc.prophecy = null;
     }
     S.played.push(res.name);
+    tutBust = !!res.bust;
+    if (res.bust && t3Ready()) eng.queue(() => T3.bust(), 0.2);
     if (!TUT.active) {
       if (coin) BT().coins.push(coin);
       if (bossActive('judge') && S.judgeCall && res.name === S.judgeCall) BT().judgeHits++;
@@ -974,6 +1012,7 @@
     S.handName = res.name; S.handNameT = eng.time; J.name.up(0.3);
     S.chips = res.baseChips; S.mult = res.baseMult; J.chips.up(0.3); J.mult.up(0.3);
     dice.forEach((d, i) => { d.tint = res.scoring.includes(i) ? null : res.used.includes(i) ? ['#374244', 0.4] : ['#1C2426', 0.7]; });
+    if (t3Ready()) T3.setTints(dice.map((d, i) => (res.scoring.includes(i) ? null : res.used.includes(i) ? 'used' : 'unused')));
     // Wild-, Hex- und Two-Faced-Seiten zeigen, welche Zahl sie annehmen
     dice.forEach((d, i) => {
       const f = upFace(d), v = res.vals[i];
@@ -981,14 +1020,17 @@
       else if (res.keystone && res.keystone.includes(i) && v !== f.v) eng.popup(d.x, d.y + 56, 'Keystone = ' + v, { colour: lighten(FORM_COL(), 0.3), size: 20 });
     });
 
-    eng.queue(() => res.scoring.forEach((i) => dice[i].moveTo(dieX(i), dieY() - 30, 0)), 0.5);
+    eng.queue(() => { res.scoring.forEach((i) => dice[i].moveTo(dieX(i), dieY() - 30, 0)); if (t3Ready()) T3.liftScoring(res.scoring); }, 0.5);
     for (const step of res.steps) eng.queue(() => { applyStep(step); if (handRec) Replay.step(handRec, step, S.chips, S.mult); }, 0.38);
     eng.queue(() => startFuse(Math.round(S.chips * S.mult * res.factor)), 0.6);
     eng.queue(() => {
       if (fuse && !fuse.landed) { S.score += fuse.total; S.dispScore = S.score; }   // falls nicht gezeichnet wurde
       const total = fuse ? fuse.total : 0;
       fuse = null;
-      TUT.event('scored', { total });
+      if (res.bust) jonnyTip('bust'); else if (res.form && res.form.links > 0) jonnyTip('link');
+      if (res.fatigue) jonnyTip('fatigue');
+      if (!res.bust) jonnyPose(res.name === 'Five of a Kind' ? 'five_of_a_kind' : total >= 3 * S.target ? 'huge_hand' : total >= S.target ? 'big_hand' : '', 1);
+      TUT.event('scored', { total, name: res.name, bust: res.bust, vals: res.vals, links: res.form ? res.form.links : 0, relicSteps: res.steps.filter((x) => x.src === 'relic').length });
       const A = S.ach;
       A.streak = res.name === A.last ? A.streak + 1 : 1; A.last = res.name;
       if (res.bust) A.busts++;
@@ -1019,6 +1061,7 @@
     }, FUSE.end + 0.25);
     eng.queue(() => {
       dice.forEach((d) => { d.data.held = false; d.data.anchored = false; d.tint = null; });
+      if (t3Ready()) T3.clearScoring();
       if (S.score >= S.target && fatherFight() && S.bossPhase === 1) fatherPhase2();
       else if (S.score >= S.target) return winBlind();
       if (S.hands <= 0) { if (TUT.extraHand()) { S.hands = 1; return newHand(); } return loseRun(); }
@@ -1075,6 +1118,7 @@
       // 2) Einschlag
       fuse.hit = true;
       sfx('impact', { big });
+      if (T3 && t3Live()) T3.thump(fuse.ratio >= 1);
       J.chips.up(big ? 0.9 : 0.6);
       eng.shake(big ? 12 : 6);
       eng.pulseBackground(big ? 2 : 1, big ? 10 : 5);
@@ -1153,6 +1197,7 @@
   // Ein Wertungsschritt aus rules.scoreHand, mit sichtbarer Rückmeldung
   function applyStep(s) {
     const d = s.i !== undefined ? dice[s.i] : null;
+    if (d && T3 && t3Live() && s.src !== 'link') T3.punchDie(s.i, 0.4, 0.5);
     const rs = s.r !== undefined ? relicSprites[s.r] : null;
     let x = rs ? rs.x : d ? d.x : L.msg.x, y = rs ? fxY(rs) : d ? d.y - 70 : dieY() - 110;
     if (s.src === 'upg') [x, y] = spot('upgrade');
@@ -1198,6 +1243,7 @@
     if (!a || !b) return;
     const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, col = FORM_COL();
     linkFx.push({ a, b, t0: eng.time, big: !!s.xmult });
+    if (T3 && t3Live()) T3.linkFlash(s.i, s.j, !!s.xmult);
     a.juiceUp(0.3); b.juiceUp(0.3);
     for (let k = 0; k <= 4; k++) eng.emit(lerp(a.x, b.x, k / 4), lerp(a.y, b.y, k / 4), { count: 4, colours: [col, P.WHITE, P.GOLD], speed: 160, size: 7, life: 0.45, shape: 'diamond' });
     sfx('relic', { step: S.scoreStep });
@@ -1250,7 +1296,7 @@
   function startBlind() {
     const lab = blindLabel();
     S.phase = 'rolling';
-    S.target = blindTarget(S.blindIdx);
+    S.target = TUT.active ? TUT.target(S.blindIdx) : blindTarget(S.blindIdx);
     S.score = 0; S.dispScore = 0; S.hands = handsMax(); S.chips = 0; S.mult = 0; S.handName = '';
     S.played = []; S.rerollsBlind = 0; S.luckyBlind = 0; S.anchored = []; S.jonnyRule = null; S.jonny.help = false; S.bossPhase = 0; S.bossFull = 0;
     S.ach.bt = freshBT();
@@ -1282,7 +1328,10 @@
     if (!isBossBlind()) { jonnyRoundStart(); if (!heat) jonnyEvents('roundStart'); }
     if (heat) { S.stats.heat = Math.max(S.stats.heat || 0, heat); eng.after(isBossBlind() ? 3.4 : 0.9, () => jonnyEvents('heat')); }   // statt des allgemeinen Rundenspruchs
     fire('startBlind');
+    if (heat) jonnyTip('heat');
+    if (isBossBlind() && S.boss && S.boss.lv && !isFinal()) jonnyTip('elite');
     if (TUT.active) TUT.roundStart(S.blindIdx);
+    if (T3) { T3.setTableColour(isBossBlind() && S.boss ? S.boss.colour : null); T3.setDarkPhase(false); }
     createHandDice(drawCount());
     eng.after(0.6, newHand);
   }
@@ -1313,8 +1362,11 @@
     if (S.jonny.cut) { parts.push(["Jonny's cut", -S.jonny.cut]); S.jonny.cut = 0; }
     S.jonny.last = { score: S.score, target: S.target, boss: isBossBlind() && S.boss ? S.boss.name : null };
     S.lastScore = S.score; S.lastSpeed = R.heatSpeed(S.played.length, handsMax());   // schneller gewonnen = mehr Heat
-    if (isBossBlind() && S.boss === JONNY_BOSS) jonnySay(BOSS_TALK.defeat.slice(0, 1), { important: true, replace: true, place: 'corner' });
+    if (isBossBlind() && S.boss === JONNY_BOSS) { jonnySay(BOSS_TALK.defeat.slice(0, 1), { important: true, replace: true, place: 'corner' }); jonnyPose('jonny_defeated'); }
+    else if (fatherFight()) jonnyPose('father_beaten');
+    else jonnyPose(Math.random() < 0.5 ? 'payout' : 'round_won');
     if (fatherFight()) { jonnySay(FATHER_TALK.defeat, { important: true, replace: true, place: 'corner' }); if (profile) meta().fatherBeaten = (meta().fatherBeaten || 0) + 1; }
+    if (ii.maxed) jonnyTip('interest_cap');
     if (ii.maxed) eff().forEach((e) => { if (e.def.id === 'compound') { e.s.grow++; const rs = relicSprites[e.ri]; rs.juiceUp(0.4); eng.popup(rs.x, fxY(rs), 'Cap +$1', { colour: P.GOLD, size: 18 }); } });
     fire('endBlind', [], { noMoney: true }).forEach((o) => { if (o.money) parts.push([relicName(o.ri), o.money]); });
     if (upg('vault') && S.vault > 0) {
@@ -1337,6 +1389,7 @@
     showMsg('Round cleared!', P.GOLD, parts.filter((p) => p[1] !== 0).map((p) => p[0] + (p[1] < 0 ? ' -$' + -p[1] : ' $' + p[1])).join('  ·  '), 2.6);
     eng.emit(L.msg.x, L.msg.y, { count: 90, colours: [P.MONEY, P.GOLD, '#FFFFFF', P.ORANGE], speed: 700, size: 12, life: 1.3, gravity: 650, shape: 'circle' });
     eng.shake(8);
+    if (T3 && t3Live()) { T3.celebrate(); T3.dissolveAll(0.8); t3Until = nowSec() + 1.4; }
     for (const d of dice) d.dissolveOut(0.8);
     dice = [];
     eng.after(0.8, () => { S.money += reward; J.money.up(0.6); });
@@ -1344,13 +1397,15 @@
       const go = () => {
         const showdown = S.blindIdx === BLINDS.length - 1;
         S.blindIdx++;
+        if (TUT.active && S.blindIdx === 1) S.blindIdx = 2;   // Tutorial: Warm-up -> Shop -> Showdown
         if (S.blindIdx >= BLINDS.length) { S.blindIdx = 0; S.ante++; if (S.ante <= ANTES || S.endless) { pickBoss(); anteStart(); } }
         else if (rushOn()) pickBoss();
         if (S.ante > ANTES && !S.endless) runWon();
         else if (showdown) maybePhone(() => maybeEncounter(enterShop));   // nach jedem Showdown klingelt das Telefon
         else maybeEncounter(enterShop);
       };
-      if (TUT.active && isBossBlind()) return;   // Tutorial endet nach dem ersten Showdown
+      if (TUT.active && isBossBlind()) return;   // Tutorial endet nach dem ersten Showdown (Abschlusskarte)
+      if (TUT.active && TUT.holdRoundWon && TUT.holdRoundWon()) { const wait = () => (TUT.active && TUT.holdRoundWon() ? eng.after(0.2, wait) : go()); return wait(); }   // Jonny erklärt noch die Auszahlung
       if (profile && !S.cupDrawn && S.ante === CUP_DRAW_STAGE && S.blindIdx === 2) startCupDraw(go); else go();
     });
   }
@@ -1378,6 +1433,7 @@
     showMsg(S.endless ? 'Endless over' : 'Game Over', S.endless ? P.PURPLE : P.RED, (S.endless ? 'Endless stage ' : 'Stage ') + S.ante + ', ' + blindLabel().name, 999);
     eng.after(1.3, () => jonnyEnd(false));
     eng.after(1.9, () => openSummary());
+    if (T3 && t3Live()) { T3.dissolveAll(0.8); t3Until = nowSec() + 1.4; }
     clearSprites({ colours: [P.ORANGE, P.RED] });
     eng.shake(10);
   }
@@ -1390,7 +1446,7 @@
     endRun(true);
     clearSprites({ colours: [P.GOLD, P.WHITE] });
     showMsg('Run complete!', P.GOLD, 'All ' + ANTES + ' stages cleared', 999);
-    eng.after(1.3, () => jonnyEnd(true));
+    eng.after(1.3, () => { jonnyPose('run_won', 1, 'end'); jonnyEnd(true); });
     eng.after(2.2, () => openSummary());
     eng.emit(L.msg.x, L.msg.y, { count: 120, colours: [P.MONEY, P.GOLD, '#FFFFFF'], speed: 700, size: 12, life: 1.6, gravity: 500, shape: 'star' });
   }
@@ -1399,6 +1455,7 @@
   function startEndless() {
     if (S.phase !== 'runWon' || S.endless || !S.summary) return;
     S.endless = true; S.summary = null; S.msg = null;
+    eng.after(0.5, () => { jonnyPose('endless'); jonnyTip('endless'); });
     eng.events.length = 0; eng.timers.length = 0;
     jonnyClear();
     rebuildSprites();
@@ -1915,6 +1972,7 @@
   // ── Cup Draw: 3 zufällige Becher als Belohnung (Showdown von Stage CUP_DRAW_STAGE, einmal pro Run) ──
   let cupDrawSprites = [], hiddenForDraw = [];
   function startCupDraw(then) {
+    jonnyTip('cup_draw');
     const pool = drawableCups();
     const ids = [0, 1, 2].map(() => R.pick(pool, rng('reward')).id);
     S.cupDrawn = true;
@@ -2101,6 +2159,7 @@
     if (item.type === 'constellation') {
       const lv = (S.levels[item.hand] || 1) + 1;
       S.levels[item.hand] = lv;
+      extraBurst('level', L.msg.x, L.msg.y);
       showMsg(item.hand, P.PLANET, 'Level ' + lv + '  ·  ' + R.handValues(item.hand, S.levels).join(' x '), 1.8);
       eng.emit(...spot('cons'), { count: 40, colours: [P.PLANET, '#FFFFFF', P.GOLD], speed: 420, size: 10, life: 0.9, shape: 'star' });
     } else if (item.type === 'tally') {
@@ -2156,6 +2215,7 @@
     const item = sp.data.item;
     S.stats.sold++;
     sfx('sell');
+    if (item.type === 'relic') jonnyPose('sell', 0.6);
     TUT.event('sell', { item, name: item.type === 'relic' ? R.RELIC_BY_ID[item.id].name : TYPE_NAME[item.type] });
     if (sellPrice(item) > 0) addMoney(sellPrice(item), sp.x, fxY(sp)); else { sfx('deny'); eng.popup(sp.x, fxY(sp), 'No refunds!', { colour: P.GREY, size: 20 }); }
     if (S.phase === 'shop') shopSold(item);
@@ -2237,7 +2297,7 @@
 
   function enterShop() {
     S.phase = 'shop';
-    S.target = blindTarget(S.blindIdx);
+    S.target = TUT.active ? TUT.target(S.blindIdx) : blindTarget(S.blindIdx);
     S.score = 0; S.dispScore = 0;
     setBg('shop', { spin: 1.5 });
     musicMood('shop');
@@ -2245,7 +2305,8 @@
     S.shop = [null, null, null, null, null]; shopSprites = [null, null, null, null, null];
     TUT.event('shop');
     stockShop([0, 1, 2, 3, 4]);
-    if (!TUT.active) { S.jonny.visit++; S.jonny.rerolls = 0; maybeSpecial(); S.job = newJob(); shopHello(); }
+    if (!TUT.active) { S.jonny.visit++; S.jonny.rerolls = 0; if (maybeSpecial()) jonnyTip('special'); S.job = newJob(); if (S.job) jonnyTip('job'); shopHello(); }
+    if (S.relics.length >= relicMax()) jonnyTip('slots_full');
     autosave();
   }
 
@@ -2281,6 +2342,8 @@
     else if (it.type === 'die') seen('die', it.dieType);
     if (it.id === 'crossroads') seen('relic', 'crossroads');
     sfx('buy');
+    if (it.type === 'oracle') jonnyTip('oracle_bought');
+    if (it.type === 'upgrade' && it.id === 'vault') jonnyTip('vault_owned');
     TUT.event('buy', { item: it, name: it.type === 'relic' ? R.RELIC_BY_ID[it.id].name : TYPE_NAME[it.type] });
     S.bought = true;
     achieve('buy');
@@ -2391,7 +2454,8 @@
       return;
     }
     if (S.choice || settingsOpen || S.cupDraw) return;
-    const h = eng.hovered;
+    let h = eng.hovered;
+    if (T3 && t3Live() && S.phase === 'select') { const i = T3.pick(m.x, m.y); if (i >= 0 && dice[i]) h = dice[i]; else if (h && h.data.kind === 'die') h = null; }
     if (MOBILE && !h && !inMenus()) {
       // Tag-Plaketten und Handarten-Zeilen erklären sich beim Antippen
       const r = tagRects.find((q) => UI.inside(q, m));
@@ -2410,6 +2474,7 @@
     h.juiceUp(0.3);
   });
   eng.on('move', (m) => {
+    if (T3 && t3Live()) { T3.setPointer(m.x, m.y); T3.setHover(S.phase === 'select' ? T3.pick(m.x, m.y) : -1); }
     if (sliderDrag >= 0) { setSlider(sliderDrag, m); return; }
     if (longPress && !longPress.fired && Math.hypot(m.x - longPress.x, m.y - longPress.y) > 14) longPress = null;
     if (press && press.die) { dragDie(m); return; }
@@ -2451,10 +2516,12 @@
       if (S.phase !== 'select') return;
       if (!canShift()) { press.denied = true; denied(d.x, d.y - 74, 'No Shifts left'); return; }
       press.drag = true; d.dragging = true; d.juiceUp(0.15); sfx('card');
+      if (T3 && t3Live()) T3.dragStart(dice.indexOf(d));
       if (MOBILE) { tips = []; longPress = null; }
     }
     d.moveTo(m.x + press.dx, m.y + press.dy, clamp((m.x - press.x) * 0.002, -0.25, 0.25));
     d.z = 100;
+    if (T3 && t3Live()) T3.dragMove(m.x, m.y);
     dragSlot = nearestSlot(m.x);
   }
   function onButton(b) {
@@ -2484,7 +2551,7 @@
     else if (b === B.pStats) { setPane = 'stats'; sfx('page'); }
     else if (b === B.pSettings) openSettings('settings', true);
     else if (b === B.pBack) { setPane = 'pause'; sfx('page'); }
-    else if (b === B.quit) saveAndQuit();
+    else if (b === B.quit) { if (TUT.active && TUT.requestSkip) { settingsOpen = false; TUT.requestSkip(() => finishTutorial(true)); } else saveAndQuit(); }
     else if (b.setTab !== undefined) { if (setTab !== b.setTab) { setTab = b.setTab; setInfo = 0; clearLockView(); sfx('page'); } }
     else if (b.setRow !== undefined) { const key = SET_TABS[b.inTab].rows[b.setRow].key; if (b.action) settingAction(key, b); else changeSetting(key, b.dir); }
     else if (b === B.trophies) openTrophies();
@@ -2532,6 +2599,7 @@
     if (k === 'n' && !e.repeat) { skipSong(); return; }   // Song überspringen, überall
     if (TUT.modal) return;
     if (k === ' ' && TUT.active && !settingsOpen) { e.preventDefault(); TUT.advance(); return; }
+    if (k === 'j' && TUT.active && !settingsOpen && TUT.repeat) { TUT.repeat(); return; }   // Jonny wiederholt die Anweisung
     if (k === ' ' && !settingsOpen && JS.cur) { e.preventDefault(); advanceJonny(); return; }
     if (k === 'h') return toggleDevPanel();
     if (k === 'escape') {
@@ -2594,7 +2662,7 @@
     B.retry.label = S.phase === 'runWon' ? 'New Run' : 'Try Again';
     B.home.x = B.retry.x - (L.homeGap || 180); B.home.y = B.retry.y;
     B.quit.disabled = !canQuit();
-    B.quit.label = TUT.active ? 'Leave Tutorial' : ['lost', 'runWon'].includes(S.phase) ? 'Main Menu' : 'Save & Quit';
+    B.quit.label = TUT.active ? 'Skip tutorial' : ['lost', 'runWon'].includes(S.phase) ? 'Main Menu' : 'Save & Quit';
     if (!MOBILE) placeSettingsPC();
     B.apply.disabled = !setDirty();
     B.pStats.disabled = !S.stats || TUT.active;
@@ -2610,7 +2678,7 @@
     }
     B.cupPrev.disabled = cupSel <= 0; B.cupNext.disabled = cupSel >= cupList.length - 1;
     B.achPrev.disabled = achPage <= 0; B.achNext.disabled = achPage >= achPages() - 1;
-    SET_TAB_BTNS.forEach((b, i) => { b.colour = i === setTab || (SET_TABS[i].id === 'access' && SET_TABS[setTab].id === 'access2') ? P.BLUE : darken(P.PANEL, 0.1); });
+    SET_TAB_BTNS.forEach((b, i) => { b.colour = i === setTab || SET_TABS[i].id === tabRoot(setTab) ? P.BLUE : darken(P.PANEL, 0.1); });
     for (const b of SET_BTNS) if (b.action) {
       const sure = confirmBtn && confirmBtn.b === b, row = SET_TABS[b.inTab].rows[b.setRow];
       b.label = sure ? 'Sure?' : row.key === 'studio' && !studioOwned() ? 'Locked' : row.action;
@@ -2622,7 +2690,8 @@
     trackSong();
     updateHead();
     eggTick();
-    if (TUT.active && TUT.everGaveUp) secret('breaking_point');
+    tipTick();
+    polishTick();
     // Würfel schlafen ein, wenn man sie lange nicht anfasst
     if (S.phase === 'select' && !settingsOpen && !TUT.active && dice.length) {
       const idle = nowSec() - lastInput;
@@ -3065,7 +3134,7 @@
     });
   }
   const upgradeNote = () => (S.upgrades.length >= R.UPGRADES.length ? 'All upgrades owned' : 'New upgrade next stage');
-  const moneyText = () => (S.money < 0 ? '-$' + -S.money : '$' + S.money);
+  const moneyText = () => { const m = Math.round(S.dispMoney === undefined ? S.money : S.dispMoney); return m < 0 ? '-$' + -m : '$' + m; };
 
   // Beschriftung der Würfel (gehalten, verankert, eingefroren) und Crystal Ball
   function drawDiceExtras(front) {
@@ -3145,6 +3214,8 @@
     drawHead(back);
     drawDad(back);
     if (inMenus()) {
+      const ek = entranceK(), off = (1 - ek) * 30;
+      if (off) for (const c of [back, front]) { c.save(); c.translate(0, off); c.globalAlpha *= Math.min(1, 0.25 + ek); }
       if (S.phase === 'menu') { L.drawMenu(back, front, t); drawPartyHat(front); for (const b of activeButtons()) UI.button(front, b, t); }
       else if (S.phase === 'slots') drawSlots(back, front, t);
       else if (S.phase === 'trophies') drawTrophies(back, front, t);
@@ -3152,6 +3223,7 @@
       else if (S.phase === 'history') drawHistory(back, front, t);
       else if (S.phase === 'challenges') drawChallenges(back, front, t);
       else drawCups(back, front, t);
+      if (off) for (const c of [back, front]) c.restore();
       readable(() => TUT.draw(front, t));
       drawToasts(front);
       drawSong(front);
@@ -3171,9 +3243,10 @@
       if (upg('vault')) { UI.button(front, B.deposit, t); UI.button(front, B.withdraw, t); }
     } else {
       L.drawPlay(back, front, t);
-      drawTable(back);
+      const t3 = drawTable3D(back, t);
+      if (!t3) drawTable(back);
       drawDiceExtras(front);
-      drawLinks(front);
+      if (!t3) drawLinks(front);
       if (S.phase === 'select') drawFormationLine(front);
       drawFuse(front);
       if (!S.cupDraw) for (const b of [B.roll, B.play]) UI.button(front, b, t);
@@ -3222,7 +3295,8 @@
     voice: 100, songTitles: true, muteBg: false, shake: 'full', particles: 'full', speed: 1, tipDelay: 1, textSpeed: 1, jonnyTalk: 'normal',
     material: 'matte', lookV: 0, cvd: 'off', shapeHints: false, highContrast: false, textSize: 1, readFont: false, bgMotion: 1, bgBright: 1,
     noFlash: false, reduceMotion: false, skipScore: 'off', clickShift: false, studio: null, studioSaves: [null, null, null], photosafe: false,
-    lookShadow: true, lookBevel: true, lookCalm: true, lookFrame: true, lookTilt: true, lookText: true, lookOwn: true, lookIcons: true, lookButtons: true };
+    lookShadow: true, lookBevel: true, lookCalm: true, lookFrame: true, lookTilt: true, lookText: true, lookOwn: true, lookIcons: true, lookButtons: true,
+    transitions: true, entranceAnims: true, countUp: true, extraParticles: true, ambientParticles: true, idleLife: true, table3d: true };
   // Photosensitive safe: solange an, gelten diese Werte statt der eigenen (die bleiben gespeichert und kommen beim Ausschalten zurück)
   const SAFE = { noFlash: true, reduceMotion: true, bgMotion: 0.35, shake: 'off', particles: 'reduced', crt: false };
   const SAFE_KEYS = Object.keys(SAFE);
@@ -3249,7 +3323,8 @@
     skipScore: () => [['off', 'Off'], ['tap', 'Tap to skip'], ['always', 'Always fast']],
     clickShift: () => [[false, 'Off'], [true, 'On']],
     photosafe: () => [[false, 'Off'], [true, 'On']],
-    ...Object.fromEntries(['lookShadow', 'lookBevel', 'lookCalm', 'lookFrame', 'lookTilt', 'lookText', 'lookOwn', 'lookIcons', 'lookButtons'].map((k) => [k, () => [[false, 'Off'], [true, 'On']]])),
+    ...Object.fromEntries(['lookShadow', 'lookBevel', 'lookCalm', 'lookFrame', 'lookTilt', 'lookText', 'lookOwn', 'lookIcons', 'lookButtons',
+      'transitions', 'entranceAnims', 'countUp', 'extraParticles', 'ambientParticles', 'idleLife', 'table3d'].map((k) => [k, () => [[false, 'Off'], [true, 'On']]])),
     font: () => FONTS.map((x) => [x.id, x.name]),
     crt: () => [[true, 'On'], [false, 'Off']],
     songTitles: () => [[true, 'On'], [false, 'Off']],
@@ -3326,7 +3401,7 @@
     const ws = vt.map((b) => (tilt ? 66 + b.label.length * 9 : 124));
     let x = 640 - (ws.reduce((a, w) => a + w, 0) + gap * (vt.length - 1)) / 2;
     vt.forEach((b, i) => {
-      const on = b.setTab === setTab || (SET_TABS[b.setTab].id === 'access' && SET_TABS[setTab].id === 'access2');
+      const on = b.setTab === setTab || SET_TABS[b.setTab].id === tabRoot(setTab);
       Object.assign(b, { x, w: ws[i], y: on && tilt ? 64 : 70, h: on && tilt ? 46 : 40, size: 19, tilt: on ? -0.02 : 0 });
       x += ws[i] + gap;
     });
@@ -3449,6 +3524,7 @@
     TIP_DELAY = +SETTINGS.tipDelay || 1;
     applyVolumes();
     refreshBg();
+    t3Sync();
   }
   // Lautstärke: Regler (0–100 %) werden quadratisch in Pegel umgerechnet, das entspricht eher dem Gehör (50 % ≈ -12 dB)
   const amp = (pct) => Math.pow(Math.max(0, Math.min(100, pct || 0)) / 100, 2);
@@ -3472,6 +3548,134 @@
     const n = o.count !== undefined ? o.count : 14;
     return baseEmit(x, y, Object.assign({}, o, { count: Math.max(1, Math.round(n * f)) }));
   };
+  // ── Polish aus der Unreal-Version (Video > More effects; alles einzeln abschaltbar, Standard an) ──
+  // Bildübergänge aus 32-px-Blöcken mit Glutkante, Menüs gleiten herein, Geld zählt hoch, Staub schwebt, Würfel atmen,
+  // kurzer Treffer-Stopp bei xPower. "Less motion": der Übergang wird ein kurzes Abblenden, Bewegungen entfallen.
+  // Im Testmodus (?test) aus, damit Abläufe sofort passieren (?test&polish schaltet sie für Bilder wieder ein).
+  const TEST_RUN = /[?&]test\b/.test(location.search) && !/[?&]polish\b/.test(location.search);
+  const fxOn = (key) => !TEST_RUN && SETTINGS[key] !== false;
+  const calm = () => !!setEff('reduceMotion');
+  let trans = null, menuEnterT = -9, lastDrawPhase = '', lastPolishT = 0, moteAcc = 0, hitStopUntil = 0, idleBeatT = 0;
+  const TRANS = { dissolve: [0.2, 0.06, 0.26], fade: [0.12, 0, 0.12] };
+  // Bildwechsel: fn läuft, wenn der Schirm bedeckt ist. Mehrere Wechsel hintereinander laufen im selben Übergang.
+  function screenTo(fn) {
+    if (!fxOn('transitions')) return fn();
+    if (trans) { if (!trans.done) { const f0 = trans.fn; trans.fn = () => { f0(); fn(); }; } else fn(); return undefined; }
+    trans = { kind: calm() ? 'fade' : 'dissolve', t0: nowSec(), fn, done: false, seed: (Math.random() * 1e6) | 0 };
+    return undefined;
+  }
+  const transBusy = () => !!trans && !trans.done;
+  function transTick() {
+    if (!trans) return;
+    const [a, h, b] = TRANS[trans.kind], e = nowSec() - trans.t0;
+    if (!trans.done && e >= a + h / 2) { trans.done = true; const f = trans.fn; trans.fn = null; f(); menuEnterT = nowSec(); lastDrawPhase = S.phase; }
+    if (e >= a + h + b) trans = null;
+  }
+  const hash01 = (x, y, s) => { let q = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; };
+  function drawTrans(ctx) {
+    if (!trans) return;
+    const [a, h, b] = TRANS[trans.kind], e = nowSec() - trans.t0;
+    const covering = e < a + h, p = covering ? Math.min(1, e / a) : Math.max(0, 1 - (e - a - h) / b);
+    ctx.save();
+    if (trans.kind === 'fade') { ctx.fillStyle = 'rgba(10,12,14,' + p + ')'; ctx.fillRect(0, 0, 1280, 720); ctx.restore(); return; }
+    const Z = 32, cols = 40, rows = 23, band = 0.12, q = p * (1 + band), nf = !!setEff('noFlash');
+    const hot = nf ? [darken(P.GOLD, 0.45), darken(P.ORANGE, 0.45), darken(P.RED, 0.45)] : [P.GOLD, P.ORANGE, P.RED];
+    for (let by = 0; by < rows; by++) for (let bx = 0; bx < cols; bx++) {
+      const edge = Math.min(bx, cols - 1 - bx, by, rows - 1 - by) / (rows / 2);   // 0 am Rand: der Rand fällt zuerst
+      const v = hash01(bx, by, trans.seed) * 0.85 + Math.min(1, edge) * 0.15;
+      const d = q - v;
+      if (d <= 0) continue;
+      const x = bx * Z, y = by * Z;
+      if (d >= band) { ctx.fillStyle = '#0D1113'; ctx.fillRect(x, y, Z, Z); continue; }
+      const k = d / band, i = k < 0.34 ? 0 : k < 0.67 ? 1 : 2, sz = Math.round(Z * (0.4 + 0.6 * k));   // die neuesten: kleine heiße Quadrate
+      ctx.fillStyle = hot[i]; ctx.fillRect(x + (Z - sz) / 2, y + (Z - sz) / 2, sz, sz);
+    }
+    ctx.restore();
+  }
+  // Menüs gleiten herein (outBack, ~5 % Überschwingen)
+  function entranceK() {
+    if (!fxOn('entranceAnims') || calm()) return 1;
+    const k = (nowSec() - menuEnterT) / 0.38;
+    return k >= 1 ? 1 : k <= 0 ? 0 : 1 + 2 * Math.pow(k - 1, 3) + Math.pow(k - 1, 2);
+  }
+  function polishTick() {
+    const now = nowSec(), dt = Math.min(0.1, Math.max(0, now - lastPolishT));
+    lastPolishT = now;
+    transTick();
+    if (S.phase !== lastDrawPhase) { if (inMenus()) menuEnterT = now; lastDrawPhase = S.phase; }
+    // Geld zählt hoch
+    if (S.dispMoney === undefined || !fxOn('countUp') || inMenus()) S.dispMoney = S.money;
+    else { S.dispMoney += (S.money - S.dispMoney) * Math.min(1, dt * 9); if (Math.abs(S.money - S.dispMoney) < 0.5) S.dispMoney = S.money; }
+    // Staub in der Luft (über dem Tisch, sehr wenig)
+    const pf = setEff('particles') === 'minimal' ? 0 : setEff('particles') === 'reduced' ? 0.5 : 1;
+    if (fxOn('ambientParticles') && !calm() && pf && !document.hidden) {
+      moteAcc += dt * 1.6 * pf;
+      while (moteAcc >= 1) {
+        moteAcc -= 1;
+        baseEmit(40 + Math.random() * 1200, 700, { count: 1, colours: ['#FFF3D6', '#FFE2A0'], speed: 26, size: 3, life: 6, gravity: -6, angle: -Math.PI / 2, spread: 0.9, drag: 0, spin: 1, fadeIn: 1 });
+      }
+    }
+    // Würfel atmen, wenn lange nichts passiert (nur ungehaltene, gestaffelt)
+    if (fxOn('idleLife') && !calm() && S.phase === 'select' && !settingsOpen && now - lastInput > 4 && now - idleBeatT > 2.6) {
+      idleBeatT = now;
+      dice.forEach((d, i) => { if (!d.data.held) eng.after(i * 0.09, () => { if (dice.includes(d) && S.phase === 'select') d.juiceUp(0.06); }); });
+    }
+  }
+  const hitStop = (sec) => { if (fxOn('extraParticles') && !calm() && !(scoreFast || SETTINGS.skipScore === 'always')) hitStopUntil = nowSec() + sec; };
+  // Extra-Partikel: Münzen beim Geld, Sterne beim Hand-Level
+  function extraBurst(kind, x, y) {
+    if (!fxOn('extraParticles')) return;
+    if (kind === 'coins') eng.emit(x, y, { count: 8, colours: [P.MONEY, P.GOLD, '#FFF6C8'], speed: 260, size: 7, life: 0.55, gravity: 700, angle: -Math.PI / 2, spread: 1.6, shape: 'circle' });
+    if (kind === 'level') eng.emit(x, y, { count: 26, colours: [P.PLANET, '#FFFFFF', P.GOLD], speed: 420, size: 9, life: 0.8, shape: 'star' });
+  }
+  // ── 3D-Würfeltisch (table3d/, Portierung des Unreal-Tisches; Video > More effects > 3D dice table) ──
+  // Die 2D-Würfel bleiben als (unsichtbare) Datenobjekte. Ohne WebGL2, mit der Einstellung aus oder vor dem Laden des
+  // Moduls wird wie bisher 2D gezeichnet. Im Testmodus nur mit ?test&table3d.
+  let T3 = null, t3Fail = false, t3Until = 0;
+  const t3Allowed = () => SETTINGS.table3d !== false && !t3Fail && (!/[?&]test\b/.test(location.search) || /[?&]table3d\b/.test(location.search));
+  const t3Rect = () => (MOBILE ? { x: 322, y: 172, w: 666, h: 258 } : { x: 330, y: 168, w: 660, h: 312 });
+  const t3Die = (d) => ({ faces: d.data.die.faces, up: d.data.up, type: d.data.die.type, held: !!d.data.held, anchored: !!d.data.anchored,
+    frozen: !!frozen(d), ghost: !!d.data.ghost && bossActive('ghost'), lucky: !!d.data.luckyHit });
+  const t3Ready = () => !!T3 && dice.length > 0 && dice.every((d) => d.data.die);
+  const tableDice = () => dice.map(t3Die);
+  const t3Palette = () => Object.assign({}, P, { TABLE: studioActive() ? SETTINGS.studio.c1 : PAL.bg.table.base });
+  function t3Options() {
+    const pk = { full: 1, reduced: 0.5, minimal: 0.2 }[setEff('particles')] || 1, sk = SHAKE_F[setEff('shake')];
+    return { ambience: true, props: !MOBILE, particles: pk > 0, particlesK: pk, reduceMotion: !!setEff('reduceMotion'), noFlash: !!setEff('noFlash'), shakeK: sk === undefined ? 1 : sk };
+  }
+  function tryTable3D() {
+    if (T3 || !window.WGTable3D || !t3Allowed()) return;
+    try {
+      T3 = window.WGTable3D.create({ rect: t3Rect(), faceCanvas: (f, type) => faceEntry(f, type).canvas, palette: t3Palette(), mobile: MOBILE });
+      T3.onImpact((k, pan, kind) => sfx('land', { vol: (kind === 'wood' ? 0.2 : 0.3) + 0.6 * k, pan }));
+      T3.onSound((name, vol, pan) => { if (name === 'rattle') sfx('rattle', { n: 5, dur: 0.75 }); else if (name === 'coin') sfx('coin', { vol: 0.25 * (vol || 1), pan }); });
+      T3.setMoney(S.money);
+      T3.setOptions(t3Options());
+      if (t3Ready()) { T3.beginHand(tableDice()); T3.setDice(tableDice()); }
+    } catch (e) { console.warn('3D table off:', e); T3 = null; t3Fail = true; }
+  }
+  // Einstellungen geändert: an- / abschalten, Farben und Optionen nachziehen
+  function t3Sync() {
+    if (T3 && !t3Allowed()) { try { T3.dispose(); } catch (e) { /* egal */ } T3 = null; layoutDice(); return; }
+    if (!T3) tryTable3D();
+    if (T3) { T3.setPalette(t3Palette()); T3.setOptions(t3Options()); }
+  }
+  window.addEventListener('wg-table3d-ready', () => tryTable3D());
+  const t3Live = () => !!T3 && ((['rolling', 'select', 'scoring'].includes(S.phase) && !S.cupDraw && dice.length > 0) || nowSec() < t3Until);
+  let t3LastT = 0;
+  function drawTable3D(back, t) {
+    if (!t3Live()) return false;
+    const now = nowSec(), dt = Math.min(0.1, Math.max(0, now - (t3LastT || now))) * (eng.timeScale || 1);
+    t3LastT = now;
+    const r = t3Rect();
+    T3.setMoney(Math.round(S.dispMoney === undefined ? S.money : S.dispMoney));
+    T3.render(dt, t);
+    back.save(); back.imageSmoothingEnabled = false; back.drawImage(T3.canvas, r.x, r.y, r.w, r.h); back.restore();
+    // die unsichtbaren Würfel liegen dort, wo der Tisch sie zeigt (Pop-ups, Tooltips, Beschriftungen)
+    dice.forEach((d, i) => { if (d.dragging) return; const a = T3.slotAnchor(i); d.x = a.x; d.y = a.y; });
+    return true;
+  }
+  const t3Anchor = (i) => { const a = T3.slotAnchor(i); return [a.x, a.y]; };
   // Aktions-Zeilen (zweimal klicken zum Bestätigen)
   function settingAction(key, b) {
     if (key === 'reset') {
@@ -3492,6 +3696,7 @@
       return;
     }
     if (key === 'accMore' || key === 'accBack') { setTab = SET_TABS.findIndex((x) => x.id === (key === 'accMore' ? 'access2' : 'access')); sfx('page'); return; }
+    if (key === 'fxMore' || key === 'fxBack') { setTab = SET_TABS.findIndex((x) => x.id === (key === 'fxMore' ? 'fx' : 'video')); sfx('page'); return; }
   }
   // Regler ziehen
   let sliderDrag = -1;
@@ -3552,7 +3757,7 @@
     selected.juiceUp(0.25); sfx('card');
   }
   let shiftMode = false, shiftFrom = null, scoreFast = false;
-  const shiftBtnOn = () => SETTINGS.clickShift && S.phase === 'select' && formationOn() && !TUT.active;
+  const shiftBtnOn = () => SETTINGS.clickShift && S.phase === 'select' && formationOn();
   function endShiftMode() { shiftMode = false; shiftFrom = null; }
   function toggleShiftMode() {
     if (!shiftMode && !canShift()) { denied(L.msg.x, dieY() - 112, 'No Shifts left'); return; }
@@ -3569,7 +3774,7 @@
   function updateAccess() {
     if (S.phase !== 'select') endShiftMode();
     if (S.phase !== 'scoring') scoreFast = false;
-    eng.timeScale = S.phase === 'scoring' && !TUT.active && (scoreFast || SETTINGS.skipScore === 'always') ? 6 : +SETTINGS.speed || 1;
+    eng.timeScale = (S.phase === 'scoring' && !TUT.active && (scoreFast || SETTINGS.skipScore === 'always') ? 6 : +SETTINGS.speed || 1) * (nowSec() < hitStopUntil ? 0.1 : 1);   // Treffer-Stopp bei xPower
     const sb = MOBILE ? { w: 190, h: 66, size: 26 } : { w: 140, h: 42, size: 20 };
     Object.assign(B.shift, sb, { x: L.msg.x - sb.w / 2, y: dieY() - (MOBILE ? 146 : 128), label: shiftMode ? (shiftFrom ? 'Pick target' : 'Pick a die') : 'Shift (' + (S.shifts || 0) + ')' });
     // Würfelmaterial gilt für alle eigenen Würfel (und die Menü-Würfel als Vorschau)
@@ -3764,6 +3969,7 @@
     startEncounter(def.id, then);
   }
   function startEncounter(id, then) {
+    jonnyTip('encounter');
     const def = Enc.BY_ID[id];
     S.enc.seen.push(id); S.enc.stage = S.ante;
     S.phase = 'encounter'; S.score = 0; S.dispScore = 0; S.target = blindTarget(S.blindIdx); selected = null; tips = [];
@@ -4313,6 +4519,7 @@
     if (TUT.active || !S.phone) return then();
     const now = nowSec();
     S.phase = 'phone'; S.score = 0; S.dispScore = 0; selected = null; tips = [];
+    jonnyTip('phone');
     phoneNow = { step: 'ring', born: now, stepT: now, then, offer: [], line: '', picked: -1, nextRing: now + 1.1, ringT: -9, rings: 0 };
     setBg('table', { spin: 0.6 });
     Music.duck(3);
@@ -4700,8 +4907,8 @@
     if (TUT.portrait) TUT.portrait(front, cx - 60, y + 78, 120 / 64, hover ? 'excited' : st.runs ? 'smug' : 'nervous', t);
     const sy = y + 240;
     UI.text(front, 'with Jonny, your', cx, sy, { size: 17, colour: P.TEXT_SOFT });
-    UI.text(front, 'slightly nervous dice tutor', cx, sy + 22, { size: 17, colour: P.TEXT_SOFT });
-    [['Played', st.runs ? st.runs + (st.runs === 1 ? ' time' : ' times') : 'never'], ['Fewest mistakes', st.best === null ? '-' : String(st.best)]].forEach(([a, b], i) => {
+    UI.text(front, 'slightly nervous dice tutor (4 min)', cx, sy + 22, { size: 17, colour: P.TEXT_SOFT });
+    [['Played', st.runs ? st.runs + (st.runs === 1 ? ' time' : ' times') : 'never'], ['Fewest off-script', st.best === null ? '-' : String(st.best)]].forEach(([a, b], i) => {
       UI.text(front, a, x + 22, sy + 50 + i * 24, { size: 17, colour: P.TEXT_LABEL, align: 'left' });
       UI.text(front, b, x + w - 22, sy + 50 + i * 24, { size: 17, align: 'right' });
     });
@@ -5412,6 +5619,7 @@
     return said;
   }
   function shopHello() {
+    jonnyPose('shop_enter', 1, 'shop');
     JS.shopT = eng.time; JS.nudged = false; JS.shopSaid = 0; JS.shopBuys = 0;
     const T = SHOP_TALK, H = T.hello || {}, last = S.jonny.last, lines = [];
     const tier = S.ante > ANTES ? 'endless' : S.ante >= 7 ? 'late' : S.ante >= 4 ? 'mid' : 'early';
@@ -5536,6 +5744,46 @@
 
   // ── Endboss Jonny ──
   const jonnyBoss = () => S.boss === JONNY_BOSS && isBossBlind() && S.ante <= ANTES;
+  // ── Jonnys Erst-Tipps (data/jonny/jonny_tips.json, Spec-Anhang H §5) ──
+  // Einmal pro Profil (meta.tipsSeen), höchstens einer alle 20 s, nie im Tutorial. Chatter "Off": nur eine Einblendung.
+  const TIPS = (window.WG_JONNY_DATA && window.WG_JONNY_DATA.tips) || { gap: 20, tips: [], codex: { title: "Jonny's Tips", locked: '???', lockedHint: '' } };
+  const TIP_BY_ID = Object.fromEntries(TIPS.tips.map((t) => [t.id, t]));
+  let tipQueue = [], lastTipT = -1e9;
+  const tipSeen = (id) => !!(profile && (meta().tipsSeen || []).includes(id));
+  const plainTip = (text) => text.replace(/\{@[a-z_]+\}/g, '').replace(/\{[a-z]+\|([^}]*)\}/g, '$1');
+  function jonnyTip(trigger) {
+    if (TUT.active || !profile) return;
+    const tip = TIPS.tips.find((t) => t.trigger === trigger);
+    if (!tip || tipSeen(tip.id) || tipQueue.includes(tip)) return;
+    tipQueue.push(tip);
+    tipTick();
+  }
+  function tipTick() {
+    if (!tipQueue.length) return;
+    if (TUT.active || !profile || inMenus()) { tipQueue = []; return; }
+    const now = nowSec();
+    if (now - lastTipT < TIPS.gap || settingsOpen) return;
+    const tip = tipQueue.shift();
+    if (tipSeen(tip.id)) return;
+    lastTipT = now;
+    const m = meta();
+    m.tipsSeen = (m.tipsSeen || []).concat([tip.id]);
+    Saves.saveMeta();
+    if (talkMode() === 'off') toasts.push({ a: { id: tip.id, head: "Jonny's tip", name: tip.title, desc: plainTip(tip.lines[0].text), rewards: [] }, t0: null });
+    else jonnySay(tip.lines.map((l) => [l.mood, l.text]), { important: true, replace: true, key: 'tip', always: true, ttl: 12 });
+  }
+  // Würfel nach dem Wurf: Schädel und Joker
+  function tipFaces() {
+    const fs = dice.filter((d) => d.data.die).map(upFace);
+    if (fs.some((f) => R.isSkull(f))) jonnyTip('skull_face');
+    if (fs.some((f) => f.kind === 'wild')) jonnyTip('wild_face');
+  }
+
+  // Jonnys Posen zu Spielmomenten (data/jonny/jonny_poses.json, event:*). Gezeigt im Porträt, das gerade zu sehen ist.
+  function jonnyPose(ev, chance = 1, view) {
+    if (TUT.active || !TUT.pose || SETTINGS.jonnyTalk === 'off' || Math.random() > chance) return;   // nur Optik: nicht aus dem Seed
+    TUT.pose(view || (S.phase === 'shop' ? 'shop' : 'corner'), ev);
+  }
   function jonnyNewRule() {
     const pool = R.BOSSES.filter((b) => !b.noJonny && b.id !== S.jonnyRule);
     const b = R.pick(pool, rng('boss'));
@@ -5545,9 +5793,11 @@
       sfx('boss');
     }
     jonnySay(say1(RULE_TALK[b.id]), { important: true, key: 'rule', ttl: 9 });
+    jonnyPose('jonny_rule', 0.5);
   }
   function jonnyIntro() {
     jonnySay(cup().jonny ? BOSS_TALK.introCup : BOSS_TALK.intro, { important: true, replace: true, always: true });
+    jonnyPose('jonny_boss_intro');
   }
 
   // ── Endboss Jonnys Vater (Endless, Stage FATHER_STAGE) ──
@@ -5555,10 +5805,13 @@
   function fatherIntro() {
     const heard = Tapes && Tapes.all(meta()) ? [['paranoid', 'You listened to {g|his tapes}? All eight? {q|He never sent ME any.}']] : [];
     jonnySay(FATHER_TALK.intro.concat(heard), { important: true, replace: true, always: true });
+    jonnyPose('father_intro');
   }
   // Phase 1 geschafft: Überschuss verfällt, neues Ziel, neue Regel in Elite-Stärke, verankerte Würfel zurück in den Beutel
   function fatherPhase2() {
+    if (T3) T3.setDarkPhase(true);
     S.bossPhase = 2;
+    jonnyPose('father_phase2');
     S.score = S.target; S.dispScore = S.score;
     S.target = S.bossFull || S.target * 2;
     S.jonnyRule = R.pick(R.finalRules(S.jonnyRule), rng('boss')).id;
@@ -5984,7 +6237,7 @@
       setTimeout(() => { c.style.transition = ''; if (S.phase === 'menu') peekSay('nervous', 'Did the lights just flicker?'); }, 600);
     }, 5000);
   }
-  ['pointerdown', 'pointerup', 'pointermove'].forEach((t) => window.addEventListener(t, (e) => { if (performance.now() < flipUntil) e.stopPropagation(); }, true));
+  ['pointerdown', 'pointerup', 'pointermove'].forEach((t) => window.addEventListener(t, (e) => { if (performance.now() < flipUntil || (t === 'pointerdown' && transBusy())) e.stopPropagation(); }, true));
   // Silhouette des Vaters flackert kurz im Hintergrund
   const DAD_ART = ['...XXXXXX...', '...XXXXXX...', '.XXXXXXXXXX.', '....XXXX....', '....XXXX....', '.....XX.....', '..XXXXXXXX..', '.XXXXXXXXXX.', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX'];
   function drawDad(ctx) {
@@ -6388,7 +6641,7 @@
       const sub = ts.runs ? 'Replay it any time' : 'Learn the basics';
       UI.text(front, sub, cx, y + 70, { size: fitText(front, sub, w - 24, 19), colour: P.TEXT_DIM });
       if (TUT.portrait) TUT.portrait(front, cx - 60, y + 94, 120 / 64, ts.runs ? 'smug' : 'nervous', t);
-      [['Played', ts.runs ? ts.runs + (ts.runs === 1 ? ' time' : ' times') : 'never'], ['Fewest mistakes', ts.best === null ? '-' : String(ts.best)]].forEach(([a, b], i) => {
+      [['Played', ts.runs ? ts.runs + (ts.runs === 1 ? ' time' : ' times') : 'never'], ['Fewest off-script', ts.best === null ? '-' : String(ts.best)]].forEach(([a, b], i) => {
         UI.text(front, a, x + 20, y + 246 + i * 28, { size: fitText(front, a, w - 110, 20), colour: P.TEXT_LABEL, align: 'left' });
         UI.text(front, b, x + w - 20, y + 246 + i * 28, { size: 20, align: 'right' });
       });
@@ -6760,11 +7013,12 @@
   const CODEX_TABS = [
     { id: 'relic', label: 'Relics' }, { id: 'upgrade', label: 'Upgrades' }, { id: 'oracle', label: 'Oracles' },
     { id: 'die', label: 'Dice' }, { id: 'boss', label: 'Bosses' }, { id: 'cup', label: 'Cups' }, { id: 'encounter', label: 'Encounters' },
-    { id: 'phone', label: 'Phone' },
+    { id: 'phone', label: 'Phone' }, { id: 'tip', label: 'Tips' },
   ];
   const CODEX_MID = (CODEX_TABS.length - 1) / 2;   // Reiter mittig um 640
-  const CODEX_TAB_BTNS = CODEX_TABS.map((tb, i) => (MOBILE ? btn(640 + (i - CODEX_MID) * 152 - 73, 70, 146, 50, tb.label, P.L_BLACK, { size: 22, codexTab: i })
-    : btn(640 + (i - CODEX_MID) * 134 - 64, 78, 128, 40, tb.label, P.L_BLACK, { size: 18, codexTab: i })));
+  const CODEX_STEP = MOBILE ? Math.min(152, Math.floor(1240 / CODEX_TABS.length)) : Math.min(134, Math.floor(1240 / CODEX_TABS.length));
+  const CODEX_TAB_BTNS = CODEX_TABS.map((tb, i) => (MOBILE ? btn(640 + (i - CODEX_MID) * CODEX_STEP - (CODEX_STEP - 6) / 2, 70, CODEX_STEP - 6, 50, tb.label, P.L_BLACK, { size: 22, codexTab: i })
+    : btn(640 + (i - CODEX_MID) * CODEX_STEP - (CODEX_STEP - 6) / 2, 78, CODEX_STEP - 6, 40, tb.label, P.L_BLACK, { size: 18, codexTab: i })));
   ALL_BUTTONS.push(...CODEX_TAB_BTNS);
   const CODEX_GRID = MOBILE ? { x: 40, y: 152, cols: 8, size: 74, gap: 12, rows: 5 } : { x: 48, y: 150, cols: 10, size: 64, gap: 10, rows: 6 };
   const CODEX_PANEL = MOBILE ? { x: 830, y: 146, w: 420, h: 458 } : { x: 800, y: 150, w: 440, h: 444 };
@@ -6777,6 +7031,7 @@
     if (kind === 'die') return Object.keys(R.DIE_TYPES).map((id) => ({ kind, id, name: R.DIE_TYPES[id].name }));
     if (kind === 'boss') return R.BOSSES.concat([JONNY_BOSS, FATHER_BOSS]).map((b) => ({ kind, id: b.id, name: b.father && !codexData().boss[b.id] ? '???' : b.name }));
     if (kind === 'encounter') return Enc.LIST.map((d) => ({ kind, id: d.id, name: d.name }));
+    if (kind === 'tip') return TIPS.tips.map((d) => ({ kind, id: d.id, name: tipSeen(d.id) ? d.title : TIPS.codex.locked }));   // Jonny's Tips
     if (kind === 'phone') return Phone.LIST.map((d) => ({ kind, id: d.id, name: d.name }))
       .concat(Tapes ? Tapes.LIST.map((t, i) => ({ kind: 'tape', id: t.id, name: Tapes.owned(meta())[t.id] ? t.title : 'Tape ' + (i + 1) })) : []);
     return CUPS.map((c) => ({ kind, id: c.id, name: c.name }));
@@ -6790,6 +7045,7 @@
   }
   function codexState(e) {
     if (e.kind === 'tape') return Tapes.owned(meta())[e.id] ? { state: 'owned', n: 1 } : { state: 'open', n: 0 };
+    if (e.kind === 'tip') return tipSeen(e.id) ? { state: 'owned', n: 1 } : { state: 'open', n: 0 };
     const n = codexData()[e.kind][e.id] || 0;
     if (n > 0 || (e.kind === 'cup' && e.id === 'classic' && meta().stats.runs > 0)) return { state: 'owned', n: Math.max(1, n) };
     const src = codexSource(e);
@@ -6813,6 +7069,11 @@
     else if (e.kind === 'encounter') { c.save(); c.imageSmoothingEnabled = false; c.drawImage(EncArt.portrait(e.id), x, y, size, size); c.restore(); }
     else if (e.kind === 'phone') phoneTile(c, e.id, x, y, size);
     else if (e.kind === 'tape') tapeTile(c, x, y, size, state === 'owned');
+    else if (e.kind === 'tip') {
+      UI.box(c, x, y, size, size, { colour: state === 'owned' ? '#3A3424' : '#2A3236', radius: 8, shadow: false, outline: state === 'owned' ? P.GOLD : '#46525A', outlineWidth: 2 });
+      if (state === 'owned' && TUT.head) { c.save(); c.imageSmoothingEnabled = false; c.drawImage(TUT.head('happy', false), x + 3, y + 3, size - 6, size - 6); c.restore(); }
+      else UI.text(c, '?', x + size / 2, y + size / 2, { size: size * 0.5, colour: '#6A7880' });
+    }
     else {
       const b = FINAL_BOSSES[e.id] || R.BOSSES.find((q) => q.id === e.id);
       UI.box(c, x, y, size, size, { colour: b.colour, radius: 8, shadow: false, outline: lighten(b.colour, 0.35), outlineWidth: 2 });
@@ -6844,6 +7105,7 @@
       return { desc: b.desc, badge: [tier.name + ' boss', tier.colour], extra };
     }
     if (e.kind === 'encounter') { const d = Enc.BY_ID[e.id]; return { desc: d.desc, badge: ['Encounter', d.colour], extra: d.who }; }
+    if (e.kind === 'tip') { const d = TIP_BY_ID[e.id]; return st === 'owned' ? { desc: d.lines.map((l) => plainTip(l.text)).join(' '), badge: [TIPS.codex.title, P.GOLD] } : { desc: TIPS.codex.lockedHint, badge: [TIPS.codex.title, '#46525A'] }; }
     if (e.kind === 'phone') { const d = Phone.BY_ID[e.id]; return { desc: d.text, badge: ['Phone call', PHONE_COL], extra: 'Offered on the phone after a Showdown. Stacks.' }; }
     if (e.kind === 'tape') {
       const tp = Tapes.BY_ID[e.id], badge = ['Voicemail ' + (Tapes.LIST.indexOf(tp) + 1) + ' / ' + Tapes.LIST.length, st === 'owned' ? PHONE_COL : '#46525A'];
@@ -6898,7 +7160,7 @@
     y += boxH + 22;
     if (inf.extra) { UI.text(c, inf.extra, cx, y, { size: fitText(c, inf.extra, P0.w - 30, 15 * k), colour: P.TEXT_HINT }); y += 24 * k; }
     // Stand
-    const status = e.kind === 'tape' ? (q.state === 'owned' ? 'Found' : 'Not found yet') : q.state === 'owned' ? (e.kind === 'boss' || e.kind === 'encounter' ? 'Met ' : e.kind === 'cup' ? 'Played ' : e.kind === 'phone' ? 'Taken ' : 'Collected ') + q.n + (q.n === 1 ? ' time' : ' times')
+    const status = e.kind === 'tip' ? (q.state === 'owned' ? 'Heard' : 'Not heard yet') : e.kind === 'tape' ? (q.state === 'owned' ? 'Found' : 'Not found yet') : q.state === 'owned' ? (e.kind === 'boss' || e.kind === 'encounter' ? 'Met ' : e.kind === 'cup' ? 'Played ' : e.kind === 'phone' ? 'Taken ' : 'Collected ') + q.n + (q.n === 1 ? ' time' : ' times')
       : q.state === 'open' ? (e.kind === 'boss' || e.kind === 'encounter' ? 'Not met yet' : e.kind === 'cup' ? 'Not played yet' : e.kind === 'phone' ? 'Not taken yet' : 'Unlocked. Get it once to fill this page.') : 'Locked';
     UI.text(c, status, cx, y, { size: 18 * k, colour: q.state === 'owned' ? P.GOLD : q.state === 'open' ? P.TEXT_LABEL : lighten(P.PURPLE, 0.35) });
     y += 28 * k;
@@ -7383,6 +7645,8 @@
   if (/[?&]test\b/.test(location.search)) {
     window.__WG = {
       S, P, eng, dice: () => dice, R, enterShop, tut: () => TUT,
+      jonnyTip, jonnyPose, tipQueue: () => tipQueue.map((x) => x.id), openCodex: () => openCodex(), t3: () => T3, t3Live: () => t3Live(), t3Sync: () => t3Sync(),
+      pressPlay: () => pressPlay(), startTutorial: () => startTutorial(), finishTutorial: (sk) => finishTutorial(sk), toggleHold: (i) => toggleHold(dice[i]), tutorialStats: () => tutorialStats(),
       setFaces: (vals) => dice.forEach((d, i) => { const k = d.data.die.faces.findIndex((f) => f.v === vals[i]); if (k >= 0) { d.data.up = k; refreshDieTex(d); } }), leaveShop, useCons: () => { selected = consSprites[0]; useSelected(); }, sellRelic: (k) => { selected = relicSprites[k]; sellSelected(); }, music: () => Music.playing, settings: SETTINGS, startCupDraw: () => startCupDraw(() => enterShop()), CUPS, cupList: () => cupList, slot: () => slot, profile: () => profile, saveNow: () => autosave(true), cupSel: () => cupSel, buy, startBlind, addRelic, refreshBag, stockShop, fuse: () => fuse && { t0: fuse.t0, total: fuse.total }, tips: () => tips.map((q) => ({ term: q.term, pinned: q.pinned, rect: q.rect && { x: q.rect.x, y: q.rect.y, w: q.rect.w, h: q.rect.h }, terms: q.rect ? q.rect.terms.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, term: r.term })) : [] })), 
       addUpgrade: (id) => { S.upgrades.push(id); refreshUpgrades(); },
       achieve, toasts: () => toasts.map((q) => q.a.id), openTrophies, genItem, genDie, rollUpgrade, open, meta,
@@ -7415,6 +7679,12 @@
   const TUT = window.WGTutorial ? window.WGTutorial({
     S, eng, UI, P, R, B, sfx, dice: () => dice, L: () => L, preview, mobile: MOBILE, dim: (ctx, a) => dim(ctx, a), upValue: (sp) => upFace(sp).v, textSpeed: () => +SETTINGS.textSpeed || 1,
     relicSprites: () => relicSprites, consSprites: () => consSprites, addRelic, textScale: () => +SETTINGS.textSize || 1,
+    upFace, busy: () => !!S.choice || dice.some((d) => d.dragging), honest: (idx, initial) => outcomes(idx, initial, false, true),
+    bossActive: (id) => bossActive(id), frozen: (sp) => frozen(sp), relicMax, tagRects: () => tagRects, buyBtn: (k) => L.buyBtn(k), bustNow: () => tutBust,
+    makeItem: (type, id) => (type === 'relic' ? { type, id, price: R.RELIC_BY_ID[id].cost } : type === 'constellation' ? { type, hand: id, price: constPrice(id) }
+      : type === 'die' ? { type, dieType: id, die: R.makeDie(id), price: R.DIE_TYPES[id].cost } : type === 'upgrade' ? { type, id, price: R.UPGRADE_BY_ID[id].cost } : null),
+    moneyGift: (n) => { J.money.up(0.6); sfx('coin'); eng.popup(...spot('money'), 'Jonny +$' + n, { colour: P.GOLD, size: 22 }); },
+    motion: () => !setEff('reduceMotion'), noFlash: () => !!setEff('noFlash'), shakeK: () => (setEff('shake') === 'off' ? 0 : 1),
   }) : { active: false, modal: false, event() {}, buttons: () => [], update() {}, draw() {}, click: () => false, stop() {}, extraHand: () => false };
   const tutorialSeen = () => { try { return !!localStorage.getItem('wg_tutorial'); } catch (e) { return true; } };
   function pressPlay() {
@@ -7432,6 +7702,7 @@
       return { runs: +(localStorage.getItem('wg_tutorial_runs') || 0), best: best === null ? null : +best, declined: localStorage.getItem('wg_tutorial') === 'declined' };
     } catch (e) { return { runs: 0, best: null, declined: false }; }
   }
+  let tutBust = false;
   function startTutorial() {
     const st = tutorialStats();
     try { localStorage.setItem('wg_tutorial_runs', String(st.runs + 1)); localStorage.setItem('wg_tutorial', 'played'); } catch (e) { /* ohne Speicher weiter */ }
@@ -7439,13 +7710,16 @@
     TUT.start({ runs: st.runs, declined: st.declined });
     S.chal = null;
     startRun('classic');
-    S.boss = R.bossOf('snake', 0); S.usedBosses = ['snake'];
+    S.boss = R.bossOf('frost', 0); S.usedBosses = ['frost'];   // Showdown: eine zahme Frost (Anhang H)
     S.upgradeOffer = 'backpack';
   }
-  function finishTutorial() {
-    const st = tutorialStats(), m = TUT.totalMistakes;
-    if (m === 0) secret('teacher_pet');
-    try { if (st.best === null || m < st.best) localStorage.setItem('wg_tutorial_best', String(m)); } catch (e) { /* ohne Speicher weiter */ }
+  // skipped: über "Skip tutorial" verlassen (keine Geheimnisse, keine Bestmarke)
+  function finishTutorial(skipped) {
+    const st = tutorialStats(), m = TUT.offScript || 0;
+    if (!skipped) {
+      if (TUT.secret) secret(TUT.secret);   // teacher_pet (0 Abweichungen) oder free_spirit (8 oder mehr)
+      try { if (st.best === null || m < st.best) localStorage.setItem('wg_tutorial_best', String(m)); } catch (e) { /* ohne Speicher weiter */ }
+    }
     TUT.stop();
     backToMenu();
     openSlots();
@@ -7457,7 +7731,13 @@
   loadSettings();
   applySettings();
   setupDevPanel();
-  const begin = () => { setupMenu(); eng.start(update, (b, f, t) => { drawMaterialFx(b, t); draw(b, f, t); drawFocus(f); }); };
+  // Bildwechsel mit Übergang (Menüs, Run-Start, zurück ins Menü)
+  {
+    const wrap = (f) => (...a) => screenTo(() => f(...a));
+    setupMenu = wrap(setupMenu); openSlots = wrap(openSlots); openTrophies = wrap(openTrophies); openCups = wrap(openCups); openCodex = wrap(openCodex);
+    openHistory = wrap(openHistory); openChallenges = wrap(openChallenges); beginRun = wrap(beginRun); backToMenu = wrap(backToMenu); startTutorial = wrap(startTutorial);
+  }
+  const begin = () => { setupMenu(); eng.start(update, (b, f, t) => { drawMaterialFx(b, t); draw(b, f, t); drawFocus(f); drawTrans(f); }); };
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Aleator Pixel"'), document.fonts.load('20px "Jersey 10"'), document.fonts.load('20px "Jacquard 12"'), document.fonts.load('20px "Pixelify Sans"')]).catch(() => {}).then(begin);
   else begin();
 })();
