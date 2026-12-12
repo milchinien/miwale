@@ -21,7 +21,19 @@ aussteigen. Alles läuft in einer eigenen, großen Analyse-Seite in `/admin`, di
 - Datenschutzerklärung: Abschnitt „Anonyme Nutzungsstatistik“.
 - Tests: `tools/analyse.test.mjs`.
 
-Noch offen aus Phase 1: Cookie-Banner, Besucher-ID mit Einwilligung, GeoIP (Land), Markierungen.
+**12.12.2026:**
+- Reiter Analyse im Stil von YouTube Studio: Messwert-Reiter mit großem Verlauf, Pfeile im
+  Vergleich zum Zeitraum davor, rechts live und Aufrufe der letzten 48 Stunden, Top-Spiele mit Bild.
+- Zählung pro Person statt pro Tab: Seitenaufrufe zählen je Person, Seite und Tag einmal (dazu
+  „Wechsel“ als Rohzahl). Ein **Besuch** sind alle Aufrufe einer Person mit höchstens 30 Minuten
+  Pause, also auch mehrere Tabs und Neuladen. Live zählt Personen; Tabs im Hintergrund melden
+  sich jede Minute, ohne aktive Zeit zu sammeln.
+- Cookie-Banner `shop/einwilligung.js` (Leiste unten, „Nur notwendige“ / „Statistik erlauben“,
+  „Cookie-Einstellungen“ in der Fußzeile und auf /privacy). Mit Einwilligung schickt
+  `shop/analyse.js` die Kennung `miwale-besucher` mit; der Server macht daraus `z…` und zieht
+  den bisherigen Teil der Sitzung mit um. Datenschutzerklärung DE/EN ergänzt.
+
+Noch offen aus Phase 1: GeoIP (Land), Markierungen, Maus & Aufnahmen als eigene Stufe im Banner.
 
 ## Entscheidungen
 

@@ -1,8 +1,9 @@
 // Anonyme Analyse der Spieleseite (server/analyse.mjs, docs/analyse-plan.md).
 //
-// Speichert nichts im Browser: kein Cookie, keine Kennung in localStorage. Die
-// Sitzung ist eine Zufallskennung, die nur in diesem Tab lebt; nach 30 Minuten
-// ohne Aktivitaet beginnt eine neue. Gemessen wird:
+// Speichert selbst nichts im Browser: kein Cookie, keine Kennung in localStorage.
+// Die Sitzung ist eine Zufallskennung, die nur in diesem Tab lebt; nach 30 Minuten
+// ohne Aktivitaet beginnt eine neue. Nur wer im Banner (shop/einwilligung.js)
+// Statistik erlaubt, schickt zusaetzlich dessen feste Kennung mit. Gemessen wird:
 //   - Seitenaufrufe mit aktiver Zeit (Tab sichtbar, in den letzten 2 Minuten
 //     bewegt oder ein Spiel offen) und Scrolltiefe; ein Tab im Hintergrund
 //     zaehlt nicht als aktive Zeit, meldet sich fuer „Gerade live“ aber jede Minute,
@@ -148,6 +149,11 @@
     }, 1500);
   });
 
+  // Mit Einwilligung (shop/einwilligung.js) eine feste Zufallskennung, sonst nichts.
+  function besucherId() {
+    try { return (window.MIWALE_EINWILLIGUNG && window.MIWALE_EINWILLIGUNG.besucherId()) || ""; } catch (e) { return ""; }
+  }
+
   // ---- Senden ----
   let gesendet = 0;
   let verstecktSeit = 0;
@@ -165,7 +171,7 @@
         credentials: "omit",
         keepalive: !!zumSchluss,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ s: sitzung, e })
+        body: JSON.stringify(Object.assign({ s: sitzung, e }, besucherId() ? { v: besucherId() } : {}))
       }).catch(() => {});
     } catch (err) { /* egal */ }
   }

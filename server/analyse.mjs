@@ -31,7 +31,7 @@ export const ANALYSE_GRENZEN = {
   aufbewahrenTage: 365,
   ereignisseProAnfrage: 60,
   anfragenProFenster: 400,
-  liveMs: 5 * 60 * 1000,
+  liveMs: 5 * 60 * 1000, besuchPauseMs: 30 * 60 * 1000,
   // Sitzungen ohne Ereignis laufen im Browser nach 30 min ab (shop/analyse.js).
   maxTage: 400
 };
@@ -40,6 +40,7 @@ export const ANALYSE_GRENZEN = {
 export const DAUER_EIMER = [0, 10, 30, 60, 180, 300, 600, 1200, 1800, 3600, 7200];
 
 const SITZUNG_RE = /^[a-z0-9]{12,40}$/;
+const BESUCHER_ID_RE = /^[a-z0-9]{20,40}$/;
 const ID_RE = /^[a-z0-9]{6,24}$/;
 const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|curl|wget|python|httpclient|java\/|go-http/i;
 
@@ -157,6 +158,7 @@ export function analyseBauen(optionen) {
           tag TEXT NOT NULL, zeit INTEGER NOT NULL, stunde INTEGER, wtag INTEGER,
           spiel TEXT NOT NULL, aktiv INTEGER NOT NULL DEFAULT 0, vollbild INTEGER NOT NULL DEFAULT 0, zuletzt INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS spielzeiten_tag ON spielzeiten(tag);
+        CREATE INDEX IF NOT EXISTS spielzeiten_sitzung ON spielzeiten(sitzung);
         CREATE INDEX IF NOT EXISTS spielzeiten_zuletzt ON spielzeiten(zuletzt);
         CREATE TABLE IF NOT EXISTS suchen (tag TEXT NOT NULL, zeit INTEGER NOT NULL, begriff TEXT NOT NULL, treffer INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS suchen_tag ON suchen(tag);
@@ -197,7 +199,9 @@ export function analyseBauen(optionen) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET aktiv = MAX(aktiv, excluded.aktiv), vollbild = MAX(vollbild, excluded.vollbild), zuletzt = excluded.zuletzt`),
     zeitVon: db.prepare("SELECT zeit FROM aufrufe WHERE id = ? UNION ALL SELECT zeit FROM spielzeiten WHERE id = ?"),
-    suche: db.prepare("INSERT INTO suchen (tag, zeit, begriff, treffer) VALUES (?, ?, ?, ?)")
+    suche: db.prepare("INSERT INTO suchen (tag, zeit, begriff, treffer) VALUES (?, ?, ?, ?)"),
+    umziehenA: db.prepare("UPDATE aufrufe SET besucher = ? WHERE sitzung = ? AND besucher <> ?"),
+    umziehenS: db.prepare("UPDATE spielzeiten SET besucher = ? WHERE sitzung = ? AND besucher <> ?")
   } : null;
 
   // ---- Ereignisse annehmen ----
@@ -215,6 +219,8 @@ export function analyseBauen(optionen) {
     let n = 0;
     db.exec("BEGIN");
     try {
+      // Gerade eingewilligt: der bisherige Teil dieser Sitzung gehoert zur selben Person.
+      if (besucher.startsWith("z")) { sql.umziehenA.run(besucher, sitzung, besucher); sql.umziehenS.run(besucher, sitzung, besucher); }
       for (const e of liste) {
         if (!e || typeof e !== "object") continue;
         if (e.t === "a" && ID_RE.test(String(e.id || ""))) {
@@ -259,73 +265,96 @@ export function analyseBauen(optionen) {
     return { von, bis };
   }
 
+  // Besuche: alle Aufrufe einer Person, zwischen denen hoechstens 30 Minuten Pause
+  // liegen. Mehrere Tabs, Neuladen und Hin- und Herwechseln sind so ein Besuch.
+  // zeilen: nach besucher, zeit sortiert. Gibt die Besuche samt ihrer Zeilen zurueck.
+  function besucheAus(zeilen) {
+    const besuche = [];
+    let b = null;
+    for (const a of zeilen) {
+      if (!b || b.besucher !== a.besucher || a.zeit > b.ende + ANALYSE_GRENZEN.besuchPauseMs) {
+        b = { besucher: a.besucher, tag: a.tag, ende: a.zuletzt, zeilen: [] };
+        besuche.push(b);
+      }
+      b.ende = Math.max(b.ende, a.zuletzt);
+      b.zeilen.push(a);
+    }
+    return besuche;
+  }
+
   function bericht(von, bis) {
     const alle = (s, ...p) => db.prepare(s).all(...p);
+    const eins = (s, ...p) => db.prepare(s).get(...p);
     const B = [von, bis];
+
+    const aufrufe = alle("SELECT sitzung, besucher, tag, zeit, zuletzt, nr, pfad, spiel, quelle, utm, geraet, sprache, aktiv, scroll, stunde, wtag FROM aufrufe WHERE tag BETWEEN ? AND ? ORDER BY besucher, zeit, nr", ...B);
+    const spieltIn = new Set(alle("SELECT DISTINCT sitzung FROM spielzeiten WHERE tag BETWEEN ? AND ?", ...B).map((r) => r.sitzung));
+    const besuche = besucheAus(aufrufe);
 
     // Je Tag
     const tage = [];
     for (let t = von; t <= bis; t = tagPlus(t, 1)) tage.push(t);
-    const proTag = new Map(tage.map((t) => [t, { tag: t, besucher: 0, sitzungen: 0, aufrufe: 0, seitenSek: 0, starts: 0, spielSek: 0, spieler: 0 }]));
-    for (const r of alle("SELECT tag, COUNT(DISTINCT besucher) b, COUNT(DISTINCT sitzung) s, COUNT(*) a, SUM(aktiv) sek FROM aufrufe WHERE tag BETWEEN ? AND ? GROUP BY tag", ...B)) {
-      Object.assign(proTag.get(r.tag) || {}, { besucher: r.b, sitzungen: r.s, aufrufe: r.a, seitenSek: r.sek || 0 });
+    const proTag = new Map(tage.map((t) => [t, { tag: t, besucher: 0, sitzungen: 0, aufrufe: 0, wechsel: 0, seitenSek: 0, starts: 0, spielSek: 0, spieler: 0 }]));
+    for (const r of alle("SELECT tag, COUNT(DISTINCT besucher) b, COUNT(DISTINCT besucher || '|' || pfad) a, COUNT(*) w, SUM(aktiv) sek FROM aufrufe WHERE tag BETWEEN ? AND ? GROUP BY tag", ...B)) {
+      Object.assign(proTag.get(r.tag) || {}, { besucher: r.b, aufrufe: r.a, wechsel: r.w, seitenSek: r.sek || 0 });
     }
     for (const r of alle("SELECT tag, COUNT(*) n, SUM(aktiv) sek, COUNT(DISTINCT besucher) b FROM spielzeiten WHERE tag BETWEEN ? AND ? GROUP BY tag", ...B)) {
       Object.assign(proTag.get(r.tag) || {}, { starts: r.n, spielSek: r.sek || 0, spieler: r.b });
     }
+    for (const b of besuche) { const t = proTag.get(b.tag); if (t) t.sitzungen++; }
 
-    // Sitzungen: Dauer, Seitenzahl, Einstieg, Ausstieg, Herkunft, Geraet
-    const sitzungen = new Map();
-    const spieltIn = new Set(alle("SELECT DISTINCT sitzung FROM spielzeiten WHERE tag BETWEEN ? AND ?", ...B).map((r) => r.sitzung));
-    const aufrufe = alle("SELECT sitzung, nr, pfad, spiel, quelle, utm, geraet, sprache, aktiv, scroll, stunde, wtag FROM aufrufe WHERE tag BETWEEN ? AND ? ORDER BY sitzung, nr", ...B);
+    // Seiten zaehlen je Person und Tag einmal; Wechsel zaehlt jedes Oeffnen.
     const seiten = new Map();
-    const seite = (p) => { let s = seiten.get(p); if (!s) seiten.set(p, (s = { pfad: p, aufrufe: 0, aktiv: [], scroll: 0, einstiege: 0, ausstiege: 0 })); return s; };
+    const seite = (p) => { let s = seiten.get(p); if (!s) seiten.set(p, (s = { pfad: p, aufrufe: 0, wechsel: 0, aktiv: [], scroll: 0, einstiege: 0, ausstiege: 0 })); return s; };
+    const gesehen = new Set();
     const uebergaenge = new Map();
-    for (const a of aufrufe) {
-      let s = sitzungen.get(a.sitzung);
-      if (!s) {
-        s = { dauer: 0, seiten: 0, einstieg: a.pfad, ausstieg: a.pfad, quelle: a.quelle || "direkt", utm: a.utm, geraet: a.geraet || "?", sprache: a.sprache || "?", stunde: a.stunde, wtag: a.wtag, letzter: null };
-        sitzungen.set(a.sitzung, s);
-      }
-      if (a.nr === 1) { s.quelle = a.quelle || "direkt"; s.utm = a.utm; }
-      s.dauer += a.aktiv; s.seiten++; s.ausstieg = a.pfad;
-      if (s.letzter && s.letzter !== a.pfad) {
-        const k = s.letzter + "\u0000" + a.pfad;
-        uebergaenge.set(k, (uebergaenge.get(k) || 0) + 1);
-      }
-      s.letzter = a.pfad;
-      const x = seite(a.pfad);
-      x.aufrufe++; x.aktiv.push(a.aktiv); x.scroll += a.scroll;
-    }
-    const zaehlen = (fn) => {
-      const m = new Map();
-      for (const s of sitzungen.values()) { const k = fn(s); if (k != null) m.set(k, (m.get(k) || 0) + 1); }
-      return [...m].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
-    };
     const wochenStunden = Array.from({ length: 7 }, () => Array(24).fill(0));
-    for (const [id, s] of sitzungen) {
+    const besuchListe = besuche.map((b) => {
+      const s = { dauer: 0, seiten: new Set(), einstieg: b.zeilen[0].pfad, ausstieg: b.zeilen[0].pfad, quelle: null, utm: null, geraet: b.zeilen[0].geraet || "?", sprache: b.zeilen[0].sprache || "?", spielt: false };
+      const wege = new Set();
+      let letzter = null;
+      for (const a of b.zeilen) {
+        if (a.nr === 1 && s.quelle == null) { s.quelle = a.quelle || "direkt"; s.utm = a.utm; }
+        s.dauer += a.aktiv; s.seiten.add(a.pfad); s.ausstieg = a.pfad;
+        if (spieltIn.has(a.sitzung)) s.spielt = true;
+        if (letzter && letzter !== a.pfad) wege.add(letzter + "\u0000" + a.pfad);
+        letzter = a.pfad;
+        const x = seite(a.pfad);
+        x.wechsel++; x.aktiv.push(a.aktiv);
+        const k = a.tag + "|" + b.besucher + "|" + a.pfad;
+        if (!gesehen.has(k)) { gesehen.add(k); x.aufrufe++; x.scroll += a.scroll; }
+      }
+      for (const k of wege) uebergaenge.set(k, (uebergaenge.get(k) || 0) + 1);
       seite(s.einstieg).einstiege++;
       seite(s.ausstieg).ausstiege++;
-      if (s.wtag != null && s.stunde != null) wochenStunden[s.wtag][s.stunde]++;
-      s.absprung = s.seiten === 1 && !spieltIn.has(id);
-    }
-    const sitzungsDauer = dauerWerte([...sitzungen.values()].map((s) => s.dauer));
-    const absprung = sitzungen.size ? [...sitzungen.values()].filter((s) => s.absprung).length / sitzungen.size : 0;
+      const erster = b.zeilen[0];
+      if (erster.wtag != null && erster.stunde != null) wochenStunden[erster.wtag][erster.stunde]++;
+      if (s.quelle == null) s.quelle = "direkt";
+      s.absprung = s.seiten.size === 1 && !s.spielt;
+      return s;
+    });
+    const zaehlen = (fn) => {
+      const m = new Map();
+      for (const s of besuchListe) { const k = fn(s); if (k != null) m.set(k, (m.get(k) || 0) + 1); }
+      return [...m].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
+    };
+    const sitzungsDauer = dauerWerte(besuchListe.map((s) => s.dauer));
+    const absprung = besuchListe.length ? besuchListe.filter((s) => s.absprung).length / besuchListe.length : 0;
 
     // Spiele
     const spielListe = new Map();
     const spiel = (id) => { let s = spielListe.get(id); if (!s) spielListe.set(id, (s = { spiel: id, seitenAufrufe: 0, starts: 0, spieler: new Set(), sek: [], vollbild: 0, stunden: Array(24).fill(0) })); return s; };
-    for (const r of alle("SELECT spiel, COUNT(*) n FROM aufrufe WHERE tag BETWEEN ? AND ? AND spiel IS NOT NULL AND pfad NOT LIKE '%/spielen' GROUP BY spiel", ...B)) spiel(r.spiel).seitenAufrufe = r.n;
-    for (const r of alle("SELECT spiel, besucher, tag, aktiv, vollbild, stunde FROM spielzeiten WHERE tag BETWEEN ? AND ?", ...B)) {
+    for (const r of alle("SELECT spiel, COUNT(DISTINCT tag || '|' || besucher) n FROM aufrufe WHERE tag BETWEEN ? AND ? AND spiel IS NOT NULL AND pfad NOT LIKE '%/spielen' GROUP BY spiel", ...B)) spiel(r.spiel).seitenAufrufe = r.n;
+    for (const r of alle("SELECT spiel, besucher, aktiv, vollbild, stunde FROM spielzeiten WHERE tag BETWEEN ? AND ?", ...B)) {
       const s = spiel(r.spiel);
-      s.starts++; s.spieler.add(r.tag + r.besucher); s.sek.push(r.aktiv); s.vollbild += r.vollbild;
+      s.starts++; s.spieler.add(r.besucher); s.sek.push(r.aktiv); s.vollbild += r.vollbild;
       if (r.stunde != null) s.stunden[r.stunde]++;
     }
     const spieleAus = [...spielListe.values()].map((s) => {
       const d = dauerWerte(s.sek);
       return {
         spiel: s.spiel, seitenAufrufe: s.seitenAufrufe, starts: s.starts, spieler: s.spieler.size,
-        startQuote: s.seitenAufrufe ? Math.min(1, s.starts / s.seitenAufrufe) : null,
+        startQuote: s.seitenAufrufe ? Math.min(1, s.spieler.size / s.seitenAufrufe) : null,
         unterMinute: s.sek.length ? s.sek.filter((v) => v < 60).length / s.sek.length : 0,
         vollbild: s.starts ? s.vollbild / s.starts : 0,
         dauer: d, stunden: s.stunden
@@ -333,22 +362,27 @@ export function analyseBauen(optionen) {
     }).sort((a, b) => b.dauer.summe - a.dauer.summe || b.starts - a.starts);
 
     const seitenAus = [...seiten.values()].map((s) => ({
-      pfad: s.pfad, aufrufe: s.aufrufe, aktivMedian: perzentil(s.aktiv.sort((a, b) => a - b), 0.5),
+      pfad: s.pfad, aufrufe: s.aufrufe, wechsel: s.wechsel, aktivMedian: perzentil(s.aktiv.sort((a, b) => a - b), 0.5),
       scrollMittel: s.aufrufe ? Math.round(s.scroll / s.aufrufe) : 0, einstiege: s.einstiege, ausstiege: s.ausstiege
-    })).sort((a, b) => b.aufrufe - a.aufrufe);
+    })).sort((a, b) => b.aufrufe - a.aufrufe || b.wechsel - a.wechsel);
 
     const suchen = alle("SELECT begriff, COUNT(*) n, SUM(treffer = 0) ohne, MAX(treffer) treffer FROM suchen WHERE tag BETWEEN ? AND ? GROUP BY begriff ORDER BY n DESC LIMIT 300", ...B);
     const summe = (k) => [...proTag.values()].reduce((x, t) => x + (t[k] || 0), 0);
+    const personen = eins("SELECT COUNT(DISTINCT besucher) n FROM aufrufe WHERE tag BETWEEN ? AND ?", ...B).n;
+    const spielerGesamt = eins("SELECT COUNT(DISTINCT besucher) n FROM spielzeiten WHERE tag BETWEEN ? AND ?", ...B).n;
+    const mitEinwilligung = eins("SELECT COUNT(DISTINCT besucher) n FROM aufrufe WHERE tag BETWEEN ? AND ? AND besucher LIKE 'z%'", ...B).n;
+    const seitenSek = summe("seitenSek");
 
     return {
       von, bis,
       kacheln: {
-        besucher: summe("besucher"), sitzungen: sitzungen.size, aufrufe: aufrufe.length,
-        starts: summe("starts"), spielSek: summe("spielSek"), spieler: summe("spieler"),
-        seitenSek: summe("seitenSek"),
-        sitzungMittel: sitzungen.size ? Math.round(summe("seitenSek") / sitzungen.size) : 0,
+        besucher: personen, sitzungen: besuchListe.length, aufrufe: gesehen.size, wechsel: aufrufe.length,
+        starts: summe("starts"), spielSek: summe("spielSek"), spieler: spielerGesamt,
+        seitenSek, mitEinwilligung,
+        sitzungMittel: besuchListe.length ? Math.round(seitenSek / besuchListe.length) : 0,
         spielMittel: summe("starts") ? Math.round(summe("spielSek") / summe("starts")) : 0,
-        sitzungMedian: sitzungsDauer.median, seitenProSitzung: sitzungen.size ? Math.round((aufrufe.length / sitzungen.size) * 10) / 10 : 0,
+        sitzungMedian: sitzungsDauer.median,
+        seitenProSitzung: besuchListe.length ? Math.round((besuchListe.reduce((x, s) => x + s.seiten.size, 0) / besuchListe.length) * 10) / 10 : 0,
         absprung: Math.round(absprung * 1000) / 1000
       },
       vorher: vergleich(von, bis),
@@ -371,42 +405,46 @@ export function analyseBauen(optionen) {
   function vergleich(von, bis) {
     const laenge = Math.round((Date.parse(bis) - Date.parse(von)) / 86400000) + 1;
     const vBis = tagPlus(von, -1), vVon = tagPlus(von, -laenge);
-    const a = db.prepare("SELECT COUNT(*) a, COUNT(DISTINCT sitzung) s, COALESCE(SUM(aktiv), 0) sek FROM aufrufe WHERE tag BETWEEN ? AND ?").get(vVon, vBis);
-    const b = db.prepare("SELECT COALESCE(SUM(n), 0) b FROM (SELECT COUNT(DISTINCT besucher) n FROM aufrufe WHERE tag BETWEEN ? AND ? GROUP BY tag)").get(vVon, vBis);
-    const p = db.prepare("SELECT COUNT(*) n, COALESCE(SUM(aktiv), 0) sek FROM spielzeiten WHERE tag BETWEEN ? AND ?").get(vVon, vBis);
-    const q = db.prepare("SELECT COALESCE(SUM(n), 0) b FROM (SELECT COUNT(DISTINCT besucher) n FROM spielzeiten WHERE tag BETWEEN ? AND ? GROUP BY tag)").get(vVon, vBis);
+    const eins = (s) => db.prepare(s).get(vVon, vBis);
+    const a = eins("SELECT COUNT(DISTINCT tag || '|' || besucher || '|' || pfad) a, COALESCE(SUM(aktiv), 0) sek, COUNT(DISTINCT besucher) b FROM aufrufe WHERE tag BETWEEN ? AND ?");
+    const p = eins("SELECT COUNT(*) n, COALESCE(SUM(aktiv), 0) sek, COUNT(DISTINCT besucher) b FROM spielzeiten WHERE tag BETWEEN ? AND ?");
+    const besuche = besucheAus(db.prepare("SELECT besucher, tag, zeit, zuletzt FROM aufrufe WHERE tag BETWEEN ? AND ? ORDER BY besucher, zeit").all(vVon, vBis)).length;
     return {
       von: vVon, bis: vBis,
-      aufrufe: a.a, sitzungen: a.s, besucher: b.b, seitenSek: a.sek,
-      starts: p.n, spielSek: p.sek, spieler: q.b,
-      sitzungMittel: a.s ? Math.round(a.sek / a.s) : 0,
+      aufrufe: a.a, sitzungen: besuche, besucher: a.b, seitenSek: a.sek,
+      starts: p.n, spielSek: p.sek, spieler: p.b,
+      sitzungMittel: besuche ? Math.round(a.sek / besuche) : 0,
       spielMittel: p.n ? Math.round(p.sek / p.n) : 0
     };
   }
 
+  // Live zaehlt Personen, nicht Tabs: wer zwei Tabs offen hat, ist einmal da.
   function live() {
     const ab = jetzt() - ANALYSE_GRENZEN.liveMs;
-    const aufrufe = db.prepare("SELECT sitzung, pfad, MAX(zuletzt) z FROM aufrufe WHERE zuletzt >= ? GROUP BY sitzung").all(ab);
-    const spiele = db.prepare("SELECT spiel, COUNT(DISTINCT sitzung) n FROM spielzeiten WHERE zuletzt >= ? GROUP BY spiel ORDER BY n DESC").all(ab);
+    const leute = db.prepare("SELECT besucher, pfad, MAX(zuletzt) z FROM aufrufe WHERE zuletzt >= ? GROUP BY besucher").all(ab);
+    const spiele = db.prepare("SELECT spiel, COUNT(DISTINCT besucher) n FROM spielzeiten WHERE zuletzt >= ? GROUP BY spiel ORDER BY n DESC").all(ab);
+    const spielen = db.prepare("SELECT COUNT(DISTINCT besucher) n FROM spielzeiten WHERE zuletzt >= ?").get(ab).n;
     const seiten = new Map();
-    for (const a of aufrufe) seiten.set(a.pfad, (seiten.get(a.pfad) || 0) + 1);
-    // Letzte 48 Stunden je Stunde (aelteste zuerst), wie bei YouTube.
+    for (const a of leute) seiten.set(a.pfad, (seiten.get(a.pfad) || 0) + 1);
+    // Letzte 48 Stunden je Stunde (aelteste zuerst); je Person und Seite einmal pro Stunde.
     const t = jetzt(), stunde = 3600000;
     const ende = Math.floor(t / stunde) * stunde + stunde;
     const ab48 = ende - 48 * stunde;
     const stunden48 = Array(48).fill(0);
     const vonTag = tagPlus(zeitTeile(ab48).tag, -1);
-    for (const r of db.prepare("SELECT zeit FROM aufrufe WHERE tag >= ? AND zeit >= ?").all(vonTag, ab48)) {
+    const schon = new Set();
+    for (const r of db.prepare("SELECT zeit, besucher, pfad FROM aufrufe WHERE tag >= ? AND zeit >= ?").all(vonTag, ab48)) {
       const i = Math.floor((r.zeit - ab48) / stunde);
-      if (i >= 0 && i < 48) stunden48[i]++;
+      const k = i + "|" + r.besucher + "|" + r.pfad;
+      if (i >= 0 && i < 48 && !schon.has(k)) { schon.add(k); stunden48[i]++; }
     }
-    const spiele48 = db.prepare("SELECT spiel, COUNT(*) n, SUM(aktiv) sek FROM spielzeiten WHERE tag >= ? AND zeit >= ? GROUP BY spiel ORDER BY n DESC, sek DESC LIMIT 5").all(vonTag, ab48);
+    const spiele48 = db.prepare("SELECT spiel, COUNT(DISTINCT besucher) n, SUM(aktiv) sek FROM spielzeiten WHERE tag >= ? AND zeit >= ? GROUP BY spiel ORDER BY n DESC, sek DESC LIMIT 5").all(vonTag, ab48);
     return {
       stunden48, stunden48Ende: ende,
       aufrufe48: stunden48.reduce((x, n) => x + n, 0),
       spiele48: spiele48.map((s) => ({ spiel: s.spiel, n: s.n, sek: s.sek || 0 })),
-      besucher: aufrufe.length,
-      spielen: spiele.reduce((x, s) => x + s.n, 0),
+      besucher: leute.length,
+      spielen,
       seiten: [...seiten].map(([pfad, n]) => ({ pfad, n })).sort((a, b) => b.n - a.n),
       spiele: spiele.map((s) => ({ spiel: s.spiel, n: s.n }))
     };
@@ -426,7 +464,12 @@ export function analyseBauen(optionen) {
       const ip = besucherAdresse(req);
       if (begrenzt("analyse|" + anschluss(ip), ANALYSE_GRENZEN.anfragenProFenster)) return [429, { fehler: "zu-schnell" }];
       const t = jetzt();
-      const besucher = createHash("sha256").update(tagesSalz(zeitTeile(t).tag) + "|" + ip + "|" + String(req.headers["user-agent"] || "")).digest("hex").slice(0, 16);
+      // Mit Einwilligung schickt der Browser eine feste Zufallskennung (v): dann ist
+      // die Person ueber Tage wiedererkennbar ("z…"). Sonst nur innerhalb eines Tages.
+      const v = typeof k.v === "string" && BESUCHER_ID_RE.test(k.v) ? k.v : "";
+      const besucher = v
+        ? "z" + createHash("sha256").update("besucher|" + v).digest("hex").slice(0, 15)
+        : createHash("sha256").update(tagesSalz(zeitTeile(t).tag) + "|" + ip + "|" + String(req.headers["user-agent"] || "")).digest("hex").slice(0, 16);
       return annehmen(k, besucher, t);
     }
 

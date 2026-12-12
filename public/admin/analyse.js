@@ -139,10 +139,10 @@
 
   // Die Reiter der grossen Karte. tag: Wert eines Tages aus proTag.
   const MESSWERTE = [
-    { k: "aufrufe", name: "Seitenaufrufe", tag: (t) => t.aufrufe },
-    { k: "besucher", name: "Besucher", tag: (t) => t.besucher, hilfe: "Summe der Besucher je Tag. Ohne Einwilligung erkennt die Zählung niemanden über Tage wieder." },
+    { k: "aufrufe", name: "Seitenaufrufe", tag: (t) => t.aufrufe, hilfe: "Jede Seite zählt pro Person und Tag einmal: Hin- und Herwechseln, Neuladen oder ein zweiter Tab zählen nicht doppelt." },
+    { k: "besucher", name: "Besucher", tag: (t) => t.besucher, hilfe: "Verschiedene Personen im Zeitraum. Ohne Einwilligung wird eine Person nur innerhalb eines Tages wiedererkannt und zählt an jedem Tag neu." },
     { k: "seitenSek", name: "Zeit auf miwale", zeit: true, tag: (t) => t.seitenSek, hilfe: "Aktive Zeit aller Besucher zusammengerechnet: Tab sichtbar und benutzt oder ein Spiel offen." },
-    { k: "sitzungMittel", name: "Ø Zeit pro Besuch", zeit: true, tag: (t) => (t.sitzungen ? Math.round(t.seitenSek / t.sitzungen) : 0), hilfe: "Aktive Zeit je Sitzung im Durchschnitt." },
+    { k: "sitzungMittel", name: "Ø Zeit pro Besuch", zeit: true, tag: (t) => (t.sitzungen ? Math.round(t.seitenSek / t.sitzungen) : 0), hilfe: "Aktive Zeit je Besuch im Durchschnitt. Ein Besuch endet nach 30 Minuten Pause; mehrere Tabs sind ein Besuch." },
     { k: "starts", name: "Spielstarts", tag: (t) => t.starts },
     { k: "spielSek", name: "Spielzeit", zeit: true, tag: (t) => t.spielSek, hilfe: "Zeit in allen Spielen zusammengerechnet." }
   ];
@@ -333,10 +333,12 @@
     const kleine = el("div", { class: "an-kleine" },
       klein("Spieler", zahl(k.spieler), vergleich(k.spieler, v && v.spieler), "Besucher, die ein Spiel geöffnet haben (je Tag gezählt)."),
       klein("Ø Spieldauer pro Start", grossDauer(k.spielMittel), vergleich(k.spielMittel, v && v.spielMittel)),
-      klein("Sitzungen", zahl(k.sitzungen), vergleich(k.sitzungen, v && v.sitzungen)),
-      klein("Seiten je Sitzung", komma(k.seitenProSitzung), null),
-      klein("Sitzungsdauer (Median)", grossDauer(k.sitzungMedian), null, "Die Hälfte der Sitzungen ist kürzer, die Hälfte länger."),
-      klein("Absprungrate", prozent(k.absprung), null, "Sitzungen mit nur einer Seite und ohne Spiel."));
+      klein("Besuche", zahl(k.sitzungen), vergleich(k.sitzungen, v && v.sitzungen), "Ein Besuch endet nach 30 Minuten Pause; mehrere Tabs und Neuladen sind ein Besuch."),
+      klein("Seiten je Besuch", komma(k.seitenProSitzung), null, "Verschiedene Seiten je Besuch."),
+      klein("Besuchsdauer (Median)", grossDauer(k.sitzungMedian), null, "Die Hälfte der Besuche ist kürzer, die Hälfte länger."),
+      klein("Absprungrate", prozent(k.absprung), null, "Besuche mit nur einer Seite und ohne Spiel."),
+      klein("Mit Einwilligung", zahl(k.mitEinwilligung || 0), null, "Personen, die im Banner die Statistik erlaubt haben. Sie werden auch an anderen Tagen wiedererkannt."),
+      klein("Seitenwechsel", zahl(k.wechsel || 0), null, "Jedes Öffnen einer Seite, auch wiederholt. Nur zum Vergleich mit den Seitenaufrufen."));
 
     // Top-Spiele
     const gespielt = d.spiele.filter((s) => s.starts > 0);
@@ -348,7 +350,7 @@
         spielListe([...gespielt].sort((a, b) => b.dauer.summe - a.dauer.summe).slice(0, 5), (s) => grossDauer(s.dauer.summe), "Noch keine Spielzeit.")),
       el("section", { class: "an-karte" }, el("h3", {}, "Längste Runden"), el("p", { class: "klein" }, "Ø Dauer pro Start" + (proStart.length ? ", ab 3 Starts" : "")),
         spielListe([...(proStart.length ? proStart : gespielt)].sort((a, b) => b.dauer.mittel - a.dauer.mittel).slice(0, 5), (s) => grossDauer(s.dauer.mittel), "Noch keine Spielzeit.")),
-      el("section", { class: "an-karte" }, el("h3", {}, "Meistbesuchte Spielseiten"), el("p", { class: "klein" }, "Aufrufe der Spielseite"),
+      el("section", { class: "an-karte" }, el("h3", {}, "Meistbesuchte Spielseiten"), el("p", { class: "klein" }, "Personen auf der Spielseite"),
         spielListe(d.spiele.filter((s) => s.seitenAufrufe > 0).sort((a, b) => b.seitenAufrufe - a.seitenAufrufe).slice(0, 5), (s) => zahl(s.seitenAufrufe), "Noch keine Spielseite besucht.")));
 
     // ---- Details ----
@@ -356,7 +358,7 @@
       spielName(s.spiel), zahl(s.seitenAufrufe), zahl(s.starts), prozent(s.startQuote), zahl(s.spieler), dauer(s.dauer.summe),
       dauer(s.dauer.median), dauer(s.dauer.p25) + " – " + dauer(s.dauer.p75), dauer(s.dauer.p90), dauer(s.dauer.mittel), prozent(s.unterMinute)
     ]);
-    const spiele = karte("Alle Spiele", "Klick auf ein Spiel zeigt die Verteilung der Spieldauer und die Uhrzeiten. „Start-Quote“: Starts je Besuch der Spielseite.",
+    const spiele = karte("Alle Spiele", "Klick auf ein Spiel zeigt die Verteilung der Spieldauer und die Uhrzeiten. „Seite besucht“: Personen pro Tag. „Start-Quote“: Anteil davon, der das Spiel gestartet hat.",
       tabelle(["Spiel", "Seite besucht", "Starts", "Start-Quote", "Spieler", "Spielzeit", "Median", "P25 – P75", "P90", "Mittel", "< 1 min"], spieleZeilen,
         { klick: (i) => spielOeffnen(d.spiele[i].spiel) }));
     const wert = (titel, x) => el("div", { class: "wert" }, el("span", { class: "klein" }, titel), el("b", { class: "an-gross" }, x));
@@ -371,19 +373,19 @@
       el("h3", {}, "Wann wird gestartet? (Uhrzeit)"),
       balken(sp.stunden, sp.stunden.map((_, i) => String(i)), "#B49BFF")) : null;
 
-    const sitzungsDauer = karte("Sitzungsdauer", "Verteilung der aktiven Zeit je Sitzung · Median " + dauer(d.sitzungsDauer.median) + " · P75 " + dauer(d.sitzungsDauer.p75) + " · P90 " + dauer(d.sitzungsDauer.p90),
+    const sitzungsDauer = karte("Besuchsdauer", "Verteilung der aktiven Zeit je Besuch · Median " + dauer(d.sitzungsDauer.median) + " · P75 " + dauer(d.sitzungsDauer.p75) + " · P90 " + dauer(d.sitzungsDauer.p90),
       balken(d.sitzungsDauer.histogramm, EIMER, "#B49BFF"));
-    const seiten = karte("Seiten", "Aktive Zeit als Median, Scrolltiefe im Mittel",
-      tabelle(["Seite", "Aufrufe", "Aktive Zeit", "Scroll", "Einstiege", "Ausstiege"],
-        d.seiten.map((s) => [s.pfad, zahl(s.aufrufe), dauer(s.aktivMedian), s.scrollMittel + " %", zahl(s.einstiege), zahl(s.ausstiege)])));
-    const wege = karte("Wege", "Von welcher Seite die Leute auf welche wechseln (häufigste zuerst)",
+    const seiten = karte("Seiten", "Aufrufe: pro Person und Tag einmal. Wechsel: jedes Öffnen. Aktive Zeit als Median, Scrolltiefe im Mittel.",
+      tabelle(["Seite", "Aufrufe", "Wechsel", "Aktive Zeit", "Scroll", "Einstiege", "Ausstiege"],
+        d.seiten.map((s) => [s.pfad, zahl(s.aufrufe), zahl(s.wechsel || 0), dauer(s.aktivMedian), s.scrollMittel + " %", zahl(s.einstiege), zahl(s.ausstiege)])));
+    const wege = karte("Wege", "Von welcher Seite die Leute auf welche wechseln, jeder Weg einmal pro Besuch (häufigste zuerst)",
       balkenListe(d.uebergaenge.map((u) => ({ name: u.von + "  →  " + u.nach, n: u.n }))));
     const herkunft = el("div", { class: "spalten" },
-      karte("Herkunft", "Erste Seite einer Sitzung: woher kam der Besuch?", balkenListe(d.quellen)),
+      karte("Herkunft", "Woher kam der Besuch?", balkenListe(d.quellen)),
       karte("Kampagnen", "?utm_source= oder ?ref= im Link", balkenListe(d.kampagnen, { leer: "Keine Kampagnen-Links benutzt." })),
       karte("Geräte", null, balkenListe(d.geraete)),
       karte("Sprachen", "Sprache des Browsers", balkenListe(d.sprachen)));
-    const uhrzeiten = karte("Wann sind die Leute da?", "Beginn der Sitzungen nach Wochentag und Uhrzeit (deutsche Zeit)", waermebild(d.wochenStunden));
+    const uhrzeiten = karte("Wann sind die Leute da?", "Beginn der Besuche nach Wochentag und Uhrzeit (deutsche Zeit)", waermebild(d.wochenStunden));
     const suche = el("div", { class: "spalten" },
       karte("Suche", "Begriffe mit Treffern", balkenListe(d.suchen.map((s) => ({ name: s.begriff, n: s.n })), { leer: "Noch nichts gesucht." })),
       karte("Suche ohne Treffer", "Wonach gesucht wurde, was es nicht gibt – Ideen für neue Spiele", balkenListe(d.sucheOhneTreffer.map((s) => ({ name: s.begriff, n: s.n })), { leer: "Bisher hat jede Suche etwas gefunden." })));
@@ -392,7 +394,7 @@
       kopf, leer,
       el("div", { class: "an-raster" }, el("div", { class: "an-links" }, haupt, kleine), rechts),
       top,
-      el("div", { class: "an-trenner" }, el("h2", {}, "Details"), el("p", { class: "klein" }, "Anonyme Zählung ohne Cookies und ohne gespeicherte Kennung. Besucher werden nur innerhalb eines Tages wiedererkannt.")),
+      el("div", { class: "an-trenner" }, el("h2", {}, "Details"), el("p", { class: "klein" }, "Ohne Einwilligung zählen wir anonym, ohne Kennung im Browser: eine Person wird nur innerhalb eines Tages wiedererkannt. Mit Einwilligung im Banner hat der Browser eine Zufallskennung, und die Person bleibt über Tage dieselbe.")),
       spielDetail, spiele, sitzungsDauer, seiten, wege, herkunft, uhrzeiten, suche].filter(Boolean));
     liveLaden();
   }
@@ -415,7 +417,7 @@
         k48.replaceChildren(el("h3", {}, "Aufrufe in den letzten 48 Std."), el("div", { class: "an-klein__wert" }, zahl(l.aufrufe48)), balken48(l.stunden48, l.stunden48Ende));
       }
       if (kSp && l.spiele48) {
-        kSp.replaceChildren(el("div", { class: "zeile zwischen" }, el("h3", {}, "Gerade gespielt"), el("span", { class: "klein" }, "letzte 48 Std. · Starts")),
+        kSp.replaceChildren(el("div", { class: "zeile zwischen" }, el("h3", {}, "Gerade gespielt"), el("span", { class: "klein" }, "letzte 48 Std. · Spieler")),
           spielListe(l.spiele48, (s) => zahl(s.n), "In den letzten 48 Stunden hat niemand gespielt."));
       }
     } catch (e) {

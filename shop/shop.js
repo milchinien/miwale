@@ -65,6 +65,7 @@
       kontoBeschreibung: "Sign in with Discord or Google to write reviews and send game requests. Playing never needs an account.",
       profilBeschreibung: "Your miwale profile: playtime, achievements, pearls and a look that is yours. Everything free, nothing needed to play.",
       datenschutz: "Privacy",
+      cookieEinstellungen: "Cookie settings",
       zurueckSeite: "Back",
       vorSeite: "Forward",
       neuLaden: "Reload",
@@ -151,6 +152,7 @@
       kontoBeschreibung: "Mit Discord oder Google anmelden, um Bewertungen zu schreiben und Game Requests zu schicken. Spielen geht immer ohne Konto.",
       profilBeschreibung: "Dein miwale-Profil: Spielzeit, Erfolge, Perlen und ein Look, der zu dir passt. Alles kostenlos, zum Spielen brauchst du nichts davon.",
       datenschutz: "Datenschutz",
+      cookieEinstellungen: "Cookie-Einstellungen",
       zurueckSeite: "Zurück",
       vorSeite: "Vor",
       neuLaden: "Neu laden",
@@ -492,7 +494,7 @@
   function fuss() {
     return '<footer class="sp-fuss"><div class="sp-breite">' +
       '<div class="sp-fuss__zeile"><img src="assets/logo-wordmark-light.png" alt="miwale">' +
-      '<nav><a href="/studio" data-link>' + esc(t.spielEinreichen) + '</a><a href="/privacy" data-link>' + esc(t.datenschutz) + '</a><a href="/portfolio">' + esc(t.portfolio) + '</a><a href="https://www.youtube.com/@miwale-games" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://milchinien.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a><a href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div>' +
+      '<nav><a href="/studio" data-link>' + esc(t.spielEinreichen) + '</a><a href="/privacy" data-link>' + esc(t.datenschutz) + '</a><button type="button" class="sp-fuss__knopf" data-einwilligung-oeffnen>' + esc(t.cookieEinstellungen) + '</button><a href="/portfolio">' + esc(t.portfolio) + '</a><a href="https://www.youtube.com/@miwale-games" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://milchinien.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a><a href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div>' +
       '<p class="sp-fuss__recht"><strong>' + esc(t.impressum) + "</strong> · " + esc(t.impressumText) + "</p>" +
       "</div></footer>";
   }

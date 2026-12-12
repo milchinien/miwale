@@ -6,6 +6,7 @@
   const TEXTE = {
     en: {
       titel: "Privacy policy",
+      einstellungen: "Change cookie settings",
       stand: "Last updated: December 2026",
       abschnitte: [
         ["Who is responsible", [
@@ -20,8 +21,13 @@
         ]],
         ["Anonymous usage statistics", [
           "To see how the site is used, we count anonymously: which pages are opened and how long they are actively used (tab visible), how far you scroll, which games are started and how long they are played, which website you came from (only its address, e.g. discord.com), the type of device (phone, tablet, computer), your browser language and search terms with the number of results.",
-          "For this we set no cookie and store nothing in your browser. A visit is a random number that only lives in the open tab. To count visitors per day, the server forms a checksum of your IP address and browser with a key that changes every day and is then discarded. We never store the IP address or the browser string, and we can't recognise you on another day.",
+          "Without your consent we set no cookie and store nothing in your browser for this. A visit is a random number that only lives in the open tab. To count visitors per day, the server forms a checksum of your IP address and browser with a key that changes every day and is then discarded. We never store the IP address or the browser string, and we can't recognise you on another day.",
           "The data is only used for statistics about the site and kept for at most one year. Legal basis: our legitimate interest in improving the site (Art. 6(1)(f) GDPR). If your browser sends Global Privacy Control, nothing is counted."
+        ]],
+        ["Statistics with your consent (cookie banner)", [
+          "On your first visit a banner at the bottom asks whether you allow statistics. If you click \"Allow statistics\", your browser keeps a random ID in localStorage (\"miwale-besucher\") and sends it along with the usage data described above. Then we can tell that it's the same browser on another day, for example to see whether people come back and how long games are played over several visits. The ID says nothing about who you are and is not linked to your account.",
+          "Your choice itself is stored in localStorage (\"miwale-einwilligung\"). Under \"Cookie settings\" at the bottom of every page you can change it at any time; \"Only necessary\" deletes the ID from your browser immediately. The data linked to it is kept for at most one year.",
+          "Legal basis: your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). If you are under 16, please ask your parents first. Without consent only the anonymous counting above takes place."
         ]],
         ["Reviews and game requests", [
           "Reviews (thumbs, public text, private feedback) and game requests (text, images, optional name) are stored on our server. Next to them we store a salted checksum of your IP address to spot abuse — not the address itself.",
@@ -32,7 +38,7 @@
           "Writing reviews and sending game requests needs an account. You sign in with Discord or Google, where we never see your password, or with email and password (see below).",
           "When you click \"Continue with Discord/Google\", you go to their website, and their privacy policy applies there. We ask them only for a user ID (Discord: \"identify\", Google: \"openid\") — no email address, no real name, no friends list. Discord and Google may process data in the USA.",
           "We store: the name you pick, when you signed up and last visited, that you confirmed being at least 13, and a scrambled form of the ID (keyed hash) so we recognise you next time. We can't turn it back into your Discord or Google account.",
-          "To keep you signed in, we set one cookie (sign-in session, 30 days after your last visit) and during sign-in two short-lived ones. They are strictly necessary, so no consent banner is needed. There are no tracking or advertising cookies.",
+          "To keep you signed in, we set one cookie (sign-in session, 30 days after your last visit) and during sign-in two short-lived ones. They are strictly necessary and don't need consent. There are no advertising cookies.",
           "Legal basis: Art. 6(1)(b) GDPR. You need to be at least 13 years old to create an account."
         ]],
         ["Account with email and password", [
@@ -67,6 +73,7 @@
     },
     de: {
       titel: "Datenschutzerklärung",
+      einstellungen: "Cookie-Einstellungen ändern",
       stand: "Stand: Dezember 2026",
       abschnitte: [
         ["Verantwortlich", [
@@ -81,8 +88,13 @@
         ]],
         ["Anonyme Nutzungsstatistik", [
           "Um zu sehen, wie die Seite genutzt wird, zählen wir anonym: welche Seiten aufgerufen und wie lange sie aktiv genutzt werden (Tab sichtbar), wie weit du scrollst, welche Spiele gestartet und wie lange gespielt werden, von welcher Website du kommst (nur deren Adresse, z. B. discord.com), die Art des Geräts (Handy, Tablet, Computer), die Sprache deines Browsers und Suchbegriffe mit der Zahl der Treffer.",
-          "Dafür setzen wir kein Cookie und speichern nichts in deinem Browser. Ein Besuch ist eine Zufallszahl, die nur im offenen Tab existiert. Um Besucher pro Tag zu zählen, bildet der Server eine Prüfsumme aus IP-Adresse und Browser mit einem Schlüssel, der jeden Tag wechselt und danach verworfen wird. IP-Adresse und Browserkennung speichern wir nie, und an einem anderen Tag können wir dich nicht wiedererkennen.",
+          "Ohne deine Einwilligung setzen wir dafür kein Cookie und speichern nichts in deinem Browser. Ein Besuch ist eine Zufallszahl, die nur im offenen Tab existiert. Um Besucher pro Tag zu zählen, bildet der Server eine Prüfsumme aus IP-Adresse und Browser mit einem Schlüssel, der jeden Tag wechselt und danach verworfen wird. IP-Adresse und Browserkennung speichern wir nie, und an einem anderen Tag können wir dich nicht wiedererkennen.",
           "Die Daten dienen nur der Statistik über die Seite und bleiben höchstens ein Jahr. Rechtsgrundlage: unser berechtigtes Interesse, die Seite zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Sendet dein Browser Global Privacy Control, wird nichts gezählt."
+        ]],
+        ["Statistik mit deiner Einwilligung (Cookie-Banner)", [
+          "Beim ersten Besuch fragt dich eine Leiste unten, ob du Statistik erlaubst. Klickst du auf „Statistik erlauben“, speichert dein Browser eine zufällige Kennung in localStorage („miwale-besucher“) und schickt sie mit den oben beschriebenen Nutzungsdaten mit. So erkennen wir denselben Browser auch an einem anderen Tag, etwa um zu sehen, ob Leute wiederkommen und wie lange Spiele über mehrere Besuche gespielt werden. Die Kennung sagt nichts darüber, wer du bist, und wird nicht mit deinem Konto verknüpft.",
+          "Deine Wahl selbst liegt in localStorage („miwale-einwilligung“). Unter „Cookie-Einstellungen“ unten auf jeder Seite kannst du sie jederzeit ändern; „Nur notwendige“ löscht die Kennung sofort aus deinem Browser. Die damit verknüpften Daten bleiben höchstens ein Jahr.",
+          "Rechtsgrundlage: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Bist du unter 16, frag bitte zuerst deine Eltern. Ohne Einwilligung findet nur die anonyme Zählung oben statt."
         ]],
         ["Bewertungen und Game Requests", [
           "Bewertungen (Daumen, öffentlicher Text, privates Feedback) und Game Requests (Text, Bilder, freiwilliger Name) werden auf unserem Server gespeichert. Dazu speichern wir eine Prüfsumme deiner IP-Adresse mit geheimem Zusatz, um Missbrauch zu erkennen – nicht die Adresse selbst.",
@@ -93,7 +105,7 @@
           "Zum Schreiben von Bewertungen und für Game Requests brauchst du ein Konto. Du meldest dich mit Discord oder Google an, wobei wir dein Passwort nie sehen, oder mit E-Mail und Passwort (siehe unten).",
           "Klickst du auf „Weiter mit Discord/Google“, landest du auf deren Seite, und dort gilt deren Datenschutzerklärung. Wir fragen dort nur eine Nutzerkennung ab (Discord: „identify“, Google: „openid“) – keine E-Mail-Adresse, keinen echten Namen, keine Freundesliste. Discord und Google verarbeiten Daten unter Umständen in den USA.",
           "Wir speichern: den Namen, den du wählst, wann du dich angemeldet hast und zuletzt da warst, dass du bestätigt hast, mindestens 13 zu sein, und eine verschlüsselte Form der Kennung (Hash mit geheimem Schlüssel), damit wir dich wiedererkennen. Daraus lässt sich dein Discord- oder Google-Konto nicht zurückrechnen.",
-          "Damit du angemeldet bleibst, setzen wir ein Cookie (Sitzung, 30 Tage nach deinem letzten Besuch) und während der Anmeldung zwei kurzlebige. Sie sind technisch notwendig, darum braucht es keinen Cookie-Banner. Tracking- oder Werbe-Cookies gibt es nicht.",
+          "Damit du angemeldet bleibst, setzen wir ein Cookie (Sitzung, 30 Tage nach deinem letzten Besuch) und während der Anmeldung zwei kurzlebige. Sie sind technisch notwendig und brauchen keine Einwilligung. Werbe-Cookies gibt es nicht.",
           "Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Ein Konto kannst du ab 13 Jahren anlegen."
         ]],
         ["Konto mit E-Mail und Passwort", [
@@ -140,7 +152,9 @@
       '<p class="sp-konto__klein">' + esc(t.stand) + "</p>" +
       t.abschnitte.map(([titel, absaetze]) =>
         '<section><h2 class="sp-ueberschrift sp-ueberschrift--klein">' + esc(titel) + "</h2>" +
-        absaetze.map((a) => "<p>" + esc(a) + "</p>").join("") + "</section>").join("") +
+        absaetze.map((a) => "<p>" + esc(a) + "</p>").join("") +
+        (/cookie/i.test(titel) ? '<p><button type="button" class="sp-knopf sp-knopf--glas" data-einwilligung-oeffnen>' + esc(t.einstellungen) + "</button></p>" : "") +
+        "</section>").join("") +
       "</article>";
   }
 
