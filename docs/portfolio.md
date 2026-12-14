@@ -1,16 +1,57 @@
 # Portfolio (miwale.com/portfolio)
 
+Die bisherige Version bleibt unter `/portfolio/old` erreichbar. Ihre Unterseiten verwenden denselben Pfad als Pr?fix. Das Archiv in `public/portfolio-old.html` nutzt die gemeinsamen Bilder, Schriften und Spiele.
+
 ## Aufbau der Seite
 
-Auf allen Geräten: **Start · Projekte · Über mich · KI-Workflow · Devlog · Kontakt**.
+Auf allen Geräten: **Start · Über mich · Der Wal · Projekte · Labor · Arbeitsweise · Devlog · Kontakt**.
 Auf schmalen Bildschirmen werden die Inhalte einspaltig und die Navigation
-horizontal scrollbar. Der Einstieg wählt keine separate Mobil-Datei mehr aus;
+über ein Menü erreichbar. Der Einstieg wählt keine separate Mobil-Datei mehr aus;
 alte Mobil-Links werden auf dem Produktionsserver zur gemeinsamen Seite umgeleitet.
+
+### Inhalte und Interaktionen
+
+Die Startseite führt über drei Bilder zur Person, zu den Projekten und ins Labor.
+„Über mich“ verbindet ein Fotoalbum mit Michels Werdegang. Die Projektdetails
+von Dropfall, Wavebreaker und Chromatic zeigen jeweils drei Bildausschnitte
+mit Markierungen. Die Koordinaten in `stories.js` beziehen sich auf das
+vollständige Bild in Prozent. Technische Notizen lassen sich aufklappen.
+
+„Arbeitsweise“ vergleicht drei Varianten des Trefferfeedbacks. Das vereinfachte
+Dropfall-Modell in `explore.js` berechnet die Bahn mit 144 festen Schritten
+pro Sekunde. „Gleicher Wurf“ übernimmt die letzte Startposition. Der Devlog
+ordnet Änderungen nach Zeitpunkt ein. Im Kontaktbereich befüllt die Themenwahl
+den Betreff des Mail-Links. Der Papierflieger verschickt keine Nachricht.
+
+`node tools/check-stories.mjs` prüft die Interaktionen auf Deutsch und Englisch.
+
+### Der Wal
+
+Unter `/der-wal` zeigt das Portfolio das Maskottchen und erklärt den Namen.
+Die Kopfzeile führt über **Games ↗** direkt zu https://miwale.com/.
+Im Wal-Tab sind auch Bibliothek und Spielideen verlinkt.
+
+### Das Labor
+
+Unter `/labor` laufen drei lokale Experimente. `assets/portfolio/lab.js`
+montiert die Instrumente im gerenderten Tab. Beim Verlassen stoppt die
+Wiedergabe und der AudioContext wird geschlossen. `instruments.js`
+enthält den deterministischen SVG-Generator, den Synthesizer, den
+WAV-Encoder und das Modell für die doppelte Übermittlung.
+
+- Das Landschaftsbild lässt sich über Seed, Höhe, Struktur und Sonne reproduzieren.
+- Sonar spielt 16 Schritte auf fünf Tonhöhen. Ein Takt wird als Mono-WAV
+  mit 44,1 kHz und 16 Bit gespeichert.
+- Das Bestellbeispiel simuliert den Verlust einer Bestätigung mit und ohne
+  Idempotenz. Die Implementierung ist unabhängig von XRAI und verschickt keine Daten.
+
+Die technischen Tests laufen über `node --test tools/portfolio-lab.test.mjs`.
+Für Desktop- und Mobilansicht, Navigation und Downloads gibt es zusätzlich
+`node tools/check-portfolio.mjs`.
 
 ### Der Projekte-Tab
 
-Auf dem Desktop bleibt oben der Tauchgang: Wortmarke, Scrollen, es wird dunkler.
-Darunter liegen alle Projekte in einem **Wechselraster**. Vorn stehen die drei mit
+Direkt unter den Filtern liegen alle Projekte in einem **Wechselraster**. Vorn stehen die drei mit
 einem **Trend-Rang**: Dropfall, Wavebreaker, Chromatic. Sie tragen in der oberen
 Ecke ein Flammen-Abzeichen mit ihrer Nummer, warm getönt gegen die aqua Palette,
 damit es als Feuer liest und nicht als zweites Statusschild. Den Rang setzt das
@@ -21,12 +62,8 @@ dann groß links und klein rechts. Bleibt am Ende eine Kachel allein, nimmt sie
 die ganze Breite. Unter 900 px Fensterbreite und auf dem Handy steht alles
 untereinander.
 
-Jede Kachel zeigt einen Screenshot als Hintergrund, leicht unscharf und
-abgedunkelt; beim Überfahren wird er scharf. Der Farbschleier darüber wechselt
-von Kachel zu Kachel zwischen **hellblau und weiß**. Welche Kachel welche Größe
-und welchen Ton bekommt, entscheidet die Position in `PROJECTS` — nicht die
-Stellung im DOM, sonst zählen Nachbarelemente mit. Davor stehen Name, eine Linie
-und in Kapitälchen ein Halbsatz dazu, was das Projekt ist.
+Die Projektkacheln zeigen Illustrationen mit einem dunklen Verlauf hinter
+dem Text. Der Titel und der Kurztext bleiben beim Überfahren sichtbar.
 
 Beim Überfahren neigt sich die Kachel leicht zum Zeiger, die übrigen treten
 zurück, ein Schimmer in der Akzentfarbe legt sich darüber, ein Lichtstreif läuft
@@ -36,17 +73,47 @@ und bei `prefers-reduced-motion` entfällt es.
 
 ### Die Startseite
 
-Die Startseite spricht über **mich**, nicht über einzelne Projekte: kein
-Projektname steht in ihren Texten. Wer welches Spiel ansehen soll, entscheidet
-weiter unten der Abschnitt **„Gerade am beliebtesten"** — dort stehen dieselben
-drei Trend-Projekte als Karten mit Flammen-Abzeichen, nebeneinander auf dem
-Desktop, untereinander am Handy. Ein Klick springt in die Projekte und öffnet
-direkt die Detailansicht.
+Die Startseite ist frei scrollbar. Erst der Kompass im Kopf öffnet die
+Rundführung. `assets/portfolio/tour.js` liest Reihenfolge und Texte direkt
+aus den acht Navigationsknöpfen. Die Tour startet manuell. „Auto“ fährt
+durch längere Seiten und wechselt anschließend den Tab. Beim Scrollen oder
+Eingreifen pausiert die Wiedergabe. Escape und × beenden die Tour vor Ort.
 
-Die frühere Kennzahlen-Strecke **„In Zahlen"** ist in beiden Fassungen entfallen,
-ebenso der Schalter `showNumbers`. Die Glaskarte rechts im Desktop-Held zeigt
-keine Zahlen mehr, sondern eine kurze Vorstellung und löst den Namen auf:
-**mi**chel · **wa**ggoner · **le**ipzig.
+`explore.js` steuert die sichtbaren Gameplay-Clips und das Dropfall-Experiment.
+Die Bilder im Album, im Devlog und in der Projektgalerie kommen aus dem
+vorhandenen Bestand. Die Zeitachse und der Devlog verwenden die Angaben
+aus den beiden Sprachfassungen der Seite. Das Bild für XRAI ist eine
+Illustration, da betriebliche Screenshots nicht öffentlich sind.
+
+Die Wortmarke ist das Original aus `assets/logo-wordmark-light.png`.
+Überschriften verwenden Quicksand aus dem lokalen Designsystem.
+`whale.js` erzeugt Körper, Augen und Flossen als animierte WebGL-2-Flächen.
+`tide.js` zeichnet Licht und Partikel im Wasser und übernimmt bei fehlendem WebGL 2
+auch den Wal als Vektorgrafik. Beim Scrollen schwimmt der Wal nach links.
+Scrolltempo und Richtung beeinflussen Flossenschlag und Neigung. An der
+Unterkante des Startbereichs geht er in den gezeichneten Begleiter über.
+Der 3D-Wal wendet sich vor diesem Wechsel nach rechts. Der 2D-Wal schaut
+durchgehend ins Bild und passt seine Neigung der Scrollrichtung an.
+Am Seitenende bleibt er flach und waagerecht. Bei reduzierter Bewegung
+erfolgt der Wechsel direkt. Der Wal lässt sich per Maus, Touch und
+Pfeiltasten drehen. Bei WebGL 2 zeigt „Netz“ ein vereinfachtes Gitter der parametrischen Oberfläche. Doppelklick, Pos1 oder die Beschriftung setzen ihn zurück. Der Browsertest läuft mit
+`node tools/check-portfolio.mjs` und benötigt Playwright Chromium.
+
+`scene.css` regelt Layout, Übergänge und reduzierte Bewegung. `motion.js`
+steuert den Himmel, das mobile Menü, die optionale Web-Audio-Musik und
+das 15-Sekunden-Showreel. Das Reel lädt sechs Spielansichten erst beim
+Öffnen. Bei reduzierter Bewegung wechseln die Bilder ohne Kamerafahrten.
+
+- [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft/tree/16e66b0/references/shots)
+  liefert die Rezepte `title-demote-to-label`, `crash-zoom-punch` und
+  `circle-match-iris`. Die Umsetzung ist eine eigene Canvas-Zeitleiste
+  mit 450 Frames. Remotion wird im Browser nicht benötigt.
+- [PixelFX](https://github.com/patch-gg/pixelfx/tree/5294518)
+  liefert `shooting-stars` und den Renderer. Das lokale ES-Modul ist
+  mit esbuild gebündelt. Lizenz und Hinweise liegen daneben.
+- [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar/tree/439b98a/styles/pixel-rpg)
+  ist die Stilreferenz für das 320 × 180 Pixel große Effektbild,
+  die gestuften Animationen und den selbst komponierten Chiptune.
 
 ### Die Leiste ueber den Kacheln
 
@@ -149,11 +216,10 @@ Ein Klick öffnet keine fremde Seite und startet auch nicht direkt das Spiel,
 sondern eine **Detailseite**: Hauptscreenshot und Galerie oben, darunter „Wie und
 wann gebaut" mit Eckdaten, und ganz unten die Links zum jeweiligen Repository.
 Wo ein Spiel im Browser läuft, sitzt dort zusätzlich „Jetzt im Browser spielen"
-und öffnet es als Overlay. Mobil übernimmt dieselbe Rolle ein Sheet von unten.
+und öffnet es als Overlay. Das gilt auch auf dem Handy.
 
-Beide Fassungen lesen dieselbe Liste `PROJECTS`, die in jeder Datei einmal im
-`<script type="text/x-dc">`-Block steht. Ein neues Projekt braucht dort einen
-Eintrag — in beiden Dateien, sie werden nicht geteilt.
+Die gemeinsame Vorlage enthält `PROJECTS` und `PROJECTS_DE`.
+Neue Projekte müssen in beiden Sprachlisten stehen.
 
 Enthalten sind zwoelf Projekte, in dieser Reihenfolge: Dropfall, Wavebreaker,
 Chromatic, Reliktenschieber, XRAI Order System, Runecall, Harmonics, Dungeons & Diplomas,
@@ -167,7 +233,7 @@ gibt.
 
 Der sichtbare Zustand des Portfolios steht in kurzen Adressen: `/portfolio`
 fuer den Start, `/projekte`, `/projekte/chromatic`, `/projekte/chromatic/spielen`,
-`/ueber-mich`, `/ki-workflow`, `/devlog`, `/kontakt`. Ohne das führte die
+`/ueber-mich`, `/der-wal`, `/labor`, `/ki-workflow`, `/devlog`, `/kontakt`. Ohne das führte die
 Zurück-Taste am Handy aus der Seite heraus, sobald eine Detailansicht oder ein
 Spiel offen war; jetzt schließt sie sie. Nebenbei lässt sich damit ein einzelnes
 Projekt verschicken.
@@ -216,8 +282,7 @@ zurücksetzen, einmalige Animationen per `finish()` ans Ende, alles im Bild ohne
 Einblenden zeigen, dann `paintDepth()` und `scanReveal()`. Währenddessen liegt
 `.mw-sofort` auf `<html>` und kappt alle Übergänge, damit nichts nachanimiert.
 
-Endlose Hintergrundbewegungen (Lichtschächte, Schwebeteilchen) werden bewusst
-nicht beendet — sonst stünde das Wasser still.
+Der Sternenhimmel pausiert außerhalb des sichtbaren Bereichs, bei geöffnetem Showreel und in inaktiven Tabs.
 
 Die Sperre wird über `requestAnimationFrame` **und** einen `setTimeout` von
 150 ms gelöst. Nur über rAF wäre sie hängen geblieben, wenn der Browser gerade
@@ -239,3 +304,39 @@ Screenshot aus dem Spiel, bis eine Illustration entsteht. Die Zuordnung steht im
 `assets/games/previews/` liegen die PNG-Originale, die WebP-Webdateien
 und die vollständigen Generierungsprompts in `prompts.md`. Die PNG-Originale
 kommen nicht ins Image (`.dockerignore`).
+
+
+### Minispiele
+
+Über das Gamepad oder durch Scrollen ist auf jedem Tab außer „Der Wal“ ein Minispiel erreichbar.
+Die sieben Spiele aus `assets/portfolio/arcade.js` verwenden dieselbe Reihenfolge
+wie die Navigation. „Weiter zu …“ öffnet den Tab des nächsten Spiels. Gelöste
+Rätsel zählen einmal. Die sieben Erfolge und der Start des Papierfliegers
+werden unter `miwale.arcade.v1` im lokalen Browser gespeichert. Sind alle
+acht Bedingungen erfüllt, erscheint auf der Startseite der Sternenwal.
+Ohne verfügbaren Browserspeicher gilt der Fortschritt bis zum Neuladen. `node tools/check-arcade.mjs` spielt
+alle sieben Spiele durch und prüft den erneuten Start des Papierfliegers.
+
+### Tabwechsel
+
+Die Kamerafahrt in `assets/portfolio/passage.js` folgt dem Wal beim Wechsel
+über die obere Navigation. Die Reihenfolge der Tabs bestimmt die Richtung
+von Wal und neuem Inhalt. Zunächst schwimmt der Wal los. Dann gleitet die
+Seite zusammen mit ihrem Sternbild aus `sky.js` aus dem Bild. Die neue Seite
+kommt aus der Gegenrichtung. Ferne Lichtpunkte und Lichtstrahlen bewegen
+sich nur leicht. Der blau leuchtende Wal bleibt rund
+eine Sekunde im Fokus, bevor der neue Bereich ins Bild gleitet. Außerhalb der Startseite schwimmt der gezeichnete Wal
+am linken Rand weiter. Bei reduzierter Bewegung entfällt die Kamerafahrt.
+Escape beendet die Fahrt sofort. `node tools/check-passage.mjs` prüft
+Desktop, Mobilmenü, schnelle Zielwechsel und die Rückkehr zur Startseite.
+
+### Bewegung und Effekte
+
+Der Knopf unten links öffnet die drei Stufen mit einem statischen Vorschaubild.
+Voll zeigt die Kamerafahrt, bewegte Inhalte und Lichtspuren. Bei Low schwimmt
+der Wal vor einem ruhigen Hintergrund. Inhalte blenden an Ort und Stelle über.
+Aus wechselt unmittelbar und stoppt die automatischen Bewegungen.
+Ohne gespeicherte Wahl gilt Voll, bei reduzierter Systembewegung Aus.
+Der Browser speichert die Auswahl unter `miwale.effects.v1` und den einmaligen
+Hinweis nach der ersten abgeschlossenen Fahrt unter `miwale.effects.v1.hint`.
+`node tools/check-effects.mjs` prüft alle Stufen und den Hinweis.

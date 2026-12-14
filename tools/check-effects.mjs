@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+const server=await createServer({server:{host:'127.0.0.1',open:false,watch:null}})
+await server.listen()
+const browser=await chromium.launch()
+try{
+  for(const width of [1280,375]){
+    const page=await browser.newPage({locale:'de-DE',viewport:{width,height:812}})
+    const errors=[]
+    page.on('pageerror',err=>errors.push(err.message))
+    const panel=page.locator('#effect-panel')
+    const visit=async tab=>{
+      if(width<900)await page.locator('.menu').click()
+      await page.locator('.links [data-tab="'+tab+'"]').click()
+    }
+    const arrived=tab=>page.waitForSelector('html:not(.voyaging) .folio[data-page="'+tab+'"]')
+    await page.goto(server.resolvedUrls.local[0]+'portfolio?lang=de')
+    await page.waitForSelector('.effect-toggle')
+    assert.ok(await panel.isHidden())
+    await visit('about')
+    await page.waitForSelector('.tracking .passage-water')
+    assert.ok(await panel.isHidden())
+    await arrived('about')
+    assert.ok(await panel.isVisible())
+    const box=await panel.boundingBox()
+    assert.ok(box.x>=0 && box.x+box.width<=width && box.y>0)
+    const preview=()=>panel.locator('canvas').evaluate(el=>el.toDataURL().length)
+    const slider=panel.locator('#transition-speed')
+    assert.equal(await slider.inputValue(),'1')
+    await slider.press('End')
+    assert.equal(await panel.locator('output').innerText(),'2?')
+    assert.ok(await panel.locator('input[value=full]').isChecked())
+    const full=await preview()
+    await page.locator('input[value=low]').check()
+    assert.notEqual(await preview(),full)
+    await page.locator(width<900?'.effect-close':'.effect-ok').click()
+    assert.ok(await panel.isHidden())
+    const start=Date.now()
+    await visit('lab')
+    await page.waitForSelector('html.voyaging')
+    await page.waitForFunction(()=>document.documentElement.classList.contains('surfacing'))
+    assert.equal(await page.locator('.folio').getAttribute('data-page'),'lab')
+    assert.equal(await page.locator('.passage-water').isVisible(),false)
+    assert.equal(await page.locator('.folio>[data-mw-anim]').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m41),0)
+    await arrived('lab')
+    assert.ok(Date.now()-start<2600)
+    assert.ok(await panel.isHidden())
+    await page.reload()
+    await page.waitForSelector('html[data-effects=low] .effect-toggle')
+    await visit('games')
+    await arrived('games')
+    assert.ok(await panel.isHidden())
+    await page.locator('.effect-toggle').click()
+    assert.equal(await slider.inputValue(),'2')
+    await slider.press('Home')
+    assert.equal(await panel.locator('output').innerText(),'0,5?')
+    await page.locator('input[value=off]').check()
+    await page.locator('.effect-ok').click()
+    await page.evaluate(()=>{
+      window.fades=[]
+      const animate=Element.prototype.animate
+      Element.prototype.animate=function(frames,options){
+        if(options?.id==='tab-fade' && this.hasAttribute('data-mw-anim'))
+          window.fades.push([this.dataset.mwAnim,frames.opacity,options.duration])
+        return animate.call(this,frames,options)
+      }
+    })
+    await visit('about')
+    await arrived('about')
+    const swimming=async selector=>{
+      const whale=page.locator(selector)
+      await whale.waitFor({state:'visible'})
+      const box=await whale.boundingBox()
+      assert.ok(box.x+box.width/2<width*.15)
+      const before=await whale.evaluate(el=>el.toDataURL())
+      await page.waitForFunction(([selector,before])=>document.querySelector(selector).toDataURL()!==before,[selector,before])
+    }
+    await swimming('.passage-guide')
+    await visit('start')
+    assert.equal(await page.locator('.tracking').count(),0)
+    await arrived('start')
+    assert.deepEqual(await page.evaluate(()=>window.fades),[['about',[0,1],640],['start',[0,1],640]])
+    await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight))
+    await swimming('.whale-companion')
+    assert.deepEqual(errors,[])
+    await page.close()
+  }
+  console.log('Three effect levels, first-use panel, both close buttons and persistence passed.')
+}finally{await browser.close();await server.close()}

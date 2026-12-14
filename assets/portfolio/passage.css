@@ -1,0 +1,26 @@
+.passage{position:fixed;inset:0;pointer-events:none;z-index:39;overflow:hidden}
+.passage.tracking{z-index:55;pointer-events:auto;touch-action:none}
+.passage canvas{position:absolute;left:0;top:0;pointer-events:none}
+.passage-water{width:100%;height:100%}
+.passage-model,.passage-guide{transform-origin:center}
+.leviathan,.passage-model{filter:drop-shadow(0 0 10px #53ceff75) drop-shadow(0 0 32px #359dff75)}
+.passage-model{width:640px}
+.passage-guide{width:180px;filter:drop-shadow(0 0 5px #6ce1ffba) drop-shadow(0 0 14px #389aff91)}
+.whale-companion{filter:drop-shadow(0 0 4px #6ce1ffad) drop-shadow(0 0 11px #389aff94)}
+.passage.tracking :is(.passage-model,.passage-guide){will-change:transform,opacity}
+.passage-model{opacity:0}
+.voyaging .whale-companion,.voyaging .route,.voyaging .star-invite,.voyaging .arc-shortcut{opacity:0!important;pointer-events:none}
+.voyaging:not(.surfacing,.departing) .folio>:is([data-mw-anim],footer,.arcade-host){visibility:hidden}
+.voyaging .folio{overflow-x:clip}
+/* The page and its constellation share one position. The distant sky
+   stays behind them. Never put a transform on the fixed hero whale's parent. */
+.voyaging .folio>:is([data-mw-anim]:not([data-mw-anim=start]),footer,.arcade-host),
+.voyaging [data-mw-anim=start]>:not(.scene),
+.voyaging .scene>:not(.leviathan),
+.voyaging .night .sky-chart{transform:translate3d(var(--passage-shift,0px),0,0)}
+.voyaging:not(.departing,.surfacing) .night .sky-chart{visibility:hidden}
+.voyaging .scene .leviathan{opacity:var(--arrival,0)!important}
+.folio:not([data-page=start])>:is([data-mw-anim],.arcade-host){margin-left:clamp(54px,5.6vw,104px)}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .folio:not([data-page=start])>:is([data-mw-anim],.arcade-host){margin-left:38px}
+}

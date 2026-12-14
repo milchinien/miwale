@@ -40,6 +40,8 @@
 <script src="/assets/vendor/react-18.3.1.production.min.js"></script>
 <script src="/assets/vendor/react-dom-18.3.1.production.min.js"></script>
 <script src="./support.js"></script>
+<link rel="preload" href="/assets/fonts/quicksand-v37-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="/assets/portfolio/motion.js"></script>
 </head>
 <body>
 <x-dc>
@@ -595,20 +597,9 @@
     [style*="104px 1fr"] { grid-template-columns: 1fr !important; }
   }
   @keyframes mwSway { 0% { transform: rotate(-29deg) translate3d(-38px,0,0) skewX(-1.2deg); } 50% { transform: rotate(-29deg) translate3d(38px,0,0) skewX(1.2deg); } 100% { transform: rotate(-29deg) translate3d(-38px,0,0) skewX(-1.2deg); } }
-  @keyframes mwSwaySlow { 0% { transform: rotate(-29deg) translate3d(48px,0,0) scaleX(1.04); } 50% { transform: rotate(-29deg) translate3d(-48px,0,0) scaleX(.98); } 100% { transform: rotate(-29deg) translate3d(48px,0,0) scaleX(1.04); } }
-  @keyframes mwShaftPulse { 0% { opacity: .62; } 38% { opacity: 1; } 70% { opacity: .78; } 100% { opacity: .62; } }
   @keyframes mwFloat { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(46px,-420px,0); } }
-  @keyframes mwFloatSlow { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-34px,-620px,0); } }
-  @keyframes mwCaustic { 0% { transform: translate3d(-40px,0,0) scaleY(1); opacity: .5; } 50% { transform: translate3d(40px,0,0) scaleY(1.1); opacity: .95; } 100% { transform: translate3d(-40px,0,0) scaleY(1); opacity: .5; } }
   @keyframes mwSwim { 0% { transform: translateX(-24vw); } 100% { transform: translateX(122vw); } }
-  @keyframes mwSwimBack { 0% { transform: translateX(122vw) scaleX(-1); } 100% { transform: translateX(-24vw) scaleX(-1); } }
-  @keyframes mwWhaleBob { 0% { transform: translateY(0) rotate(-4deg); } 25% { transform: translateY(-9px) rotate(2deg); } 50% { transform: translateY(2px) rotate(5deg); } 75% { transform: translateY(-6px) rotate(0deg); } 100% { transform: translateY(0) rotate(-4deg); } }
-  @keyframes mwColUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-  @keyframes mwColDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
-  @keyframes mwShaftDrift { 0% { transform: rotate(-29deg) translate3d(-16px,0,0); } 50% { transform: rotate(-29deg) translate3d(22px,0,0); } 100% { transform: rotate(-29deg) translate3d(-16px,0,0); } }
-  @keyframes mwBreathe { 0% { opacity: .55; } 50% { opacity: 1; } 100% { opacity: .55; } }
   @keyframes mwTabIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @keyframes mwRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     [data-mw-anim] { animation: none !important; }
   }
@@ -654,201 +645,102 @@
     .mw-spiel__buehne iframe { border: 0 !important; border-radius: 0 !important; }
   }
 </style>
+<link rel="stylesheet" href="/assets/portfolio/scene.css">
+<link rel='stylesheet' href='/assets/portfolio/tour.css'>
+<link rel="stylesheet" href="/assets/portfolio/explore.css">
+<link rel="stylesheet" href="/assets/portfolio/lab.css">
+<link rel="stylesheet" href="/assets/portfolio/arcade.css">
+<link rel="stylesheet" href="/assets/portfolio/passage.css">
+<link rel="stylesheet" href="/assets/portfolio/effects.css">
+<link rel="stylesheet" href="/assets/portfolio/stories.css">
 </helmet>
 
 <div style="min-height: 100dvh; background: #050A16; position: relative;">
-  <div data-mw="bgRoot" style="position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background-color: #0A3040; container-type: size;">
-
-    <!-- Viewportgrosse Verlaeufe vermeiden die bisherige bewegte Flaeche von
-         3,2 Fensterhoehen. Die Scrolltiefe steuert nur ihre Deckkraft. -->
-    <div data-mw="bgVerlaufFlach" style="position: absolute; inset: 0; background-image: linear-gradient(180deg, #3C8AA6 0%, #2E7794 19.2%, #22637F 41.6%, #1A5470 67.2%, #14485F 92.8%, #13455C 100%);"></div>
-    <div data-mw="bgVerlaufMitte" style="position: absolute; inset: 0; opacity: 0; background-image: linear-gradient(180deg, #124157 0%, #103C51 11.6%, #0C3244 40.4%, #092838 72.4%, #08202D 100%);"></div>
-    <div data-mw="bgVerlaufTief" style="position: absolute; inset: 0; opacity: 0; background-image: linear-gradient(180deg, #061D29 0%, #04151F 29.6%, #020D14 64.8%, #01070C 100%);"></div>
-
-    <div data-mw="bgSurface" style="position: absolute; inset: 0; background: radial-gradient(1500px 720px at 22% -10%, rgba(198,242,255,.40), rgba(198,242,255,0) 66%);"></div>
-
-    <div data-mw="bgFar" style="position: absolute; left: -12%; right: -12%; top: -30%; height: 170%; mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 12%, #000 88%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 12%, #000 88%, rgba(0,0,0,0) 100%);">
-      <div style="position: absolute; inset: 0; background: radial-gradient(1200px 900px at 16% 30%, rgba(34,176,158,.22), rgba(34,176,158,0) 66%), radial-gradient(1400px 1000px at 86% 44%, rgba(18,130,142,.20), rgba(18,130,142,0) 68%), radial-gradient(1300px 1000px at 38% 62%, rgba(10,88,98,.26), rgba(10,88,98,0) 70%), radial-gradient(1500px 1100px at 60% 84%, rgba(5,52,64,.34), rgba(5,52,64,0) 72%);"></div>
-      <div style="position: absolute; inset: 0; background: radial-gradient(680px 480px at 30% 14%, rgba(52,214,178,.18), rgba(52,214,178,0) 68%), radial-gradient(520px 420px at 72% 26%, rgba(96,226,196,.13), rgba(96,226,196,0) 70%), radial-gradient(760px 520px at 8% 52%, rgba(22,150,138,.20), rgba(22,150,138,0) 70%), radial-gradient(600px 460px at 88% 66%, rgba(16,120,124,.18), rgba(16,120,124,0) 70%), radial-gradient(540px 380px at 22% 74%, rgba(120,236,205,.14), rgba(120,236,205,0) 70%), radial-gradient(460px 340px at 66% 88%, rgba(40,180,170,.15), rgba(40,180,170,0) 72%);"></div>
-    </div>
-
-    <div data-mw="bgShaftsB" style="position: absolute; left: 0; top: 0; width: 100%; height: 140%; mask-size: 100% 250cqh; -webkit-mask-size: 100% 250cqh; mask-position: 0 -55cqh; -webkit-mask-position: 0 -55cqh; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.78) 22%, rgba(0,0,0,.38) 44%, rgba(0,0,0,.12) 62%, rgba(0,0,0,0) 78%); -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.78) 22%, rgba(0,0,0,.38) 44%, rgba(0,0,0,.12) 62%, rgba(0,0,0,0) 78%);">
-      <div style="position: absolute; left: calc(-75cqw + max(0px, 68.1cqw - 94.5cqh - 260px)); top: calc(-55cqh + max(0px, 26.7cqw + 48.1cqh - 30px)); width: calc(min(250cqw, 155.6cqw - 26.7cqh + 260px) - max(0px, 68.1cqw - 94.5cqh - 260px)); height: calc(min(220cqh, 75.1cqw + 170.6cqh + 30px) - max(0px, 26.7cqw + 48.1cqh - 30px)); transform-origin: calc(20cqw - max(0px, 68.1cqw - 94.5cqh - 260px)) calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); mask-size: 100% 250cqh; -webkit-mask-size: 100% 250cqh; mask-position: 0 calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); -webkit-mask-position: 0 calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; transform: rotate(-29deg); opacity: .6; mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 16%, #000 52%, rgba(0,0,0,0) 88%); -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 16%, #000 52%, rgba(0,0,0,0) 88%); animation: mwSwaySlow 34s ease-in-out infinite; background: repeating-linear-gradient(90deg, rgba(176,236,238,0) 0px, rgba(176,236,238,.07) 60px, rgba(176,236,238,.20) 170px, rgba(176,236,238,.07) 280px, rgba(176,236,238,0) 470px); background-size: 250cqw 100%; background-position: calc(-1 * max(0px, 68.1cqw - 94.5cqh - 260px)) 0; background-repeat: no-repeat;"></div>
-    </div>
-
-    <div data-mw="bgShaftsA" style="position: absolute; left: 0; top: 0; width: 100%; height: 140%; mask-size: 100% 250cqh; -webkit-mask-size: 100% 250cqh; mask-position: 0 -55cqh; -webkit-mask-position: 0 -55cqh; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.82) 18%, rgba(0,0,0,.44) 38%, rgba(0,0,0,.14) 56%, rgba(0,0,0,0) 72%); -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.82) 18%, rgba(0,0,0,.44) 38%, rgba(0,0,0,.14) 56%, rgba(0,0,0,0) 72%);">
-      <div style="position: absolute; left: calc(-75cqw + max(0px, 68.1cqw - 94.5cqh - 260px)); top: calc(-55cqh + max(0px, 26.7cqw + 48.1cqh - 30px)); width: calc(min(250cqw, 155.6cqw - 26.7cqh + 260px) - max(0px, 68.1cqw - 94.5cqh - 260px)); height: calc(min(220cqh, 75.1cqw + 170.6cqh + 30px) - max(0px, 26.7cqw + 48.1cqh - 30px)); transform-origin: calc(20cqw - max(0px, 68.1cqw - 94.5cqh - 260px)) calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); mask-size: 100% 250cqh; -webkit-mask-size: 100% 250cqh; mask-position: 0 calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); -webkit-mask-position: 0 calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; transform: rotate(-29deg); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 18%, #000 50%, rgba(0,0,0,0) 86%); -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 18%, #000 50%, rgba(0,0,0,0) 86%); animation: mwSway 24s ease-in-out infinite; background: repeating-linear-gradient(90deg, rgba(214,248,255,0) 0px, rgba(214,248,255,.08) 22px, rgba(214,248,255,.26) 56px, rgba(214,248,255,.09) 92px, rgba(214,248,255,0) 150px, rgba(214,248,255,0) 300px); background-size: 250cqw 100%; background-position: calc(-1 * max(0px, 68.1cqw - 94.5cqh - 260px)) 0; background-repeat: no-repeat;"></div>
-      <div style="position: absolute; left: calc(-75cqw + max(0px, 68.1cqw - 94.5cqh - 260px)); top: calc(-55cqh + max(0px, 26.7cqw + 48.1cqh - 30px)); width: calc(min(250cqw, 155.6cqw - 26.7cqh + 260px) - max(0px, 68.1cqw - 94.5cqh - 260px)); height: calc(min(220cqh, 75.1cqw + 170.6cqh + 30px) - max(0px, 26.7cqw + 48.1cqh - 30px)); transform-origin: calc(20cqw - max(0px, 68.1cqw - 94.5cqh - 260px)) calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); mask-size: 100% 250cqh; -webkit-mask-size: 100% 250cqh; mask-position: 0 calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); -webkit-mask-position: 0 calc(-1 * max(0px, 26.7cqw + 48.1cqh - 30px)); mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; transform: rotate(-29deg); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 20%, #000 48%, rgba(0,0,0,0) 84%); -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 20%, #000 48%, rgba(0,0,0,0) 84%); animation: mwShaftPulse 15s ease-in-out infinite, mwShaftDrift 29s ease-in-out infinite; background: repeating-linear-gradient(90deg, rgba(236,254,255,0) 0px, rgba(236,254,255,.12) 12px, rgba(236,254,255,.24) 26px, rgba(236,254,255,.08) 48px, rgba(236,254,255,0) 96px, rgba(236,254,255,0) 330px); background-size: 250cqw 100%; background-position: calc(-1 * max(0px, 68.1cqw - 94.5cqh - 260px)) 0; background-repeat: no-repeat;"></div>
-    </div>
-
-    <div data-mw="bgNear" style="position: absolute; left: -12%; right: -12%; top: -30%; height: 170%;">
-      <div style="position: absolute; left: calc(12cqw - 80px); width: calc(100cqw + 160px); top: calc(30cqh - 20px); height: calc(100cqh + 660px); opacity: .5; animation: mwFloat 42s linear infinite; background-image: radial-gradient(1.6px 1.6px at 12% 18%, rgba(226,250,255,.9), transparent 60%), radial-gradient(1.2px 1.2px at 34% 62%, rgba(226,250,255,.7), transparent 60%), radial-gradient(2px 2px at 58% 28%, rgba(226,250,255,.8), transparent 60%), radial-gradient(1.4px 1.4px at 76% 74%, rgba(226,250,255,.75), transparent 60%), radial-gradient(1.1px 1.1px at 88% 40%, rgba(226,250,255,.65), transparent 60%), radial-gradient(1.8px 1.8px at 24% 86%, rgba(226,250,255,.7), transparent 60%); background-size: 620px 620px; background-repeat: repeat;"></div>
-      <div style="position: absolute; left: calc(12cqw - 80px); width: calc(100cqw + 160px); top: calc(30cqh - 20px); height: calc(100cqh + 660px); opacity: .34; animation: mwFloatSlow 68s linear infinite; background-image: radial-gradient(2.4px 2.4px at 20% 44%, rgba(190,240,250,.6), transparent 62%), radial-gradient(3px 3px at 70% 16%, rgba(190,240,250,.5), transparent 62%), radial-gradient(2.2px 2.2px at 46% 78%, rgba(190,240,250,.55), transparent 62%); background-size: 880px 880px; background-repeat: repeat;"></div>
-      <div data-mw="bgStreaks" style="position: absolute; inset: 0; transform: rotate(26deg); transform-origin: 8% 0%; opacity: .95; will-change: transform;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Meteors" number="{{ 14 }}" color="rgba(206,244,255,.85)" hint-size="100%,100%"></x-import>
-      </div>
-    </div>
-
-    <div data-mw="bgDrift" style="position: absolute; left: -12%; right: -12%; top: -30%; height: 170%; opacity: 0;">
-      <div style="position: absolute; left: calc(12cqw - 80px); width: calc(100cqw + 160px); top: 0; bottom: 0; animation: mwFloatSlow 84s linear infinite; background-image: radial-gradient(2.6px 2.6px at 14% 26%, rgba(31,201,174,.55), transparent 62%), radial-gradient(1.8px 1.8px at 62% 54%, rgba(63,224,200,.5), transparent 62%), radial-gradient(3.2px 3.2px at 84% 18%, rgba(14,143,160,.45), transparent 64%), radial-gradient(2.2px 2.2px at 36% 78%, rgba(31,201,174,.5), transparent 62%); background-size: 540px 540px; background-repeat: repeat;"></div>
-      <div style="position: absolute; left: calc(12cqw - 80px); width: calc(100cqw + 160px); top: 0; bottom: 0; animation: mwFloat 58s linear infinite; background-image: radial-gradient(1.4px 1.4px at 22% 62%, rgba(191,241,247,.5), transparent 60%), radial-gradient(1.1px 1.1px at 74% 34%, rgba(191,241,247,.42), transparent 60%), radial-gradient(1.7px 1.7px at 48% 12%, rgba(127,224,238,.45), transparent 60%); background-size: 760px 760px; background-repeat: repeat;"></div>
-    </div>
-
-    <div data-mw="bgPlankton" style="position: absolute; inset: 0; opacity: 0;">
-      <div style="position: absolute; inset: 0;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Particles" quantity="{{ 46 }}" color="#1FC9AE" size="{{ 1.8 }}" speed="{{ 0.16 }}" opacity="{{ 0.55 }}" hint-size="100%,100%"></x-import>
-      </div>
-    </div>
-
-    <div data-mw="bgCaustic" style="position: absolute; left: -10%; right: -10%; top: 0; height: 220px; mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 100%);">
-      <div style="position: absolute; inset: 0; animation: mwCaustic 19s ease-in-out infinite; background: repeating-linear-gradient(331deg, rgba(226,252,255,0) 0px, rgba(226,252,255,.05) 10px, rgba(226,252,255,.12) 24px, rgba(226,252,255,.04) 44px, rgba(226,252,255,0) 88px);"></div>
-    </div>
-
-    <div data-mw="bgGlow" style="position: absolute; inset: 0;">
-      <div style="position: absolute; inset: 0; animation: mwBreathe 22s ease-in-out infinite; background: radial-gradient(720px 340px at 24% 2%, rgba(232,252,255,.24), rgba(232,252,255,0) 70%);"></div>
-    </div>
-    <div data-mw="bgDepth" style="position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgba(1,10,17,.30) 0%, rgba(1,10,17,.55) 100%);"></div>
-
-    <div data-mw="bgWhales" style="position: absolute; inset: 0; opacity: 0;">
-      <div style="position: absolute; top: 26%; left: 0; right: 0; animation: mwSwim 96s linear infinite;">
-        <div style="animation: mwWhaleBob 5.4s ease-in-out infinite;">
-          <img src="assets/mascot-whale-light.png" alt="" style="width: 84px; filter: saturate(1.5) hue-rotate(-10deg) drop-shadow(0 0 20px rgba(63,198,220,.28)); opacity: .3;">
-        </div>
-      </div>
-      <div style="position: absolute; top: 58%; left: 0; right: 0; animation: mwSwimBack 138s linear infinite;">
-        <div style="animation: mwWhaleBob 7.2s ease-in-out infinite;">
-          <img src="assets/mascot-whale-light.png" alt="" style="width: 54px; filter: saturate(1.5) hue-rotate(-10deg) drop-shadow(0 0 16px rgba(63,198,220,.22)); opacity: .24;">
-        </div>
-      </div>
-      <div style="position: absolute; top: 78%; left: 0; right: 0; animation: mwSwim 176s linear infinite;">
-        <div style="animation: mwWhaleBob 6.2s ease-in-out infinite;">
-          <img src="assets/mascot-whale-light.png" alt="" style="width: 36px; filter: saturate(1.4) hue-rotate(-10deg); opacity: .2;">
-        </div>
-      </div>
-    </div>
-
+  <div class="night" aria-hidden="true">
+    <canvas class="sky-chart" data-sky="{{ tab }}" width="900" height="360"></canvas>
+    <svg class="currents" viewBox="0 0 1440 600" preserveAspectRatio="none" fill="none">
+      <path d="M-60 380 C350 175 510 660 880 355 S1260 175 1510 124" opacity="0.260"/>
+      <path d="M-60 389 C350 199 510 651 880 366 S1260 192 1510 134" opacity="0.245"/>
+      <path d="M-60 398 C350 223 510 642 880 377 S1260 209 1510 144" opacity="0.230"/>
+      <path d="M-60 407 C350 247 510 633 880 388 S1260 226 1510 154" opacity="0.215"/>
+      <path d="M-60 416 C350 271 510 624 880 399 S1260 243 1510 164" opacity="0.200"/>
+      <path d="M-60 425 C350 295 510 615 880 410 S1260 260 1510 174" opacity="0.185"/>
+      <path d="M-60 434 C350 319 510 606 880 421 S1260 277 1510 184" opacity="0.170"/>
+      <path d="M-60 443 C350 343 510 597 880 432 S1260 294 1510 194" opacity="0.155"/>
+      <path d="M-60 452 C350 367 510 588 880 443 S1260 311 1510 204" opacity="0.140"/>
+      <path d="M-60 461 C350 391 510 579 880 454 S1260 328 1510 214" opacity="0.125"/>
+      <path d="M-60 470 C350 415 510 570 880 465 S1260 345 1510 224" opacity="0.110"/>
+      <path d="M-60 479 C350 439 510 561 880 476 S1260 362 1510 234" opacity="0.095"/>
+      <path d="M-60 488 C350 463 510 552 880 487 S1260 379 1510 244" opacity="0.080"/>
+    </svg>
   </div>
-
-  <div style="position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100dvh;">
-
-  <header style="position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,.10); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); border-bottom: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.22);">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px;">
-      <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto;">
-        <img src="assets/logo-wordmark-light.png" alt="miwale" style="height: 42px; width: auto; flex: none;">
-        <span data-mw-name="1" style="width: 1px; height: 24px; background: rgba(255,255,255,.18); flex: none;"></span>
-        <span data-mw-name="1" style="font: var(--type-label); font-size: var(--text-sm); color: var(--ice-100); white-space: nowrap;">Michel Waggoner</span>
-      </div>
-      <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tabs" items="{{ tabItems }}" value="{{ tab }}" on-change="{{ setTab }}" tone="glass" hint-size="auto,42px"></x-import>
-      <span data-mw-badge="1" style="flex: none;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Badge" tone="glass" hint-size="auto,24px">17 · DE</x-import>
-      </span>
+  <div class="folio" data-page="{{ tab }}">
+  <header class="mast" data-mw="mast">
+    <div class="bar">
+      <button class="brand" onClick="{{ home }}"><img src="assets/logo-wordmark-light.png" alt="miwale"></button>
+      <nav class="links" id="portfolio-links">
+        <i class="wake" aria-hidden="true"></i>
+        <sc-for list="{{ navLinks }}" as="link">
+          <button type="button" data-tab="{{ link.value }}" class="{{ link.cls }}" aria-current="{{ link.current }}" onClick="{{ link.visit }}">{{ link.label }}</button>
+        </sc-for>
+      </nav>
+      <a class="games-link" href="https://miwale.com/" aria-label="miwale Games">Games <span aria-hidden="true">↗</span></a>
+      <button class="begin" aria-label="{{ tour.begin }}" title="{{ tour.begin }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M7 17l3-7 7-3-3 7z"/><path fill="currentColor" d="M10 10l7-3-3 7z"/></svg>
+        <span>{{ tour.short }}</span>
+      </button>
       <div class="mw-sprache" role="group" aria-label="{{ t.langGroup }}">
         <sc-for list="{{ sprachKnoepfe }}" as="l" hint-placeholder-count="2">
           <button type="button" class="{{ l.cls }}" onClick="{{ l.waehlen }}" aria-pressed="{{ l.gedrueckt }}" aria-label="{{ l.name }}" lang="{{ l.code }}">{{ l.kurz }}</button>
         </sc-for>
       </div>
+      <button class="menu" aria-controls="portfolio-links" aria-label="{{ t.menuLabel }}" aria-expanded="false"><i></i><i></i></button>
     </div>
   </header>
 
   <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
-    <div data-mw-anim="start" style="animation: mwTabIn 420ms cubic-bezier(.22,.61,.36,1) both;">
-
-      <section style="position: relative; overflow: hidden; padding: 88px 32px 96px;">
-
-        <div style="position: relative; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr .9fr; gap: 60px; align-items: center;">
-          <div style="display: flex; flex-direction: column; gap: 20px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300); display: flex; align-items: center; gap: 8px;">
-              <span>{{ t.roleLine }}</span>
-            </span>
-            <h1 style="margin: 0; font: var(--type-display); font-size: var(--text-5xl); letter-spacing: var(--track-tight); color: #fff; max-width: 18ch; display: flex; flex-direction: column; gap: 2px;">
-              <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.TextAnimate" text="{{ t.heroIBuild }}" trigger="mount" hint-size="auto,auto"></x-import>
-              <span style="color: var(--aqua-100);"><x-import component-from-global-scope="MiwaleDesignSystem_4a4112.MorphingText" texts="{{ morphWords }}" hint-size="auto,auto"></x-import></span>
-            </h1>
-            <p data-reveal style="margin: 0; font: var(--type-body); font-size: var(--text-lg); line-height: 1.6; color: rgba(237,243,249,.8); max-width: 44ch;">{{ t.heroIntro }}</p>
-            <span data-reveal style="font: var(--type-label); font-size: var(--text-sm); color: var(--aqua-300);"><x-import component-from-global-scope="MiwaleDesignSystem_4a4112.LineShadowText" shadow-color="var(--aqua-500)" hint-size="auto,auto">{{ t.heroTagline }}</x-import></span>
-            <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-top: 4px;">
-              <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.ShinyButton" tone="aqua" on-click="{{ goGames }}" hint-size="auto,46px">{{ t.viewProjects }}</x-import>
-              <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.ShinyButton" tone="deep" on-click="{{ goContact }}" hint-size="auto,46px">{{ t.contact }}</x-import>
-            </div>
+    <div data-mw-anim="start">
+      <section class="scene" data-stop="{{ tour.home }}">
+        <canvas class="landscape" aria-hidden="true"></canvas>
+        <canvas class="sky-chart" data-sky="start" width="900" height="360" aria-hidden="true"></canvas>
+        <canvas class="leviathan" tabindex="0" role="group" aria-label="{{ tour.drag }}" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+        <div class="whale-controls">
+        <button class="rotate-hint" aria-label="{{ tour.reset }}" title="{{ tour.reset }}"><svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4C-3 7 0 13 12 13S27 6 16 4M9 10l3 3-3 3"/></svg>{{ tour.drag }}</button>
+        <button class="toggle-mesh" aria-pressed="false" hidden><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 1l8 5v8l-8 5-8-5V6zM2 6l8 5 8-5M10 11v8M10 1v9"/></svg>{{ meshLabel }}</button>
+        </div>
+        <canvas class="meteor" width="320" height="180" aria-hidden="true"></canvas>
+        <div class="intro">
+          <div class="greeting"><svg width="22" height="20" viewBox="0 0 11 10" fill="currentColor" aria-hidden="true"><path d="M1 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1H9v1H8v1H7v1H4V9H3V8H2V7H1V6H0V2h1z"/></svg><span class="tab-intro">{{ tabIntro }}</span></div>
+          <h1>Michel<br>Waggoner<span>.</span></h1>
+          <p>{{ t.opening }}</p>
+          <div class="actions">
+            <button class="play discover" onClick="{{ goGames }}">{{ tour.discover }} <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 10h17m-7-7 7 7-7 7"/></svg></button>
+            <button class="reel"><svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="10"/><path d="M9 7l6 4-6 4z" fill="currentColor" stroke="none"/></svg>Showreel</button>
           </div>
-          <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" style="{{ heroCardStyle }}" hint-size="100%,auto">
-            <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.BorderBeam" duration="{{ 8 }}" hint-size="100%,100%"></x-import>
-            <img src="assets/mascot-whale-light.png" alt="" style="width: 104px; align-self: center; opacity: .95;">
-            <div style="display: flex; flex-direction: column; gap: 16px;">
-              <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.quickIntro }}</span>
-              <p style="margin: 0; font: var(--type-body); color: rgba(237,243,249,.82);">{{ t.nameIntro }} <strong style="color: #fff; font-weight: 600;">Mi</strong>chel, <strong style="color: #fff; font-weight: 600;">Wa</strong>ggoner, <strong style="color: #fff; font-weight: 600;">Le</strong>ipzig. {{ t.nameRest }}</p>
-              <div style="height: 1px; background: rgba(255,255,255,.14);"></div>
-              <p style="margin: 0; font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.heroCardText }}</p>
-            </div>
-            <span style="font: var(--type-code); font-size: var(--text-2xs); color: rgba(237,243,249,.62);">
-              <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.TextType" texts="{{ typeLines }}" hint-size="auto,auto"></x-import>
-            </span>
-          </x-import>
+          <button class="lab-entry" onClick="{{ openLab }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-40 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(40 12 12)"/></svg>
+            {{ labLink }} ↗
+          </button>
+        </div>
+        <div class="horizon">
+          <span class="place"><svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v2h2v2h1v7h-2v2h-2v2H9v3H7v-3H5v-2H3v-2H1V5h1V3h2zm2 5v4h4V6z"/></svg>Leipzig, DE</span>
+          <button class="down" aria-label="{{ tour.explore }}"><svg width="24" height="23" viewBox="0 0 24 23" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3l10 8L22 3M2 11l10 8 10-8"/></svg></button>
+          <button class="audio" aria-pressed="false"><span><i></i><i></i><i></i><i></i><i></i></span>Sound <b>Off</b></button>
         </div>
       </section>
-
-      <section style="position: relative; padding: 8px 32px 88px;">
-        <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
-          <div style="display: flex; flex-direction: column; gap: 10px; max-width: 62ch;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.popularEyebrow }}</span>
-            <h2 data-reveal style="margin: 0; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ t.popularTitle }}</h2>
-            <p data-reveal style="margin: 0; font: var(--type-body); color: rgba(237,243,249,.72);">{{ t.popularText }}</p>
-          </div>
-          <div data-reveal class="mw-hotgrid">
-            <sc-for list="{{ trending }}" as="t" hint-placeholder-count="3">
-              <button type="button" class="mw-hot" onClick="{{ t.open }}" aria-label="{{ t.aria }}">
-                <span class="mw-hot__bild" style="background-image: url({{ t.shot }});"></span>
-                <span class="mw-hot__text">
-                  <span class="mw-hot__kopf">
-                    <span class="{{ t.trendCls }}"><svg class="mw-trend__flamme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>{{ t.trendText }}</span></span>
-                    <span class="mw-hot__name">{{ t.name }}</span>
-                  </span>
-                  <span class="mw-hot__sub">{{ t.tagline }}</span>
-                </span>
-              </button>
-            </sc-for>
-          </div>
+      <section class="picks stage portals">
+        <span class="chapter">miwale.com</span>
+        <h2>{{ tour.explore }}</h2>
+        <div class="portal-grid">
+          <sc-for list="{{ portals }}" as="door">
+            <button onClick="{{ door.visit }}">
+              <img src="{{ door.src }}" loading="lazy" alt="">
+              <strong>{{ door.label }}</strong>
+              <span>{{ door.caption }} ↗</span>
+            </button>
+          </sc-for>
         </div>
       </section>
-
-      <div style="overflow: hidden; padding: 0 0 12px;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.TextLoop" text="miwale games" shape="wave" ribbon="{{ true }}" ribbon-color="rgba(63,198,220,.35)" ribbon-width="{{ 64 }}" font-size="{{ 32 }}" color="var(--aqua-200)" speed="{{ 70 }}" hint-size="100%,120px"></x-import>
-      </div>
-
-      <section style="position: relative; padding: 96px 32px 84px;">
-        <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px;">
-          <div style="display: flex; flex-direction: column; gap: 10px; max-width: 62ch;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.whyEyebrow }}</span>
-            <h2 data-reveal style="margin: 0; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ t.whyTitle }} <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Highlighter" action="underline" color="var(--aqua-400)" hint-size="auto,auto">{{ t.whyHighlight }}</x-import></h2>
-            <p data-reveal style="margin: 0; font: var(--type-body); color: rgba(237,243,249,.72);">{{ t.whyText }}</p>
-          </div>
-          <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-            <div class="mw-artgrid">
-              <div style="display: flex; flex-direction: column; gap: 6px;">
-                <span style="font: var(--type-h3); letter-spacing: var(--track-tight); color: #fff;">{{ t.p1Title }}</span>
-                <span style="font: var(--type-label); font-size: var(--text-sm); color: var(--aqua-300);">{{ t.p1Sub }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.p1Text }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 6px;">
-                <span style="font: var(--type-h3); letter-spacing: var(--track-tight); color: #fff;">{{ t.p2Title }}</span>
-                <span style="font: var(--type-label); font-size: var(--text-sm); color: var(--aqua-300);">{{ t.p2Sub }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.p2Text }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 6px;">
-                <span style="font: var(--type-h3); letter-spacing: var(--track-tight); color: #fff;">{{ t.p3Title }}</span>
-                <span style="font: var(--type-label); font-size: var(--text-sm); color: var(--aqua-300);">{{ t.p3Sub }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.p3Text }}</span>
-              </div>
-            </div>
-          </x-import>
-          <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-            <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Button" on-click="{{ goGames }}" hint-size="auto,44px">{{ t.viewAllProjects }}</x-import>
-            <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Button" as="a" href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer" variant="secondary" hint-size="auto,44px">{{ t.codeOnGitHub }}</x-import>
-          </div>
-        </div>
-      </section>
-
-      <div style="height: 88px;"></div>
     </div>
   </sc-if>
 
@@ -857,31 +749,29 @@
 
       <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
 
-      <section style="position: relative; overflow: hidden; padding: 76px 32px 60px;">
-        <div class="mw-breit" style="position: relative; display: flex; flex-direction: column; gap: 18px;">
-          <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.projectsEyebrow }}</span>
-          <h1 style="margin: 0; font: var(--type-h1); letter-spacing: var(--track-tight); color: #fff; max-width: 22ch;">{{ t.projectsTitle }}</h1>
-          <p data-reveal style="margin: 0; font: var(--type-body); font-size: var(--text-lg); color: rgba(237,243,249,.78); max-width: 52ch;">{{ t.projectsText }}</p>
-        </div>
-      </section>
-
-      <section data-mw="diveRoot" style="position: relative; height: 170vh;">
-        <div style="position: sticky; top: 0; height: 100vh; display: grid; place-items: start center; padding-top: 22vh; overflow: hidden;">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 22px;">
-            <img data-mw="diveLogo" src="assets/logo-wordmark-light.png" alt="miwale" style="width: min(46vw, 520px); height: auto; will-change: transform, opacity;">
-            <span data-mw="diveHint" style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: rgba(237,243,249,.6);">{{ t.scrollToDive }}</span>
+      <section class="exhibit showcase">
+        <div class="words">
+          <span class="chapter">{{ t.projectsEyebrow }} · {{ feature.kind }}</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1>{{ feature.name }}</h1>
+          <p>{{ feature.question }}</p>
+          <div class="choices">
+            <button class="primary" onClick="{{ feature.visit }}">{{ tour.open }} ↗</button>
+            <button class="jump">{{ tour.all }} ↓</button>
           </div>
-          <div data-mw="diveArrow" style="position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px;">
-            <span style="width: 1px; height: 46px; background: linear-gradient(180deg, rgba(127,224,238,0), rgba(127,224,238,.85));"></span>
+          <div class="switcher">
+            <sc-for list="{{ featureButtons }}" as="pick"><button class="{{ pick.cls }}" onClick="{{ pick.change }}">{{ pick.name }}</button></sc-for>
           </div>
         </div>
+        <button class="monitor" onClick="{{ feature.visit }}" aria-label="{{ feature.name }}">
+          <img src="{{ feature.preview }}" alt="">
+          <video class="footage" muted playsinline loop preload="none" data-source="{{ feature.clip }}"></video>
+        </button>
       </section>
 
-      <section style="position: relative; padding: 8px 32px 40px;">
-        <div class="mw-breit" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 34px;">
-          <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.bottomEyebrow }}</span>
-          <h2 data-reveal style="margin: 0; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ t.bottomTitle }}</h2>
-        </div>
+      <section class="catalog" style="position: relative; padding: 8px 32px 40px;">
+        <h2 class="mw-breit">{{ tour.all }}</h2>
+
 
         <div class="mw-breit" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 30px;">
 
@@ -1010,6 +900,7 @@
             <div class="mw-detail__text">
               <div class="mw-glas">
                 <div class="mw-glas__inhalt">
+                  <span class="tab-intro">{{ tabIntro }}</span>
                   <h1 class="mw-detail__titel">{{ detail.name }}</h1>
                 </div>
               </div>
@@ -1057,10 +948,13 @@
         <section style="position: relative; padding: 52px 32px 0;">
           <div class="mw-breit" style="display: flex; flex-direction: column; gap: 18px;">
             <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.howBuilt }}</span>
-            <h2 data-reveal style="margin: 0 0 6px; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ detail.buildTitle }}</h2>
-            <sc-for list="{{ detail.build }}" as="b" hint-placeholder-count="{{ 3 }}">
-              <p style="margin: 0; font: var(--type-body); color: rgba(237,243,249,.80); max-width: 78ch;">{{ b }}</p>
-            </sc-for>
+            <h2 data-reveal style="margin: 0 0 6px; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ detail.caseTitle }}</h2>
+            <sc-if value="{{ detail.annotated }}"><div class="case-host" data-case="{{ detail.id }}" lang="{{ language }}"></div></sc-if>
+            <p class="case-note">{{ detail.firstNote }}</p>
+            <details class="case-notes">
+              <summary>{{ tour.moreNotes }}</summary>
+              <sc-for list="{{ detail.otherNotes }}" as="b"><p class="case-note">{{ b }}</p></sc-for>
+            </details>
           </div>
         </section>
 
@@ -1089,334 +983,163 @@
     </div>
   </sc-if>
 
-  <sc-if value="{{ isAbout }}" hint-placeholder-val="{{ true }}">
-    <div data-mw-anim="about" style="animation: mwTabIn 420ms cubic-bezier(.22,.61,.36,1) both;">
-
-      <section style="position: relative; overflow: hidden; padding: 76px 32px 84px;">
-
-        <div style="position: relative; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center;">
-          <div style="display: flex; flex-direction: column; gap: 18px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.aboutEyebrow }}</span>
-            <h1 style="margin: 0; font: var(--type-h1); letter-spacing: var(--track-tight); color: #fff; max-width: 24ch;">{{ t.aboutTitle }}</h1>
-            <p data-reveal style="margin: 0; font: var(--type-body); font-size: var(--text-lg); color: rgba(237,243,249,.8); max-width: 50ch;">{{ t.aboutText }}</p>
-          </div>
-          <div style="display: grid; place-items: center;">
-            <img src="assets/mascot-whale-light.png" alt="" style="width: 156px; opacity: .9;">
-          </div>
+  <sc-if value="{{ isWhale }}">
+    <div data-mw-anim="whale">
+      <section class="exhibit whale-story">
+        <div class="words">
+          <span class="chapter">{{ whale.title }}</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1><span>mi</span><em>wale</em></h1>
+          <p class="whale-riddle">{{ whale.name }}</p>
+          <p class="whale-answer">{{ whale.answer }}</p>
+          <button class="whale-toggle" aria-pressed="false">{{ whale.shape }}</button>
+          <div class="choices"><a class="primary" href="https://miwale.com/">{{ whale.play }} ↗</a></div>
+        </div>
+        <div class="whale-sketch">
+          <img class="whale-mark" src="/assets/mascot-whale-light.png" alt="{{ whale.alt }}">
+          <canvas width="744" height="496" hidden aria-label="{{ whale.alt }}"></canvas>
         </div>
       </section>
-
-      <section style="padding: 96px 32px 0;"><div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.15fr .85fr; gap: 32px; align-items: start;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.timeline }}</span>
-            <h2 data-reveal style="margin: 0; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ t.timelineTitle }}</h2>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 24px;">
-            <div style="display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start;">
-              <span style="font: var(--type-code); font-size: var(--text-2xs); color: var(--aqua-300); padding-top: 4px;">{{ t.tl8th }}</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,.18); padding-left: 20px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.tlInternTitle }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.tlInternText }}</span>
-              </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start;">
-              <span style="font: var(--type-code); font-size: var(--text-2xs); color: var(--aqua-300); padding-top: 4px;">13.06.2024</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,.18); padding-left: 20px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.tlFirstGameTitle }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.tlFirstGameText }}</span>
-              </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start;">
-              <span style="font: var(--type-code); font-size: var(--text-2xs); color: var(--aqua-300); padding-top: 4px;">2024 – 2025</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,.18); padding-left: 20px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.tlSchoolTitle }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.tlSchoolText }}</span>
-              </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start;">
-              <span style="font: var(--type-code); font-size: var(--text-2xs); color: var(--aqua-300); padding-top: 4px;">{{ t.tlSince }}</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,.18); padding-left: 20px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.tlWorkTitle }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.tlWorkText }}</span>
-              </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start;">
-              <span style="font: var(--type-code); font-size: var(--text-2xs); color: var(--aqua-300); padding-top: 4px;">August 2025</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,.18); padding-left: 20px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.tlStructTitle }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.tlStructText }}</span>
-              </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: start;">
-              <span style="font: var(--type-code); font-size: var(--text-2xs); color: var(--aqua-300); padding-top: 4px;">{{ t.tlPlanned }}</span>
-              <div style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--aqua-300); padding-left: 20px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.tlTrainingTitle }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.tlTrainingText }}</span>
-              </div>
-            </div>
-          </div>
-        </x-import>
-
-        <div style="display: flex; flex-direction: column; gap: 24px;">
-          <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.nameEyebrow }}</span>
-              <h3 data-reveal style="margin: 0; font: var(--type-h3); color: #fff;">{{ t.nameTitle }}</h3>
-              <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 4px;">
-                <div style="display: flex; gap: 14px; align-items: baseline;">
-                  <span style="font: var(--type-code); font-size: var(--text-xl); color: var(--aqua-300); min-width: 44px;">mi</span>
-                  <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">Michel</span>
-                </div>
-                <div style="display: flex; gap: 14px; align-items: baseline;">
-                  <span style="font: var(--type-code); font-size: var(--text-xl); color: var(--aqua-300); min-width: 44px;">wa</span>
-                  <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">Waggoner</span>
-                </div>
-                <div style="display: flex; gap: 14px; align-items: baseline;">
-                  <span style="font: var(--type-code); font-size: var(--text-xl); color: var(--aqua-300); min-width: 44px;">le</span>
-                  <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">Leipzig</span>
-                </div>
-              </div>
-            </div>
-          </x-import>
-
-          <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.workEyebrow }}</span>
-              <h3 data-reveal style="margin: 0; font: var(--type-h3); color: #fff;">{{ t.workTitle }}</h3>
-              <p style="margin: 0; font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.work1 }}</p>
-              <p style="margin: 0; font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.work2 }}</p>
-            </div>
-          </x-import>
-
-          <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">Stack</span>
-              <h3 data-reveal style="margin: 0; font: var(--type-h3); color: #fff;">{{ t.stackTitle }}</h3>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">TypeScript</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">JavaScript</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Python</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Unity</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Godot</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Roblox Studio</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Blender</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Git / GitHub</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Container</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">CI/CD</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Claude Code</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Codex</x-import>
-              </div>
-            </div>
-          </x-import>
-
-          <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" hint-size="100%,auto">
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-              <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: rgba(237,243,249,.52);">{{ t.personal }}</span>
-              <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.personalText }}</span>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap; padding-top: 2px;">
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Crusader Kings 3</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">World of Warcraft</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Transport Fever 2</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Tag" interactive="{{ false }}" hint-size="auto,30px">Minecraft</x-import>
-              </div>
-            </div>
-          </x-import>
-        </div>
+      <section class="notebook whale-world">
+        <span class="chapter">miwale.com</span>
+        <h2>{{ whale.heading }}</h2>
+        <div class="whale-links">
+          <sc-for list="{{ whale.links }}" as="entry">
+            <article><h3><a href="{{ entry.url }}">{{ entry.label }} ↗</a></h3><p>{{ entry.text }}</p></article>
+          </sc-for>
         </div>
       </section>
-
-      <div style="height: 88px;"></div>
     </div>
   </sc-if>
 
-  <sc-if value="{{ isAi }}" hint-placeholder-val="{{ true }}">
-    <div data-mw-anim="ai" style="animation: mwTabIn 420ms cubic-bezier(.22,.61,.36,1) both;">
-
-      <section style="position: relative; overflow: hidden; padding: 76px 32px 84px;">
-
-        <div style="position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px;">
-          <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.aiEyebrow }}</span>
-          <h1 style="margin: 0; font: var(--type-h1); letter-spacing: var(--track-tight); color: #fff; max-width: 26ch;">{{ t.aiTitle }}</h1>
-          <p data-reveal style="margin: 0; font: var(--type-body); font-size: var(--text-lg); color: rgba(237,243,249,.8); max-width: 52ch;">{{ t.aiText }}</p>
+  <sc-if value="{{ isAbout }}">
+    <div data-mw-anim="about">
+      <section class="exhibit origins">
+        <div class="words">
+          <span class="chapter">{{ tour.origin }}</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1>Michel<br>Waggoner</h1>
+          <p>{{ tour.story }}</p>
+          <button class="jump">{{ t.timelineTitle }} ↓</button>
+        </div>
+        <div class="album">
+          <button class="prints" onClick="{{ nextMemory }}" aria-label="{{ tour.nextPhoto }}">
+            <sc-for list="{{ memories }}" as="photo">
+              <span class="{{ photo.cls }}"><img src="{{ photo.src }}" alt="{{ photo.alt }}"><b>{{ photo.caption }}</b></span>
+            </sc-for>
+          </button>
+          <div class="flip"><button onClick="{{ prevMemory }}" aria-label="{{ t.prevImage }}">←</button><span>{{ memoryIndex }}</span><button onClick="{{ nextMemory }}" aria-label="{{ t.nextImage }}">→</button></div>
         </div>
       </section>
-
-      <section style="padding: 96px 32px 0;"><div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 18px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.machine }}</span>
-            <h2 style="margin: 0; font: var(--type-h3); color: #fff;">{{ t.machineTitle }}</h2>
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.impl }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.implText }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.verify }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.verifyText }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.graphics }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.graphicsText }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.toolchain }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.toolchainText }}</span>
-              </div>
-            </div>
-          </div>
-        </x-import>
-
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 18px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.human }}</span>
-            <h2 style="margin: 0; font: var(--type-h3); color: #fff;">{{ t.humanTitle }}</h2>
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.designDoc }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.designDocText }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.architecture }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.architectureText }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.balancing }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.balancingText }}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.finalCheck }}</span>
-                <span style="font: var(--type-body-sm); color: rgba(237,243,249,.72);">{{ t.finalCheckText }}</span>
-              </div>
-            </div>
-          </div>
-        </x-import>
+      <section class="notebook">
+        <span class="chapter">{{ t.timeline }}</span>
+        <h2>{{ t.timelineTitle }}</h2>
+        <div class="epochs">
+          <sc-for list="{{ timeline }}" as="row">
+            <details>
+              <summary><small>{{ row.date }}</small><strong>{{ row.title }}</strong></summary>
+              <p>{{ row.text }}</p>
+            </details>
+          </sc-for>
         </div>
       </section>
-
-      <section style="padding: 24px 32px 0;"><div style="max-width: 1200px; margin: 0 auto;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center;">
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.benefit }}</span>
-              <h2 data-reveal style="margin: 0; font: var(--type-h2); letter-spacing: var(--track-tight); color: #fff;">{{ t.benefitTitle }}</h2>
-              <p data-reveal style="margin: 0; font: var(--type-body); color: rgba(237,243,249,.72); max-width: 46ch;">{{ t.benefitText }}</p>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); ">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.statXrai }}</span>
-                <span style="font: var(--type-code); color: var(--aqua-200);">{{ t.under20 }}</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); ">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.statWbDoc }}</span>
-                <span style="font: var(--type-code); color: var(--aqua-200);">{{ t.chapters16 }}</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); ">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.statWbTests }}</span>
-                <span style="font: var(--type-code); color: var(--aqua-200);">692 / 692</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); ">
-                <span style="font: var(--type-label); font-size: var(--text-md); color: var(--ice-100);">{{ t.statChTests }}</span>
-                <span style="font: var(--type-code); color: var(--aqua-200);">59 / 59</span>
-              </div>
-            </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isLab }}">
+    <div data-mw-anim="lab"><div class="studio-host" lang="{{ language }}"></div></div>
+  </sc-if>
+  <sc-if value="{{ isAi }}">
+    <div data-mw-anim="ai">
+      <section class="exhibit lab">
+        <div class="words">
+          <span class="chapter">{{ tour.process }} · Dropfall</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1>{{ tour.design }}</h1>
+          <p>{{ tour.decisions }}</p>
+          <div class="choices"><button class="primary drop">{{ tour.drop }} ↓</button><button class="jump">{{ tour.workflow }} ↓</button></div>
+        </div>
+        <div class="experiment">
+          <canvas width="720" height="530" class="pegboard" aria-label="{{ tour.arena }}"></canvas>
+          <div class="feedback" role="group" aria-label="{{ tour.effects }}">
+            <button data-fx="0" aria-pressed="false">{{ tour.plain }}</button>
+            <button data-fx="1" aria-pressed="false">{{ tour.light }}</button>
+            <button data-fx="2" aria-pressed="true">{{ tour.numbers }}</button>
           </div>
-        </x-import>
+          <label>{{ tour.bounce }} <input type="range" min="15" max="90" value="55"><output>55%</output></label>
+          <div class="trial"><button class="retry">{{ tour.retry }} ↻</button><span>{{ tour.hits }} <b>0</b></span></div>
         </div>
       </section>
-
-      <div style="height: 88px;"></div>
+      <section class="notebook method">
+        <span class="chapter">{{ tour.process }} · Dropfall</span>
+        <h2>{{ tour.workflow }}</h2>
+        <div class="epochs">
+          <sc-for list="{{ steps }}" as="step">
+            <details><summary><small>{{ step.who }}</small><strong>{{ step.title }}</strong></summary><p>{{ step.text }}</p></details>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isDevlog }}">
+    <div data-mw-anim="devlog">
+      <section class="exhibit journal">
+        <div class="words">
+          <span class="chapter">Devlog · {{ entry.date }} · {{ entry.name }}</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1>{{ entry.buildTitle }}</h1>
+          <p>{{ entry.note }}</p>
+          <div class="choices"><button class="primary" onClick="{{ entry.visit }}">{{ tour.open }} ↗</button></div>
+        </div>
+        <div class="journal-media">
+          <button class="journal-image" data-focus="{{ entry.id }}" onClick="{{ nextEntry }}" aria-label="{{ tour.nextEntry }}">
+            <img src="{{ entry.image }}" alt="{{ entry.name }}">
+            <span class="case-pin" aria-hidden="true"></span>
+          </button>
+          <div class="journal-key">{{ entry.focus }}</div>
+          <div class="flip"><button onClick="{{ prevEntry }}" aria-label="{{ tour.prevEntry }}">←</button><span>{{ entryIndex }}</span><button onClick="{{ nextEntry }}" aria-label="{{ tour.nextEntry }}">→</button></div>
+        </div>
+      </section>
+      <section class="notebook">
+        <span class="chapter">{{ tour.archive }}</span>
+        <h2>{{ tour.journal }}</h2>
+        <div class="epochs">
+          <sc-for list="{{ entries }}" as="row">
+            <button class="index-row" onClick="{{ row.change }}"><small>{{ row.date }} · {{ row.name }}</small><strong>{{ row.buildTitle }}</strong></button>
+          </sc-for>
+        </div>
+        <a class="jump" href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer">{{ t.readCommits }} ↗</a>
+      </section>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isContact }}">
+    <div data-mw-anim="contact">
+      <section class="exhibit harbor">
+        <div class="words">
+          <span class="chapter">{{ t.contact }} · Leipzig</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1>{{ tour.goodbye }}</h1>
+          <p>{{ tour.note }}</p>
+          <div class="topics"><sc-for list="{{ topics }}" as="topic"><button aria-pressed="false">{{ topic.label }}</button></sc-for></div>
+          <div class="choices">
+            <a class="primary" href="mailto:michi.waggoner@gmail.com">michi.waggoner@gmail.com ↗</a>
+            <button class="copy" data-success="{{ tour.copied }}">{{ tour.copy }}</button>
+          </div>
+          <div class="socials">
+            <a href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://milchinien.itch.io/" target="_blank" rel="noopener noreferrer">itch.io ↗</a>
+            <a href="https://www.youtube.com/@miwale-games" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          </div>
+        </div>
+        <button class="post" aria-label="{{ tour.launch }}" title="{{ tour.launch }}">
+          <span class="beacon"></span>
+          <svg class="plane" viewBox="0 0 340 240" aria-hidden="true"><path fill="#edf3f9" d="M6 91L327 6 100 134Z"/><path fill="#5184bf" d="M100 134L327 6 121 213Z"/><path fill="#1e4277" d="M121 213L140 149 327 6Z"/><path fill="#9cccf3" d="M140 149L327 6 249 217Z"/></svg>
+          <span class="post-label">{{ tour.launch }} ↗</span>
+        </button>
+      </section>
     </div>
   </sc-if>
 
-  <sc-if value="{{ isDevlog }}" hint-placeholder-val="{{ true }}">
-    <div data-mw-anim="devlog" style="animation: mwTabIn 420ms cubic-bezier(.22,.61,.36,1) both;">
-      <section style="position: relative; overflow: hidden; padding: 76px 32px 84px;">
-
-        <div style="position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px;">
-          <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">Devlog</span>
-          <h1 style="margin: 0; font: var(--type-h1); letter-spacing: var(--track-tight); color: #fff; max-width: 22ch;">{{ t.devlogTitle }}</h1>
-          <p data-reveal style="margin: 0; font: var(--type-body); font-size: var(--text-lg); color: rgba(237,243,249,.8); max-width: 52ch;">{{ t.devlogText }}</p>
-        </div>
-      </section>
-
-      <section style="padding: 96px 32px 0;"><div style="max-width: 1200px; margin: 0 auto;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center;">
-            <div style="display: flex; flex-direction: column; gap: 16px;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <h2 style="margin: 0; font: var(--type-h3); color: #fff;">{{ t.noEntries }}</h2>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Badge" tone="glass" hint-size="auto,24px">{{ t.soon }}</x-import>
-              </div>
-              <p data-reveal style="margin: 0; font: var(--type-body); color: rgba(237,243,249,.72);">{{ t.devlogNote }}</p>
-              <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Button" as="a" href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer" hint-size="auto,42px">{{ t.readCommits }}</x-import>
-                <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Button" as="a" href="mailto:michi.waggoner@gmail.com" variant="secondary" hint-size="auto,42px">{{ t.getNotified }}</x-import>
-              </div>
-            </div>
-            <div style="display: grid; place-items: center;">
-              <img src="assets/mascot-whale.png" alt="" style="width: 118px; opacity: .42;">
-            </div>
-          </div>
-        </x-import>
-        </div>
-      </section>
-
-      <div style="height: 88px;"></div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{ isContact }}" hint-placeholder-val="{{ true }}">
-    <div data-mw-anim="contact" style="animation: mwTabIn 420ms cubic-bezier(.22,.61,.36,1) both;">
-      <section style="position: relative; overflow: hidden; padding: 76px 32px 84px;">
-
-        <div style="position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
-          <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.contact }}</span>
-          <h1 style="margin: 0; font: var(--type-h1); letter-spacing: var(--track-tight); color: #fff; max-width: 22ch;">{{ t.contactTitle }}</h1>
-          <p data-reveal style="margin: 0; font: var(--type-body); font-size: var(--text-lg); color: rgba(237,243,249,.8); max-width: 50ch;">{{ t.contactText }}</p>
-          <div style="padding-top: 8px;">
-            <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Button" as="a" href="mailto:michi.waggoner@gmail.com" size="lg" hint-size="auto,48px">{{ t.emailButton }}</x-import>
-          </div>
-        </div>
-      </section>
-
-      <section style="padding: 0 32px 0;"><div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.email }}</span>
-            <a href="mailto:michi.waggoner@gmail.com" style="font: var(--type-label); font-size: var(--text-md); color: #fff;">michi.waggoner@gmail.com</a>
-            <span style="font: var(--type-body-sm); color: rgba(237,243,249,.7);">{{ t.directWay }}</span>
-          </div>
-        </x-import>
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">GitHub</span>
-            <a href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); font-size: var(--text-md); color: #fff;">github.com/milchinien</a>
-            <span style="font: var(--type-body-sm); color: rgba(237,243,249,.7);">{{ t.allOpen }}</span>
-          </div>
-        </x-import>
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">itch.io</span>
-            <a href="https://milchinien.itch.io/" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); font-size: var(--text-md); color: #fff;">milchinien.itch.io</a>
-            <span style="font: var(--type-body-sm); color: rgba(237,243,249,.7);">{{ t.playableBuilds }}</span>
-          </div>
-        </x-import>
-        <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.GlassCard" tone="dark" panel="{{ true }}" hint-size="100%,auto">
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">YouTube</span>
-            <a href="https://www.youtube.com/@miwale-games" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); font-size: var(--text-md); color: #fff;">@miwale-games</a>
-            <span style="font: var(--type-body-sm); color: rgba(237,243,249,.7);">{{ t.youtubeText }}</span>
-          </div>
-        </x-import>
-        </div>
-      </section>
-
-      <div style="height: 88px;"></div>
-    </div>
-  </sc-if>
-
+  <sc-if value="{{ showArcade }}"><div class="arcade-host" lang="{{ language }}" data-level="{{ tab }}"></div></sc-if>
   <footer style="position: relative; overflow: hidden; margin-top: auto; background: linear-gradient(180deg, rgba(1,10,17,0) 0%, rgba(1,10,17,.22) 46%, rgba(1,10,17,.44) 100%); padding: 72px 32px 48px;">
     <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px;">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
@@ -1629,7 +1352,7 @@ const PROJECTS = [
     buildTitle: "From the first conversations to launch in under twenty hours",
     build: [
       "Started in May 2026. From the first conversations through concept, frontend, backend and data storage to reviews, security scans, containers, CI/CD, deployment and DNS — all on my own, in under twenty working hours.",
-      "This is the only repository here that isn't public: it belongs to the client. That's why there's a placeholder here instead of screenshots from real operation.",
+      "This is the only repository here that isn't public: it belongs to the client. That's why I use an illustration here to keep the client’s live data private.",
       "It's the only project on this site that strangers use every day without knowing I built it."
     ],
     facts: [
@@ -1818,7 +1541,7 @@ const PROJECTS = [
     build: [
       "There's no repository and no prototype — just the design document.",
       "That's intentional. Wavebreaker showed that a fully written document shortens the later work considerably. The Last Outpost is waiting until one of the current projects is finished.",
-      "Once it gets going, there'll be more here than a placeholder."
+      "Once it gets going, there'll be more here than an illustration."
     ],
     facts: [
       { value: "Not set yet", label: "Start of development" },
@@ -1868,7 +1591,7 @@ const PROJECTS_DE = [
     genres: ["Idle", "Strategy"], geraete: ["pc", "handy"],
     art: "spiel", stand: "2026-09",
     tagline: "Kugeln fallen durch Pegs und sammeln bei jedem Kontakt Funken",
-    lead: "Incremental mit Lauf-Struktur. Kugeln fallen durch eine Arena aus Pegs und sammeln bei jedem Kontakt Funken. Der Skill Tree ist die Hauptansicht, von dort startet man einen Lauf, und der Lauf endet, wenn die Lebensleiste leer ist.",
+    lead: "Lass Kugeln durch die Arena fallen. Jeder Kontakt bringt Funken. Nach der Runde baust du deine Fähigkeiten aus.",
     tags: ["TypeScript", "Skill Tree", "Balancing-Simulation", "am Handy spielbar"],
     shot: "assets/games/dropfall-main.webp",
     shotAlt: "Arena 1 aus Dropfall mit fallender Kugel und Pegs",
@@ -2024,7 +1747,7 @@ const PROJECTS_DE = [
     buildTitle: "Von den ersten Gesprächen bis zum Livegang in unter zwanzig Stunden",
     build: [
       "Angelegt im Mai 2026. Von den ersten Gesprächen über Konzept, Frontend, Backend und Datenhaltung bis zu Reviews, Security-Scans, Container, CI/CD, Deployment und DNS — alles allein, in unter zwanzig Arbeitsstunden.",
-      "Das Repository ist als einziges hier nicht öffentlich: es gehört dem Kunden. Deshalb stehen an dieser Stelle keine Screenshots aus dem echten Betrieb, sondern ein Platzhalter.",
+      "Das Repository ist als einziges hier nicht öffentlich: es gehört dem Kunden. Deshalb stehen an dieser Stelle keine Screenshots aus dem echten Betrieb, sondern eine Illustration.",
       "Es ist das einzige Projekt auf dieser Seite, das fremde Menschen täglich benutzen, ohne zu wissen, dass ich es gebaut habe."
     ],
     facts: [
@@ -2276,45 +1999,20 @@ function startSprache() {
     const gemerkt = localStorage.getItem(SPRACH_SCHLUESSEL);
     if (gueltig(gemerkt)) return gemerkt;
   } catch (e) { /* Speicher gesperrt */ }
-  return "en";
+  return navigator.language.toLowerCase().startsWith("de") ? "de" : "en";
 }
 
 const TEXTE = {
   en: {
-    roleLine: "Game Developer & Software Developer",
-    heroIBuild: "I build",
-    heroIntro: "I'm Michel, 17. It started when I didn't like a game and wanted to know if I could do better. The first attempt was bad. So was the second. At some point it got better — and I haven't stopped since.",
-    heroTagline: "Built with AI, tuned by hand",
-    viewProjects: "View projects",
+    menuLabel: "Menu",
+    opening: "I build games and software in Leipzig. Spin the whale or watch the showreel.",
     contact: "Contact",
-    quickIntro: "Quick intro",
-    nameIntro: "The name is made of three parts:",
-    nameRest: "No studio with a team behind it — it's me, a computer and a lot of evenings.",
-    heroCardText: "I design the systems myself, review every change and don't ship anything I haven't played first. If something is boring, I want to notice before you do.",
-    popularEyebrow: "Most popular right now",
-    popularTitle: "What people are playing the most",
-    popularText: "Three are doing better than the rest right now. If you only want to check out one, pick the first.",
-    whyEyebrow: "Why I do this",
-    whyTitle: "Building something someone",
-    whyHighlight: "actually uses",
-    whyText: "The difference between an exercise and real work is whether anyone notices when it breaks. One of my projects now runs every day for people who don't know me. Since then I build differently — less playful, more with the question of what happens when I'm not standing next to it.",
-    p1Title: "Write it down first",
-    p1Sub: "then type",
-    p1Text: "If I can't explain how something should feel, I don't start. The document comes before the first line.",
-    p2Title: "The AI types",
-    p2Sub: "I decide",
-    p2Text: "I set the mechanics, curves and limits. Whatever stays in at the end, I've read first — every line.",
-    p3Title: "Played myself",
-    p3Sub: "or not at all",
-    p3Text: "Tests catch bugs. No test can tell whether something is fun. I have to play it myself, and more than once.",
+    popularTitle: "Three games to try",
     viewAllProjects: "View all projects",
     codeOnGitHub: "Code on GitHub",
     projectsEyebrow: "Projects",
     projectsTitle: "Everything I've built so far",
-    projectsText: "Public on GitHub, with commits and tests. Keep scrolling to dive down.",
-    scrollToDive: "Scroll to dive",
-    bottomEyebrow: "Made it to the bottom",
-    bottomTitle: "Click a project for the full story",
+    projectsText: "Pick a project to see how I built it, what went wrong and what I changed.",
     typeAria: "Type",
     sortBy: "Sort by",
     sortAria: "Sort order",
@@ -2329,7 +2027,7 @@ const TEXTE = {
     play: "Play",
     inBrowser: "Right in the browser",
     keyFacts: "Key facts",
-    howBuilt: "How and when it was built",
+    howBuilt: "How I built it",
     backToAll: "← Back to all projects",
     aboutEyebrow: "About me",
     aboutTitle: "Not a straight path, but a very deliberate one",
@@ -2340,17 +2038,17 @@ const TEXTE = {
     tlInternTitle: "Internship with my father",
     tlInternText: "At Tobias Waggoner's company, I sit down seriously with my own code for the first time.",
     tlFirstGameTitle: "My first game",
-    tlFirstGameText: "A Flappy Bird clone with my own assets. The code came from ChatGPT, and I copied every line into Unity by hand — AI coding tools didn't exist yet. From then on, that's all I wanted to do.",
+    tlFirstGameText: "I drew my own assets for a Flappy Bird clone and copied the code from ChatGPT into Unity line by line.",
     tlSchoolTitle: "Left school for health reasons",
-    tlSchoolText: "A chronic illness shaped the second half of my school years. I left after tenth grade — I wasn't kicked out. I'm working toward my diploma through adult education.",
+    tlSchoolText: "I left school after tenth grade due to chronic illness. I’m working toward my diploma through adult education.",
     tlSince: "since 2025",
     tlWorkTitle: "Working at the company, developing alongside",
-    tlWorkText: "I work at my father's company and develop every day. Concept, implementation and deployment are on me; an experienced senior developer reviews. That's how the XRAI Order System came about.",
+    tlWorkText: "I work with my father. For XRAI I took the project from the first sketch to launch, with a senior developer reviewing my work.",
     tlStructTitle: "Games with structure",
-    tlStructText: "From here on, no more experiments — projects with a design document, tests and version control. Chromatic and Wavebreaker came out of that.",
+    tlStructText: "With Chromatic and Wavebreaker I started planning larger games and testing their rules systematically.",
     tlPlanned: "planned",
     tlTrainingTitle: "Apprenticeship in Leipzig",
-    tlTrainingText: "Not settled yet, but that's the plan. The “le” in miwale already stands for it.",
+    tlTrainingText: "I’m looking for an apprenticeship in Leipzig.",
     nameEyebrow: "The name",
     nameTitle: "miwale, spelled out",
     workEyebrow: "How I work",
@@ -2392,13 +2090,8 @@ const TEXTE = {
     chapters16: "16 chapters",
     statWbTests: "Wavebreaker: tests passing",
     statChTests: "Chromatic: tests passing",
-    devlogTitle: "Coming once Wavebreaker is out of polish",
-    devlogText: "Entries will go here: what got built that week, what broke and how the balancing shifted. Until then, the most honest history is in the commits.",
-    noEntries: "No entries yet",
-    soon: "SOON",
-    devlogNote: "I'm not going to write something here just to fill the page.",
+
     readCommits: "Read the commits on GitHub",
-    getNotified: "Get notified",
     contactTitle: "Just drop me a line",
     contactText: "A project, an apprenticeship, a question about one of the repositories, or you'd like to test something — all welcome.",
     emailButton: "Email michi.waggoner@gmail.com",
@@ -2422,44 +2115,17 @@ const TEXTE = {
     spielenAria: (name) => "Play " + name + " in the browser",
     spielAria: (name) => "Play " + name,
     treffer: (a, b) => a + " of " + b + " projects",
-    morphWords: ["games", "systems", "tools", "prototypes"],
-    typeLines: ["Michel · Waggoner · Leipzig", "one-person studio", "first line of my own: June 2024"]
   },
   de: {
-    roleLine: "Game Developer & Software-Entwickler",
-    heroIBuild: "Ich baue",
-    heroIntro: "Ich bin Michel, 17. Angefangen hat es damit, dass mir ein Spiel nicht gefiel und ich wissen wollte, ob ich das besser hinbekomme. Der erste Versuch war schlecht. Der zweite auch. Irgendwann wurde es besser — und seitdem höre ich nicht mehr auf.",
-    heroTagline: "Gebaut mit KI, getunt von Hand",
-    viewProjects: "Projekte ansehen",
+    menuLabel: "Menü",
+    opening: "Ich entwickle Spiele und Software in Leipzig. Dreh den Wal oder starte das Showreel.",
     contact: "Kontakt",
-    quickIntro: "Kurz zu mir",
-    nameIntro: "Der Name setzt sich aus drei Teilen zusammen:",
-    nameRest: "Kein Studio mit Team dahinter — das bin ich, ein Rechner und ziemlich viele Abende.",
-    heroCardText: "Ich entwerfe die Systeme selbst, lese jede Änderung nach und gebe nichts raus, das ich nicht vorher gespielt habe. Wenn etwas langweilig ist, soll mir das vor dir auffallen.",
-    popularEyebrow: "Gerade am beliebtesten",
-    popularTitle: "Womit im Moment am meisten gespielt wird",
-    popularText: "Drei laufen zurzeit besser als der Rest. Wenn du nur eins anschauen willst, nimm das erste.",
-    whyEyebrow: "Warum ich das mache",
-    whyTitle: "Etwas bauen, das jemand",
-    whyHighlight: "wirklich benutzt",
-    whyText: "Der Unterschied zwischen einer Übung und echter Arbeit ist, ob es jemandem auffällt, wenn es kaputtgeht. Eines meiner Projekte läuft inzwischen jeden Tag bei Leuten, die mich nicht kennen. Seitdem baue ich anders — weniger verspielt, mehr mit dem Gedanken, was passiert, wenn ich nicht danebenstehe.",
-    p1Title: "Erst aufschreiben",
-    p1Sub: "dann tippen",
-    p1Text: "Solange ich nicht erklären kann, wie sich etwas anfühlen soll, fange ich nicht an. Das Dokument steht vor der ersten Zeile.",
-    p2Title: "Die KI tippt",
-    p2Sub: "ich entscheide",
-    p2Text: "Mechanik, Kurven und Grenzen lege ich fest. Was am Ende drin bleibt, habe ich vorher gelesen — jede Zeile.",
-    p3Title: "Selbst gespielt",
-    p3Sub: "oder gar nicht",
-    p3Text: "Tests fangen Fehler. Ob etwas Spaß macht, merkt kein Test. Das muss ich selbst spielen, und zwar länger als einmal.",
+    popularTitle: "Drei Spiele zum Ausprobieren",
     viewAllProjects: "Alle Projekte ansehen",
     codeOnGitHub: "Code auf GitHub",
     projectsEyebrow: "Projekte",
     projectsTitle: "Alles, was bisher entstanden ist",
-    projectsText: "Öffentlich auf GitHub, mit Commits und Tests. Scroll weiter, dann geht es nach unten.",
-    scrollToDive: "Scrollen, um abzutauchen",
-    bottomEyebrow: "Unten angekommen",
-    bottomTitle: "Ein Projekt anklicken, dann wird es ausführlich",
+    projectsText: "Wähle ein Projekt und schau dir an, wie ich es gebaut habe, was schiefging und was ich geändert habe.",
     typeAria: "Art",
     sortBy: "Sortieren nach",
     sortAria: "Sortierung",
@@ -2474,7 +2140,7 @@ const TEXTE = {
     play: "Spielen",
     inBrowser: "Direkt im Browser",
     keyFacts: "Eckdaten",
-    howBuilt: "Wie und wann gebaut",
+    howBuilt: "So habe ich es gebaut",
     backToAll: "← Zurück zu allen Projekten",
     aboutEyebrow: "Über mich",
     aboutTitle: "Kein gerader Weg, aber ein sehr genauer",
@@ -2485,17 +2151,17 @@ const TEXTE = {
     tlInternTitle: "Praktikum bei meinem Vater",
     tlInternText: "Im Betrieb von Tobias Waggoner sitze ich zum ersten Mal ernsthaft an eigenem Code.",
     tlFirstGameTitle: "Das erste eigene Spiel",
-    tlFirstGameText: "Ein Flappy-Bird-Klon mit eigenen Assets. Der Code kam von ChatGPT, und ich habe jede Zeile von Hand in Unity kopiert — KI-Coding-Tools gab es damals noch nicht. Ab da wollte ich nur noch das.",
+    tlFirstGameText: "Für meinen Flappy-Bird-Klon habe ich eigene Grafiken gebaut und den Code von ChatGPT Zeile für Zeile in Unity kopiert.",
     tlSchoolTitle: "Schule aus gesundheitlichen Gründen beendet",
-    tlSchoolText: "Eine chronische Erkrankung hat die zweite Hälfte meiner Schulzeit bestimmt. Nach der zehnten Klasse bin ich abgegangen — nicht geflogen. Den Abschluss gehe ich über den zweiten Bildungsweg an.",
+    tlSchoolText: "Wegen einer chronischen Erkrankung habe ich nach der zehnten Klasse aufgehört. Den Abschluss gehe ich über den zweiten Bildungsweg an.",
     tlSince: "seit 2025",
     tlWorkTitle: "Arbeit im Betrieb, Entwicklung daneben",
-    tlWorkText: "Ich arbeite bei meinem Vater mit und entwickle täglich. Konzept, Umsetzung und Deployment liegen bei mir, ein erfahrener Senior-Entwickler liest gegen. So ist das XRAI Order System entstanden.",
+    tlWorkText: "Ich arbeite bei meinem Vater mit. Das Bestellsystem XRAI habe ich vom ersten Entwurf bis zum Start betreut. Ein erfahrener Entwickler hat meine Arbeit geprüft.",
     tlStructTitle: "Spiele mit Struktur",
-    tlStructText: "Ab hier keine Experimente mehr, sondern Projekte mit Design-Dokument, Tests und Versionsverwaltung. Chromatic und Wavebreaker sind daraus geworden.",
+    tlStructText: "Mit Chromatic und Wavebreaker habe ich angefangen, größere Spiele zu planen und ihre Regeln systematisch zu testen.",
     tlPlanned: "geplant",
     tlTrainingTitle: "Ausbildung in Leipzig",
-    tlTrainingText: "Noch nicht fest, aber der Plan. Das „le“ in miwale steht schon dafür.",
+    tlTrainingText: "Mein nächstes Ziel ist ein Ausbildungsplatz in Leipzig.",
     nameEyebrow: "Der Name",
     nameTitle: "miwale, ausgeschrieben",
     workEyebrow: "Wie ich arbeite",
@@ -2537,13 +2203,7 @@ const TEXTE = {
     chapters16: "16 Kapitel",
     statWbTests: "Wavebreaker: Prüfläufe grün",
     statChTests: "Chromatic: Prüfläufe grün",
-    devlogTitle: "Kommt, sobald Wavebreaker aus der Politur ist",
-    devlogText: "Hier werden Einträge stehen: was in der Woche gebaut wurde, was kaputtgegangen ist und wie sich das Balancing verschoben hat. Bis dahin steht der ehrlichste Verlauf in den Commits.",
-    noEntries: "Noch keine Einträge",
-    soon: "BALD",
-    devlogNote: "Ich schreibe hier nichts hin, nur damit die Seite voll ist.",
     readCommits: "Commits auf GitHub lesen",
-    getNotified: "Benachrichtigt werden",
     contactTitle: "Schreib mir einfach",
     contactText: "Ein Projekt, ein Ausbildungsplatz, eine Frage zu einem der Repositories oder Lust, etwas zu testen — alles willkommen.",
     emailButton: "E-Mail an michi.waggoner@gmail.com",
@@ -2567,8 +2227,6 @@ const TEXTE = {
     spielenAria: (name) => name + " im Browser spielen",
     spielAria: (name) => name + " spielen",
     treffer: (a, b) => a + " von " + b + " Projekten",
-    morphWords: ["Spiele", "Systeme", "Werkzeuge", "Prototypen"],
-    typeLines: ["Michel · Waggoner · Leipzig", "Ein-Personen-Studio", "erste eigene Zeile: Juni 2024"]
   }
 };
 
@@ -2576,7 +2234,7 @@ const TEXTE = {
 // Der sichtbare Zustand steht in der Adresse, damit die Zurueck-Taste eine
 // Detailseite oder ein Spiel schliesst, statt die Seite zu verlassen — und damit
 // sich ein Projekt verschicken laesst.
-const TAB_SLUG = { start: "start", games: "projekte", about: "ueber-mich", ai: "ki-workflow", devlog: "devlog", contact: "kontakt" };
+const TAB_SLUG = { start: "start", games: "projekte", lab: "labor", about: "ueber-mich", whale: "der-wal", ai: "ki-workflow", devlog: "devlog", contact: "kontakt" };
 const SLUG_TAB = {};
 for (const t in TAB_SLUG) SLUG_TAB[TAB_SLUG[t]] = t;
 
@@ -2688,7 +2346,7 @@ function filterKnoepfe(werte, aktiv, andereGruppe, istGenre, umschalten, t) {
 }
 
 class Component extends DCLogic {
-  state = { tab: "start", game: null, project: null, bild: 0, genres: [], geraete: [], art: "alle", sortierung: "empfohlen", filterOffen: false, sprache: startSprache() };
+  state = { memory: 0, feature: 0, entry: 0, tab: "start", game: null, project: null, bild: 0, genres: [], geraete: [], art: "alle", sortierung: "empfohlen", filterOffen: false, sprache: startSprache() };
 
   // Zaehlt die Eintraege, die diese Seite selbst angelegt hat. Nur solange davon
   // welche da sind, darf der Schliessen-Knopf history.back() benutzen — sonst
@@ -2750,96 +2408,9 @@ class Component extends DCLogic {
     return (merker[name] = document.querySelector('[data-mw="' + name + '"]'));
   }
 
-  // Der Verlauf liegt über die ganze Seitenhöhe: oben Oberfläche, unten Tiefsee.
-  // Beim Scrollen fährt er mit, die Lichtebenen verschwinden mit zunehmender Tiefe.
   paintDepth() {
-    const y = window.scrollY || document.documentElement.scrollTop || 0;
-    const vh = window.innerHeight || 800;
-    const docH = Math.max(document.documentElement.scrollHeight, vh);
-    const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-    // Der Ozean hat eine feste Länge (3,2 Bildschirmhöhen) und ist damit
-    // unabhängig davon, wie lang der aktuelle Tab ist. Sonst springt beim
-    // Tabwechsel die ganze Wasserfarbe.
-    const rate = 0.4;
-    const span = vh * 3.2;
-    const travel = span - vh;
-    const offset = Math.min(y * rate, travel);
-    const depth = clamp(offset / travel);
-    const mitte = this.el("bgVerlaufMitte");
-    if (mitte) mitte.style.opacity = String(clamp(depth / 0.5));
-    const tief = this.el("bgVerlaufTief");
-    if (tief) tief.style.opacity = String(clamp((depth - 0.5) / 0.5));
-    const light = 1 - depth;
-    const fade = (name, mul) => { const el = this.el(name); if (el) el.style.opacity = String(clamp(light * mul)); };
-    // Oberflächenlicht gehört an die Oberfläche: es ist schon im oberen Drittel
-    // verschwunden, statt bis in die Tiefe am oberen Bildrand zu kleben.
-    fade("bgSurface", 1);
-    const nearSurface = clamp((light - 0.62) / 0.38);
-    const cau = this.el("bgCaustic");
-    if (cau) cau.style.opacity = String(nearSurface);
-    const glw = this.el("bgGlow");
-    if (glw) glw.style.opacity = String(clamp((light - 0.5) / 0.5));
-
-    const shift = (name, factor, extraOpacity) => {
-      const el = this.el(name);
-      if (!el) return;
-      el.style.transform = "translate3d(0," + (-y * factor).toFixed(2) + "px,0)";
-      if (extraOpacity != null) el.style.opacity = String(clamp(light * extraOpacity + 0.04));
-    };
-    // Alle Lichtebenen wandern langsam mit. Ohne die Weichzeichnungsfilter ist
-    // das Verschieben billig, deshalb hängt es dem Scrollen nicht mehr nach.
-    shift("bgFar", 0.06, null);
-    shift("bgShaftsB", 0.09, 0.95);
-    shift("bgShaftsA", 0.14, 1);
-
-    // Einfliegende Partikel werden mit der Tiefe kleiner und dunkler
-    const st = this.el("bgStreaks");
-    if (st) {
-      const scale = 1.3 - depth * 0.72;
-      st.style.transform = "rotate(26deg) scale(" + scale.toFixed(3) + ")";
-      st.style.opacity = String(clamp(0.95 - depth * 0.75));
-      st.style.filter = "brightness(" + (1 - depth * 0.55).toFixed(3) + ") saturate(" + (1 + depth * 0.5).toFixed(2) + ")";
-    }
-    // Plankton setzt erst ab einer bestimmten Tiefe ein und bleibt dann auf der Stelle
-    // Punktpartikel gibt es überall, sie werden mit der Tiefe nur dichter
-    const pl = this.el("bgPlankton");
-    if (pl) pl.style.opacity = String(clamp(0.26 + depth * 0.74));
-    // Wale ziehen erst tief unten vorbei
-    // Plankton-Drift kommt erst tief unten dazu und wird nach unten dichter
-    const dr2 = this.el("bgDrift");
-    if (dr2) {
-      dr2.style.opacity = String(clamp((depth - 0.45) / 0.4) * 0.8);
-      dr2.style.transform = "translate3d(0," + (-y * 0.2).toFixed(1) + "px,0)";
-    }
-    const wh = this.el("bgWhales");
-    if (wh) wh.style.opacity = String(clamp((depth - 0.34) / 0.4));
-
-    // Tauchgang im Projekte-Tab: hinter dem Logo wird es Stück für Stück dunkler
-    let dive = 0;
-    const dr = this.el("diveRoot");
-    if (dr) {
-      const r = dr.getBoundingClientRect();
-      // Eigene Strecke: der Tauchgang misst sich am eigenen Block, nicht am Ozean.
-      const strecke = r.height - vh;
-      if (strecke > 0) dive = clamp(-r.top / strecke);
-      const logo = this.el("diveLogo");
-      if (logo) {
-        logo.style.transform = "scale(" + (1 + dive * 0.22).toFixed(3) + ") translateY(" + (dive * -30).toFixed(1) + "px)";
-        logo.style.opacity = String(clamp(1 - Math.max(0, dive - 0.86) / 0.14));
-      }
-      const hint = this.el("diveHint");
-      if (hint) hint.style.opacity = String(clamp(1 - dive * 2.4));
-      const arrow = this.el("diveArrow");
-      if (arrow) arrow.style.opacity = String(clamp(1 - dive * 1.8));
-    }
-    // Ein weicher Übergang auf dem Schleier verhindert jedes kurze Aufblitzen,
-    // wenn Tiefe und Tauchgang unterschiedlich schnell rechnen.
-    const veil = this.el("bgDepth");
-    if (veil) {
-      if (!veil.style.transition) veil.style.transition = "opacity 260ms linear";
-      veil.style.opacity = String(clamp(Math.max(clamp(depth * 0.9), dive * 0.92)));
-    }
-
+    const mast = this.el("mast");
+    if (mast) mast.classList.toggle("solid", window.scrollY > 24);
   }
 
   // Texte tauchen beim ersten Erscheinen auf und bleiben dann stehen.
@@ -3116,9 +2687,15 @@ class Component extends DCLogic {
     this.setState({ sprache: code });
   }
 
+  switchTab(to) {
+    const navigate = this.go(to);
+    const request = new CustomEvent("miwale:passage", { cancelable: true, detail: { to, navigate } });
+    if (document.dispatchEvent(request)) navigate();
+  }
+
   go(t) {
     return () => {
-      if (t === this.state.tab) return;
+      if (t === this.state.tab && !this.state.project) { this.nachObenSpringen(); return; }
       this.zeige({ tab: t, project: null, game: null, bild: 0 });
       this.nachObenSpringen();
     };
@@ -3166,19 +2743,6 @@ class Component extends DCLogic {
     // Ausdruecke auskommt: sc-for kann Pfade lesen, aber nichts aufrufen.
     // Reihenrhythmus und Farbe haengen an der Position in der Liste, nicht an
     // der Stellung im DOM: nth-child wuerde Nachbarelemente mitzaehlen.
-    // Die drei mit Rang, oben auf der Startseite. Ein Klick springt in die
-    // Projekte und oeffnet direkt die Detailseite.
-    const trending = liste.filter((p) => p.trend).sort((a, b) => a.trend - b.trend).map((p) => ({
-      name: p.name, tagline: p.tagline, shot: p.preview,
-      trendCls: "mw-trend",
-      trendText: "#" + p.trend,
-      aria: p.name + t.trendAria(p.trend) + " — " + p.tagline,
-      open: () => {
-        this.zeige({ tab: "games", project: p.id, game: null, bild: 0 });
-        try { window.scrollTo(0, 0); } catch (e) { /* Vorschau blockiert Scrollen evtl. */ }
-      }
-    }));
-
     const gf = this.state.genres, df = this.state.geraete;
     const anzahlFilter = gf.length + df.length;
     const gefiltert = sortiere(
@@ -3211,12 +2775,37 @@ class Component extends DCLogic {
     // gross zu sehen ist, entscheidet this.state.bild; Pfeile und Miniaturen
     // schieben nur diesen Index.
     const bilder = current
-      ? [{ src: current.shot, alt: current.shotAlt, fit: "cover" }]
+      ? [{ src: current.shot.includes("ph-") ? current.preview : current.shot,
+           alt: current.shot.includes("ph-") ? current.name + " · Illustration" : current.shotAlt, fit: "cover" }]
           .concat(current.shots.map((sh) => ({ src: sh.src, alt: sh.alt, fit: sh.fit || "cover" })))
       : [];
+    // Published game captures complement the main view and the original artwork.
+    if (current && ["dropfall","wavebreaker","chromatic","harmonics","reliktenschieber","runecall","mathuniverse"].includes(current.id)) {
+      for (let i=1;i<=4;i++) bilder.push({
+        src:"/assets/games/shop/"+current.id+"-"+i+".webp",
+        alt:current.name+" · "+(sprache==="de"?"Spielansicht ":"Gameplay ")+i,
+        fit:"contain"
+      });
+    }
     const idx = bilder.length ? ((this.state.bild % bilder.length) + bilder.length) % bilder.length : 0;
     const detail = current ? {
       ...current,
+      annotated: !!current.trend,
+      caseTitle: (sprache==="de"?{
+        dropfall:"Vom Treffer zum Upgrade",wavebreaker:"Eine Welle im Test",chromatic:"Von der Karte in den Kampf"
+      }:{
+        dropfall:"From hit to upgrade",wavebreaker:"Testing a wave",chromatic:"From the map to the battlefield"
+      })[current.id] || current.buildTitle,
+      firstNote: (sprache==="de"?{
+        dropfall:"Um die Preise festzulegen, lasse ich ganze Kampagnen mit der Spielphysik durchlaufen. So sehe ich, wann sich das nächste Upgrade lohnt.",
+        wavebreaker:"Für einen Test brauche ich nur den Aufbau der Basis und die Startwerte der Welle. Die Simulation läuft ohne geöffnete Spielansicht.",
+        chromatic:"Auch der Klang entsteht erst beim Spielen. So konnte ich ausprobieren, welche Aufgaben eine Engine sonst für mich übernimmt."
+      }:{
+        dropfall:"I simulate full campaigns with the game's physics to see when the next upgrade pays off.",
+        wavebreaker:"A test only needs the base layout and the wave’s starting values. The simulation runs without the game screen.",
+        chromatic:"Sound is generated at runtime too. This let me explore the jobs an engine usually handles for me."
+      })[current.id] || current.build[0],
+      otherNotes: current.trend ? current.build : current.build.slice(1),
       galerie: bilder.map((b, i) => ({
         src: b.src,
         fit: b.fit,
@@ -3239,35 +2828,199 @@ class Component extends DCLogic {
         : () => {}
     } : null;
 
+    const tour = sprache === "de" ? {
+      short: "Rundführung", discover: "Projekte entdecken", drag: "Ziehen zum Drehen", reset: "Drehung zurücksetzen",
+      explore: "Worauf bist du neugierig?", open: "Zum Projekt", all: "Alle Projekte",
+      nextPhoto: "Nächstes Bild", drop: "Kugel fallen lassen", bounce: "Sprungkraft",
+      prevEntry: "Vorheriger Eintrag", nextEntry: "Nächster Eintrag", archive: "Archiv", journal: "Was sich geändert hat",
+      launch: "Fliegen lassen", copy: "Kopieren", copied: "Kopiert",
+      home: "Start", begin: "Rundführung starten", bio: "Über mich", games: "Spiele", client: "Software", process: "Arbeitsweise", gallery: "Galerie",
+      origin: "Über mich · Leipzig", timeline: "Mein Weg",
+      story: "Ich komme aus Leipzig und spiele seit über zehn Jahren. Mich interessiert, warum ich nach einer Runde gleich die nächste starten will. 2024 habe ich mein erstes eigenes Spiel gebaut.",
+      real: "Software für die Gastronomie", case: "Zum Kundenprojekt",
+      illustration: "Illustration zum XRAI-Bestellsystem", tree: "Fähigkeitenbaum in Dropfall", arena: "Kugeln in der Dropfall-Arena",
+      design: "Wie fühlt sich ein Treffer an?", workflow: "Wo hilft mir KI?",
+      decisions: "Lass die Kugel fallen. Schalte beim nächsten Versuch erst Licht, dann Punkte dazu. Bei gleicher Sprungkraft bleibt die Bahn gleich. Welchen Treffer nimmst du am deutlichsten wahr?",
+      plain: "Ohne", light: "Licht", numbers: "Licht + Zahlen", hits: "Treffer", effects: "Trefferfeedback", retry: "Gleicher Wurf", moreNotes: "Technische Details",
+      more: "Was ich noch gebaut habe", goodbye: "Schreib mir.",
+      note: "Wähle einen Betreff und öffne die Mail in deinem Mailprogramm.", channels: "Alle Kontaktwege",
+
+    } : {
+      short: "Tour", discover: "Explore projects", drag: "Drag to rotate", reset: "Reset rotation",
+      explore: "What are you curious about?", open: "View project", all: "All projects",
+      nextPhoto: "Next photo", drop: "Drop a ball", bounce: "Bounce",
+      prevEntry: "Previous entry", nextEntry: "Next entry", archive: "Archive", journal: "What changed",
+      launch: "Launch plane", copy: "Copy", copied: "Copied",
+      home: "Home", begin: "Start the tour", bio: "About me", games: "Games", client: "Software", process: "My process", gallery: "Gallery",
+      origin: "About me · Leipzig", timeline: "My story",
+      story: "I’m from Leipzig and I’ve been playing games for over ten years. I’m curious about what makes me start another round. In 2024 I made my first game.",
+      real: "Hospitality software", case: "See the project",
+      illustration: "Illustration for the XRAI ordering system", tree: "Dropfall skill tree", arena: "Balls in the Dropfall arena",
+      design: "What makes a hit feel good?", workflow: "Where does AI help?",
+      decisions: "Drop the ball. Try again with light, then add points. Keep the bounce setting and the path stays the same. Which hits are easiest to spot?",
+      plain: "None", light: "Light", numbers: "Light + points", hits: "Hits", effects: "Hit feedback", retry: "Replay drop", moreNotes: "Technical notes",
+      more: "More things I’ve built", goodbye: "Get in touch.",
+      note: "Pick a subject and open a draft in your email app.", channels: "All contact options",
+
+    };
+    const whale = sprache === "de" ? {
+      title: "Der Wal", alt: "Das miwale-Maskottchen mit erhobener Schwanzflosse",
+      name: "Ein Punkt als Auge, zwei Flossen und ein kleiner Trick im Namen. Deck die ersten beiden Buchstaben ab. Was bleibt übrig?",
+      shape: "„mi“ abdecken", answer: "Wale! Aus der kleinen Silhouette im Logo wurde dein Begleiter auf dieser Seite. Auf miwale.com ist er dein erster Avatar.",
+      play: "Zu miwale Games", heading: "Wohin der Wal dich führt",
+      links: [
+        { url: "https://miwale.com/", label: "Spiele entdecken", text: "Starte eine Runde direkt im Browser." },
+        { url: "https://miwale.com/library", label: "Deine Bibliothek", text: "Hier findest du deine Lieblingsspiele wieder." },
+        { url: "https://miwale.com/requests", label: "Spielideen", text: "Schlag ein Spiel vor oder stimme für eine Idee." }
+      ]
+    } : {
+      title: "The Whale", alt: "The miwale mascot with its tail raised",
+      name: "A dot for an eye, two fins and a secret in the name. Hide the first two letters. What’s left?",
+      shape: "Hide “mi”", answer: "Wale is German for whales. The little logo became your guide here and your first avatar on miwale.com.",
+      play: "Visit miwale Games", heading: "Where the whale takes you",
+      links: [
+        { url: "https://miwale.com/", label: "Explore games", text: "Drop your first ball in Dropfall or build a deck in Chromatic. You can play right in your browser." },
+        { url: "https://miwale.com/library", label: "Your library", text: "Mark the games you want to come back to as favorites. Your library keeps them together for your next round." },
+        { url: "https://miwale.com/requests", label: "Game requests", text: "What would you like to play next? Browse ideas from other players, vote for your favorites or suggest a game of your own." }
+      ]
+    };
     const tabItems = [
-      { value: "start", label: "Start" },
+      { value: "start", label: tour.home },
+      { value: "about", label: tour.bio },
+      { value: "whale", label: whale.title },
       { value: "games", label: t.projectsEyebrow },
-      { value: "about", label: t.aboutEyebrow },
-      { value: "ai", label: t.aiEyebrow },
+      { value: "lab", label: sprache === "de" ? "Labor" : "Lab" },
+      { value: "ai", label: tour.process },
       { value: "devlog", label: "Devlog" },
       { value: "contact", label: t.contact }
     ];
+    const visit = id => () => {
+      this.zeige({ tab: "games", project: id, bild: 0, game: null });
+      this.nachObenSpringen();
+    };
+    const de = sprache === "de";
+    const photoList = [
+      ["flappy", "13.06.2024 · " + t.tlFirstGameTitle],
+      ["xrai", de?"2026 · Mein erstes Bestellsystem":"2026 · My first ordering system"],
+      ["chromatic", de?"2026 · Mein eigener Kartenkampf":"2026 · My own card battles"],
+      ["dropfall", de?"2026 · Physik in Dropfall":"2026 · Exploring physics in Dropfall"]
+    ];
+    const memories = photoList.map(([id,caption],i) => ({
+      src: "/assets/games/previews/" + id + "-v1.webp", caption, alt: id,
+      cls: "print pos-" + ((i - this.state.memory + photoList.length) % photoList.length)
+    }));
+    const features = liste.filter(p => p.trend).map((p,i) => ({
+      ...p, question: (de?{
+        dropfall:"Was bleibt nach einer Runde? Verfolge den Weg vom ersten Treffer bis zum nächsten Upgrade.",
+        wavebreaker:"Wie teste ich eine ganze Gegnerwelle, ohne das Spiel zu starten?",
+        chromatic:"Was übernimmt eine Engine? Für Chromatic habe ich Karte, Kampf und Ton selbst gebaut."
+      }:{
+        dropfall:"What survives a run? Follow a hit all the way to the next upgrade.",
+        wavebreaker:"How do I test an entire wave without opening the game?",
+        chromatic:"What does an engine do? I built the map, combat and sound myself."
+      })[p.id], visit: visit(p.id), clip: "/assets/games/shop/" + p.id + "-trailer.webm",
+      change: () => this.setState({feature:i}), cls: i === this.state.feature ? "chosen" : ""
+    }));
+    const journal = de ? [
+      ["dropfall","09 / 2026","Mehr Platz für den Daumen","Im Hochformat wurde es neben der Arena eng. Auf dem Handy stehen die Anzeigen jetzt untereinander. Hier siehst du die breite Ausgangsversion.","dropfall-1"],
+      ["wavebreaker","08 – 09 / 2026","692 Tests und eine offene Frage","Die Tests für Schaden, Kosten und Wellen laufen durch. Ob der Kampf im richtigen Moment spannend wird, muss ich noch selbst spielen.","wavebreaker-4"],
+      ["chromatic","05 – 09 / 2026","Die Balance neu gewichtet","Ich habe die Kampfstärke mehrfach verändert. 59 Prüfläufe halfen mir dabei, nach jeder Änderung die Kampfregeln zu kontrollieren.","chromatic-4"],
+      ["xrai","05 / 2026","Die erste echte Bestellung","In weniger als 20 Arbeitsstunden ging das Bestellsystem online. Die Daten gehören dem Kunden. Deshalb siehst du hier eine Illustration.",""]
+    ] : [
+      ["dropfall","09 / 2026","Room for a thumb","The arena left little space on narrow screens. On phones the counters now stack vertically. This is the wide layout I started from.","dropfall-1"],
+      ["wavebreaker","08 – 09 / 2026","692 checks and one question","Damage, costs and waves pass the tests. I still need to play to find out when the fight gets exciting.","wavebreaker-4"],
+      ["chromatic","05 – 09 / 2026","Rebalancing battles","I changed combat strength several times. After each change, 59 checks helped me verify the combat rules.","chromatic-4"],
+      ["xrai","05 / 2026","The first live order","The ordering system went live in under 20 hours of work. The client owns the data, so this is an illustration.",""]
+    ];
+    const entries = journal.map(([id,date,buildTitle,note,image],i) => {
+      const p=liste.find(p => p.id===id);
+      const focus = (de ? {
+        dropfall:"Die Upgrade-Leiste sitzt hier noch rechts neben der Arena.",
+        wavebreaker:"Hier treffen mehrere Strahlen gleichzeitig auf einen Gegner.",
+        chromatic:"An der Front treffen die beiden Gruppen aufeinander.",
+        xrai:"Illustration des Bestellsystems"
+      } : {
+        dropfall:"The upgrade panel sits to the right of the arena here.",
+        wavebreaker:"Several beams hit one enemy at the same time.",
+        chromatic:"The two groups meet along this front line.",
+        xrai:"Illustration of the ordering system"
+      })[id];
+      return { id,name:p.name,date,buildTitle,note,focus,
+        image:image ? "/assets/games/shop/"+image+".webp" : p.preview,
+        visit:visit(id), change:()=>{this.setState({entry:i});this.nachObenSpringen();} };
+    });
+    const advance = (name,amount,count) => () => this.setState(z => ({[name]:(z[name]+amount+count)%count}));
     return {
-      tab,
-      t,
+      tab, t, tour, memories, entries, entry:entries[this.state.entry],
+      tabIntro: (de ? {
+        start: "Entdecke meine Spiele und Experimente auf miwale.",
+        about: "So bin ich vom Spielen zum Entwickeln gekommen.",
+        whale: "Entdecke, wie der Wal im Namen miwale steckt.",
+        games: current ? "Hier zeige ich dir, wie ich dieses Projekt umgesetzt habe." : "Schau dir an, wie ich meine Spiele und Apps gebaut habe.",
+        ai: "Teste selbst, wie kleine Änderungen das Spielgefühl beeinflussen.",
+        devlog: "Hier siehst du, was sich in meinen Projekten geändert hat und warum.",
+        contact: "Hier erreichst du mich mit Fragen, Feedback und Projektideen."
+      } : {
+        start: "Explore my games and experiments at miwale.",
+        about: "Here’s how I went from playing games to making them.",
+        whale: "Find the whale hidden in the name miwale.",
+        games: current ? "Here’s how I built this project." : "See how I built my games and apps.",
+        ai: "Try small changes and see how they affect the feel of a game.",
+        devlog: "See what changed in my projects and why.",
+        contact: "Reach out with questions, feedback or project ideas."
+      })[tab],
+      feature:features[this.state.feature], featureButtons:features,
+      entryIndex:(this.state.entry+1)+" / "+entries.length,
+      nextEntry:advance("entry",1,entries.length), prevEntry:advance("entry",-1,entries.length),
+      memoryIndex:(this.state.memory+1)+" / "+memories.length,
+      nextMemory:advance("memory",1,memories.length), prevMemory:advance("memory",-1,memories.length),
+      timeline: [
+        [t.tl8th,t.tlInternTitle,t.tlInternText],["13.06.2024",t.tlFirstGameTitle,t.tlFirstGameText],
+        ["2024 – 2025",t.tlSchoolTitle,t.tlSchoolText],[t.tlSince,t.tlWorkTitle,t.tlWorkText],
+        ["2026",t.tlStructTitle,t.tlStructText],[t.tlPlanned,t.tlTrainingTitle,t.tlTrainingText]
+      ].map(([date,title,text])=>({date,title,text})),
+      portals: [
+        ["about",tour.bio,de?"Mein erstes Spiel":"My first game","games/previews/flappy-v1.webp"],
+        ["games",t.projectsEyebrow,de?"Wie meine Spiele funktionieren":"How my games work","games/shop/wavebreaker-4.webp"],
+        ["lab",de?"Labor":"Lab",de?"Dein eigenes Bild gestalten":"Make your own print","portfolio/ridges.svg"]
+      ].map(([id,label,caption,src])=>({label,caption,src:"/assets/"+src,visit:()=>this.switchTab(id)})),
+      steps: (de ? [
+        ["01 · Ich","Eine Frage festlegen","Merke ich auch am Rand des Spielfelds, wenn eine Kugel einen Stift trifft? Dafür vergleiche ich drei Varianten derselben Szene."],
+        ["02 · Mit KI","Varianten programmieren","KI hilft mir beim Code für die Varianten. Die Physik bleibt getrennt von Licht und Zahlen. So kann ich während des Wurfs umschalten."],
+        ["03 · Ich","Die Variante auswählen","Ich schaue auf die nächste Lücke zwischen den Stiften. Verdeckt eine Zahl die Kugel, muss sie schneller verschwinden oder weiter oben stehen."]
+      ] : [
+        ["01 · Me","Ask a question","Can I spot a hit at the edge of the board? I compare three versions of the same scene."],
+        ["02 · With AI","Code the variations","AI helps me implement the variants. Keeping physics separate from light and points lets me switch mid-flight."],
+        ["03 · Me","Choose a version","I look for the next gap. If a number hides the ball, I move it higher or shorten its lifetime."]
+      ]).map(([who,title,text])=>({who,title,text})),
+      topics: (de?["Spiel-Feedback","Projektidee","Ausbildung"]:["Game feedback","Project idea","Apprenticeship"]).map(label=>({label})),
       sprachKnoepfe: SPRACHEN.map((l) => ({
         code: l.code, kurz: l.kurz, name: l.name,
         cls: "mw-sprache__knopf" + (l.code === sprache ? " mw-sprache__knopf--an" : ""),
         gedrueckt: l.code === sprache ? "true" : "false",
         waehlen: () => this.spracheWaehlen(l.code)
       })),
-      tabItems,
-      setTab: (v) => this.go(v)(),
+      home: () => this.switchTab("start"),
+      about: this.go("about"),
+      navLinks: tabItems.map(item => ({
+        value: item.value, label: item.label, current: item.value === tab ? "page" : "false", cls: item.value === tab ? "active" : "",
+        visit: () => this.switchTab(item.value)
+      })),
       isStart: tab === "start",
       isGames: tab === "games",
       isAbout: tab === "about",
+      isWhale: tab === "whale", whale, showArcade: tab !== "whale",
+      isLab: tab === "lab",
+      language: sprache,
+      openLab: () => this.switchTab("lab"),
+      meshLabel: de ? "Netz" : "Mesh",
+      labLink: de ? "Im Labor experimentieren" : "Experiment in the lab",
       isAi: tab === "ai",
       isDevlog: tab === "devlog",
       isContact: tab === "contact",
-      goGames: this.go("games"),
+      goGames: () => this.switchTab("games"),
       goContact: this.go("contact"),
 
-      trending,
       // Die Art zaehlt gegen die uebrigen Filter, damit die Zahl am Knopf zeigt,
       // was ein Klick wirklich braechte.
       artKnoepfe: ARTEN.map((a) => {
@@ -3327,10 +3080,7 @@ class Component extends DCLogic {
       closeGame: () => this.schliesse({ game: null }),
       toggleVollbild: () => this.toggleVollbild(),
 
-      heroCardStyle: { position: "relative", display: "flex", flexDirection: "column", gap: 22 },
 
-      morphWords: t.morphWords,
-      typeLines: t.typeLines
     };
   }
 }

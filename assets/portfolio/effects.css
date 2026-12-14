@@ -1,0 +1,47 @@
+.effect-dock{position:fixed;z-index:65;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));font:600 14px/1.5 var(--font-body);color:#f6fafd}
+.effect-dock button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;color:inherit;border:0;background:transparent}
+.effect-dock .effect-toggle{height:46px;padding:0 16px;border-radius:26px;border:1px solid #96ceff55;color:var(--aqua-300);background:#0b1835f5;box-shadow:0 4px 24px #02071955}
+.effect-dock .effect-toggle:hover,.effect-toggle[aria-expanded=true]{border-color:#7fe0ee;background:#173361}
+.effect-dock :focus-visible,.effect-options input:focus-visible+span{outline:2px solid #eefaff;outline-offset:3px}
+#effect-panel{position:absolute;bottom:calc(100% + 13px);left:0;width:min(324px,calc(100vw - 32px));padding:16px 18px 18px;border-radius:22px;border:1px solid #89c9ff55;background:linear-gradient(145deg,#122b53,#09142b 78%);box-sizing:border-box;box-shadow:0 14px 48px #02091899;max-height:calc(100dvh - 116px);overflow:auto}
+.effect-head,.effect-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.effect-head strong{font:700 19px var(--font-brand)}
+.effect-dock .effect-close{width:36px;height:36px;font:400 25px var(--font-body);border-radius:50%;background:#c5e3ff0e}
+.effect-dock .effect-close:hover{background:#c5e3ff26}
+.effect-dock canvas{display:block;width:100%;height:auto;border-radius:14px;background:radial-gradient(ellipse at 68% 28%,#24508b,#08122b);margin:10px 0 14px}
+.effect-intro{margin:0 0 13px;color:#dfebfa}
+.effect-options{display:grid;grid-template-columns:repeat(3,1fr);background:#040d21;border-radius:26px;padding:4px}
+.effect-options label{position:relative;cursor:pointer}
+.effect-options input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.effect-options span{display:grid;place-items:center;min-height:38px;border-radius:24px;font-weight:800}
+.effect-options input:checked+span,.effect-dock .effect-ok{background:var(--aqua-300);color:#070c1a}
+.effect-speed{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:16px;gap:4px 12px}
+.effect-speed output{color:var(--aqua-300);font-variant-numeric:tabular-nums}
+.effect-speed input{grid-column:1/-1;width:100%;margin:0;height:30px;accent-color:var(--aqua-300);cursor:pointer}
+.effect-speed input:focus-visible{outline:2px solid #eefaff;outline-offset:2px;border-radius:8px}
+.effect-foot{margin-top:10px}
+.effect-foot span{font-size:13px;color:#c7d6e6}
+.effect-dock .effect-ok{min-width:62px;min-height:40px;border-radius:24px;font-weight:800}
+.horizon .place{margin-left:max(0px,130px - var(--side))}
+body:has(.mw-spiel,.mast .menu[aria-expanded=true]) .effect-dock{display:none}
+@media(max-width:950px){
+  .effect-dock{left:10px;bottom:max(14px,env(safe-area-inset-bottom))}
+  .effect-dock .effect-toggle{width:43px;height:43px;padding:0}
+  .effect-toggle span{display:none}
+  .horizon .place{margin-left:max(0px,64px - var(--side))}
+  .touring .effect-dock{bottom:82px}
+  .touring #effect-panel{max-height:calc(100dvh - 155px)}
+}
+@media(max-width:390px){.horizon .place svg{display:none}}
+@media(max-width:340px){.horizon .place{font-size:9px;letter-spacing:.035em}}
+html[data-effects=low].voyaging .folio>:is([data-mw-anim],footer,.arcade-host),
+html[data-effects=low].voyaging .night .sky-chart{opacity:var(--page-light,0)!important}
+html[data-effects=low] .folio [data-mw-anim],
+html[data-effects=low] .folio :is(.intro>*,.words>*,.monitor,.post,.album,.journal-image,.experiment,.artboard),
+html[data-effects=off] :is(.folio,.night,.route,.star-invite),
+html[data-effects=off] :is(.folio,.night,.route) *,
+html[data-effects=off] :is(.folio,.night,.route) *::before,
+html[data-effects=off] :is(.folio,.night,.route) *::after,
+html[data-effects=off] .night::after,html[data-effects=off] .night::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-effects=off] .folio [data-reveal]{opacity:1!important;transform:none!important}
+html[data-effects=off] .post.sent .plane{transform:scale(0)}
