@@ -1,0 +1,82 @@
+miwale-lab{display:block;color:var(--paper);--peach:#ffca9b}
+.folio .mast .links{gap:clamp(12px,1.65vw,32px)}
+.lab-nav,.bench{padding-inline:var(--side)!important;box-sizing:border-box}
+.lab-nav{display:flex;gap:12px 30px;flex-wrap:wrap;margin:28px 0 0}
+miwale-lab button{font:700 15px var(--font-body);color:var(--paper);background:transparent;cursor:pointer;border:none;padding:0}
+.lab-nav button{color:var(--dim);font:500 13px var(--mono);padding-block:10px;transition:color .25s}
+.lab-nav button:hover,.lab-nav button:focus-visible{color:var(--accent)}
+.bench{display:grid;align-items:center;gap:6vw;grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr);min-height:calc(100svh - 90px);padding-block:92px 126px!important;scroll-margin-top:82px}
+.ridge{min-height:calc(100svh - 158px);padding-top:46px!important}
+.sonar{background:radial-gradient(ellipse at 29% 42%,#182c4c88,transparent 58%);grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.sonar .brief{order:1}
+.kitchen{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+.brief{max-width:570px;animation:rise .75s backwards}
+.folio miwale-lab .bench .brief :is(h1,h2){font:700 clamp(46px,5.25vw,88px)/1.01 var(--font-brand)!important;letter-spacing:-.055em!important;margin:18px 0 24px;text-wrap:balance;overflow-wrap:anywhere}
+.brief p{font:500 clamp(16px,1.18vw,20px)/1.65 var(--font-body);color:var(--dim);margin:0 0 24px}
+.brief label{display:grid;grid-template-columns:85px minmax(60px,1fr) 44px;align-items:center;gap:12px;min-height:38px;font:600 14px var(--font-body)}
+.brief input[type=range]{accent-color:var(--accent);width:100%;margin:0;cursor:ew-resize}
+.brief output{text-align:right;font:500 14px var(--mono);color:var(--accent)}
+.brief .seed-input{background:#0b1424;color:var(--paper);font:500 16px var(--mono);border:1px solid var(--line);border-radius:8px;padding:8px}
+.lab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.lab-actions button{border:1px solid var(--line);border-radius:28px;padding:13px 19px;transition:background .22s,transform .28s}
+.lab-actions .bright{background:var(--accent);color:#070c1a}
+.lab-actions button:disabled{opacity:.42;cursor:default}
+.lab-actions button:hover:not(:disabled){background:#ffffff14;transform:translateY(-2px)}
+.lab-actions .bright:hover:not(:disabled){background:#bff1f7}
+.brief summary{font:600 14px var(--font-body);color:var(--accent);margin-top:24px;padding:8px 0;cursor:pointer}
+.brief details p,.brief .disclaimer{font-size:14px;line-height:1.55;margin-top:12px}
+.artboard{background:#0c1424;border-radius:20px;box-shadow:0 32px 72px #0005;overflow:hidden;border:1px solid #cee5f233;animation:land .82s .12s backwards}
+.print-view{cursor:ew-resize;touch-action:pan-y;user-select:none;aspect-ratio:1000/680}
+.print-view svg{display:block;width:100%;height:auto;pointer-events:none}
+.instrument-caption{display:flex;justify-content:space-between;font:500 12px var(--mono);letter-spacing:.11em;color:#9bc6e4;padding:20px 25px}
+.orbit{position:relative;width:min(100%,570px,72vh);aspect-ratio:1;margin:auto;isolation:isolate;border-radius:50%;background:repeating-radial-gradient(circle closest-side,transparent 0 calc(9.7% - 1px),#cee5f232 9.7%,transparent calc(9.7% + 1px) 16.3%),radial-gradient(circle closest-side,#1a2f5255,#101c3200);box-shadow:inset 0 0 0 1px #fff2}
+.orbit:before,.orbit:after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:#cee5f220;z-index:-1}
+.orbit:after{rotate:90deg}
+.orbit button{position:absolute;width:7.6%;aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border-radius:50%}
+.orbit button:before{content:"";width:34%;aspect-ratio:1;border-radius:50%;background:#234b83;box-shadow:0 0 0 1px #92c0e26b;transition:scale .16s,background .16s}
+.orbit button[aria-pressed=true]:before{background:var(--tone);box-shadow:0 0 17px color-mix(in srgb,var(--tone) 56%,transparent);scale:1.6}
+.orbit button:hover:before,.orbit button:focus-visible:before{background:#fff;scale:1.7}
+.orbit .now[aria-pressed=true]:before{background:white;scale:2.1}
+.pulse{position:absolute;inset:45%;background:radial-gradient(circle at 30% 23%,#fff5cd,#e2a56d 57%,#785036);border-radius:50%;box-shadow:0 0 48px #ffc89166}
+.sweep{position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(transparent 84%,#acd1e924 99.8%,#bcdaed 100%);pointer-events:none;z-index:-1}
+.listening .sweep{opacity:1}
+.ticket-panel{border:1px solid var(--line);background:#0c1424;border-radius:20px;overflow:hidden;box-shadow:0 25px 85px #0004}
+.ticket-panel .instrument-caption{background:#172a49}
+.lane{padding:clamp(20px,2.1vw,38px);border-top:1px solid var(--line)}
+.lane-name{display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 clamp(18px,1.6vw,25px) var(--display)}
+.lane-name b{font:500 15px var(--mono);color:var(--accent)}
+.lane:first-of-type .lane-name b,.lane.received:nth-child(2) :is(b,small){color:var(--peach)}
+.wire{position:relative;background:repeating-linear-gradient(90deg,#76aedba6 0 5px,transparent 5px 10px);height:1px;margin-block:22px}
+.wire i{position:absolute;top:-4px;left:0;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 15px var(--accent)}
+.failed .wire i{opacity:0}
+.stubs{min-height:50px;display:flex;gap:7px;flex-wrap:wrap}
+.stubs span{align-self:start;background:#eee9d9;color:#0d1628;font:600 13px var(--mono);padding:10px 12px;border-bottom:3px dashed #5193d1;animation:rise .38s backwards}
+.lane small{font:500 14px var(--font-body);color:var(--dim)}
+.scene .lab-entry{display:inline-flex;align-items:center;gap:10px;margin-top:25px;border:0;background:none;color:var(--accent);cursor:pointer;padding:8px 0;font:700 15px var(--font-body)}
+.lab-entry svg{transition:rotate .5s}
+.lab-entry:hover svg{rotate:60deg}
+@media(min-width:1001px) and (max-width:1290px){.mast button.begin span{display:none}.folio .mast .bar{gap:10px}.folio .mast .links{gap:1.3vw}.mast .links button{font-size:14px}}
+@media(max-width:950px){
+ .bench,.sonar,.kitchen{grid-template-columns:minmax(0,1fr);gap:30px;min-height:auto;padding:54px 7vw 100px!important}
+ .ridge{padding-top:24px!important}
+ .sonar .brief{order:0}
+ .lab-nav{gap:10px 16px;margin-top:14px}
+ .lab-nav button{font-size:11px}
+ .brief{max-width:none}
+ .folio miwale-lab .bench .brief :is(h1,h2){font-size:clamp(36px,8.5vw,62px)!important;margin:10px 0 15px}
+ .lab-actions button{font-size:14px;padding:11px 15px}
+ .instrument-caption{font-size:11px;padding:15px}
+ .brief p{margin-bottom:14px}
+}
+@media(max-width:420px){.lab-nav{justify-content:space-between;gap:4px;padding-inline:5vw!important}.lab-nav button{font-size:10px}.brief label{grid-template-columns:68px minmax(60px,1fr) 36px}.lab-actions{gap:6px}.lab-actions button{padding:11px 12px}.bench{padding-inline:6vw!important}}
+@media(prefers-reduced-motion:reduce){.listening .sweep{display:none}.orbit .now[aria-pressed=true]:before{scale:1.6}}
+
+.scene .whale-controls{display:flex;align-items:center;gap:6px;position:absolute;top:76%;left:72%;translate:-50% 0}
+.scene .whale-controls .rotate-hint{position:static;translate:none}
+.scene .toggle-mesh:not([hidden]){display:inline-flex;align-items:center;gap:6px;border:1px solid #cee5f244;border-radius:20px;padding:8px 13px;color:var(--accent);font:500 12px var(--mono);transition:background .3s,color .3s}
+.scene .toggle-mesh[aria-pressed=true]{color:var(--ink);background:var(--accent)}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .scene .whale-controls{top:calc(68vw + 26px);left:50%}
+ .scene .lab-entry{font-size:14px;margin-top:12px}
+ .scene .toggle-mesh:not([hidden]){font-size:11px;padding:7px 10px}
+}
