@@ -17,10 +17,10 @@ try {
   await page.addInitScript(()=>localStorage.setItem('miwale.effects.v1.speed','2'))
   await page.goto(server.resolvedUrls.local[0] + 'portfolio')
   const click = selector => page.locator(selector).first().click()
-  const tabs = ['start','about','whale','games','lab','ai','devlog','contact']
+  const tabs = ['start','skills','games','lab','about','contact']
   async function checkTab(i) {
     await page.waitForSelector('.folio[data-page="'+tabs[i]+'"]')
-    await page.waitForFunction(n => document.querySelector('.counter')?.textContent === '0'+(n+1)+' / 08',i)
+    await page.waitForFunction(n => document.querySelector('.counter')?.textContent === '0'+(n+1)+' / 06',i)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     assert.equal(await page.locator('.next').isVisible(), true)
     const style = await page.locator('h1').first().evaluate(h => [getComputedStyle(h).color,getComputedStyle(h).fontFamily])
@@ -61,6 +61,9 @@ try {
     await drag(width<500)
     await click('.toggle-mesh')
     assert.equal(await page.locator('.toggle-mesh').getAttribute('aria-pressed'),'true')
+    // The whale levels out near the page end. Extra room keeps the turns testable.
+    const room=px=>page.locator('footer').evaluate((el,px)=>{el.style.marginTop=px},px)
+    await room('700px')
     const scrollToY=y=>page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),y)
     const edge=await page.locator('.scene').evaluate(el=>el.getBoundingClientRect().bottom)
     await scrollToY(Math.round((edge-height*.58)*.44))
@@ -99,16 +102,19 @@ try {
       return matrix.a<-.99 && matrix.d>.99 && !whale.hidden && document.querySelector('.leviathan').style.opacity==='0'
     })
     await scrollToY(0)
+    await room('auto')
     await page.waitForFunction(()=>document.querySelector('.leviathan').style.opacity==='1')
     await click('.down')
     await page.waitForSelector('.picks.present')
     assert.equal(await page.locator('.route').count(),0)
     assert.equal(await page.locator('.picks h2').evaluate(h=>getComputedStyle(h).color),'rgb(246, 250, 253)')
-    await click('.portal-grid button:nth-child(2)')
-    await page.waitForSelector('html:not(.voyaging) .showcase')
+    await click('.portal-grid a:nth-child(1)')
+    await page.waitForSelector('html:not(.voyaging) .skills-intro')
     if(await page.locator('#effect-panel').isVisible())await click('.effect-ok')
-    await click('.showcase .primary')
+    assert.equal(new URL(page.url()).pathname,'/koennen')
+    await click('.skills-proof article .jump')
     await page.waitForSelector('[data-mw-anim=detail]')
+    assert.equal(new URL(page.url()).pathname,'/projekte/xrai')
     assert.equal(await page.locator('.route').count(),0)
     await page.waitForSelector('.whale-companion',{state:'detached'})
     await click('.brand')
@@ -126,11 +132,6 @@ try {
         assert.match(await page.locator('.flip').innerText(),/2 \/ 4|3 \/ 4/)
         await click('summary')
         await page.waitForSelector('details[open] p')
-      }
-      if(tabs[i]==='whale'){
-        assert.equal(new URL(page.url()).pathname,'/der-wal')
-        assert.equal(await page.locator('.games-link').getAttribute('href'),'https://miwale.com/')
-        assert.equal(await page.locator('.whale-links a').count(),3)
       }
       if(tabs[i]==='games'){
         await click('.switcher button:nth-child(2)')
@@ -154,12 +155,6 @@ try {
         await click('.retry')
         assert.deepEqual(await page.locator('.lane-name b').allTextContents(),['2 Bons','1 Bon'])
       }
-      if(tabs[i]==='ai'){
-        await click('.drop')
-        await page.locator('.experiment input').fill('74')
-        assert.equal(await page.locator('.experiment output').innerText(),'74%')
-      }
-      if(tabs[i]==='devlog') await click('.journal-image')
       if(tabs[i]==='contact') { await click('.post'); await page.waitForSelector('.post.sent') }
     }
     await click('.exit')
@@ -170,13 +165,13 @@ try {
   await page.emulateMedia({reducedMotion:'reduce'})
   await click('.begin')
   await click('.mw-sprache button[lang=en]')
-  await page.waitForFunction(() => document.querySelector('.next').textContent.includes('About me'))
+  await page.waitForFunction(() => document.querySelector('.next').textContent.includes('What I do'))
   await page.keyboard.press('Escape')
   await click('.reel')
   await page.waitForSelector('.cinema button:enabled')
   await page.keyboard.press('Escape')
   assert.deepEqual(errors,[])
-  console.log('Whale dive, 3D/2D transition, mouse and touch rotation, opt-in tour, eight tabs, clips, interactions and language switch passed.')
+  console.log('Whale dive, 3D/2D transition, mouse and touch rotation, opt-in tour, six tabs, clips, interactions and language switch passed.')
 } finally {
   await browser?.close()
   await server.close()

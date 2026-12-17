@@ -8,7 +8,7 @@ const PORTFOLIO = fileURLToPath(new URL('../miwale Portfolio.dc.html', import.me
 const SPIELESEITE = fileURLToPath(new URL('../index.html', import.meta.url));
 const SEITEN = [
   [/^\/portfolio\/old(\/(start|ueber-mich|ki-workflow|devlog|kontakt|projekte(\/[a-z0-9-]+(\/spielen)?)?))?\/?$/, fileURLToPath(new URL('../public/portfolio-old.html', import.meta.url))],
-  [/^\/(portfolio|start|projekte|ueber-mich|der-wal|labor|ki-workflow|devlog|kontakt)(\/[a-z0-9-]+(\/spielen)?)?\/?$/, PORTFOLIO],
+  [/^\/(portfolio|start|koennen|projekte|ueber-mich|der-wal|labor|ki-workflow|devlog|kontakt)(\/[a-z0-9-]+(\/spielen)?)?\/?$/, PORTFOLIO],
   // Ohne Schraegstrich am Ende: /games/chromatic/ ist das Spiel selbst.
   [/^\/games\/[a-z0-9-]+(\/spielen)?$/, SPIELESEITE],
   // Game Requests, eigener Reiter der Spieleseite.

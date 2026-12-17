@@ -19,16 +19,21 @@ try{
       await page.waitForSelector('.arc-board.won')
       await page.locator('.arc-next').click()
       await page.waitForSelector('.arc-'+level)
-      await page.waitForFunction(()=>scrollY===0)
-      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))))
-      assert.equal(await page.evaluate(()=>scrollY),0)
-      if(level==='contact' && planeFirst){
-        await page.locator('.post').click()
-        assert.equal(await page.locator('.star-invite').count(),0)
-      }
-      await page.locator('.arc-shortcut').click()
+      assert.equal(await page.locator('.folio').getAttribute('data-page'),'lab')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     }
+    const visit=async tab=>{
+      await page.locator('.menu').click()
+      await page.locator('.links [data-tab="'+tab+'"]').click()
+      await page.waitForSelector('.folio[data-page="'+tab+'"]')
+    }
+    assert.equal(await page.locator('.arcade').count(),0)
+    if(planeFirst){
+      await visit('contact')
+      await page.locator('.post').click()
+      assert.equal(await page.locator('.star-invite').count(),0)
+    }
+    await visit('lab')
     await page.locator('.arc-shortcut').click()
     for(let i=0;i<5;i++)await page.locator('.arc-start .lit').click()
     await next('about')
@@ -55,14 +60,20 @@ try{
     else assert.equal(await page.locator('.star-invite').count(),0)
     await page.locator('.arc-reset').click()
     assert.equal(await page.locator('.arc-board.won').count(),0)
+    // With the plane launched first, the secret opens here in the lab.
+    if(planeFirst){
+      await page.locator('.star-invite').click()
+      await page.waitForSelector('.leviathan[aria-description^="Sternenwal"]')
+    }
+    await visit('contact')
     await page.emulateMedia({reducedMotion:'no-preference'})
     await page.locator('.post').click()
     await page.waitForFunction(()=>document.querySelector('.plane').getBoundingClientRect().width<1)
     assert.equal(await page.locator('.plane').evaluate(el=>getComputedStyle(el).opacity),'1')
     await page.locator('.post').click()
     await page.waitForFunction(()=>document.querySelector('.plane').getBoundingClientRect().width>80)
-    assert.equal(await page.locator('.star-invite').count(),1)
-    await page.locator('.star-invite').click()
+    assert.equal(await page.locator('.star-invite').count(),planeFirst?0:1)
+    await page.locator(planeFirst?'.mast .brand':'.star-invite').click()
     await page.waitForSelector('.leviathan[aria-description^="Sternenwal"]')
     await page.waitForSelector('.toggle-mesh')
     await page.waitForFunction(()=>scrollY===0)
@@ -72,5 +83,5 @@ try{
     assert.deepEqual(errors,[])
     await page.close()
   }
-  console.log('Seven games, tab starts, paper plane, both unlock orders and saved secret passed.')
+  console.log('Seven games in the lab, paper plane, both unlock orders and saved secret passed.')
 }finally{await browser.close();await server.close()}

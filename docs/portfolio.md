@@ -4,14 +4,17 @@ Die bisherige Version bleibt unter `/portfolio/old` erreichbar. Ihre Unterseiten
 
 ## Aufbau der Seite
 
-Auf allen Geräten: **Start · Über mich · Der Wal · Projekte · Labor · Arbeitsweise · Devlog · Kontakt**.
+Auf allen Geräten: **Start · Was ich kann · Projekte · Labor · Über mich · Kontakt**.
+Der Wal (`/der-wal`), das Trefferexperiment (`/ki-workflow`) und der Devlog (`/devlog`) sind über das Labor erreichbar, ihre Adressen gelten weiter.
 Auf schmalen Bildschirmen werden die Inhalte einspaltig und die Navigation
 über ein Menü erreichbar. Der Einstieg wählt keine separate Mobil-Datei mehr aus;
 alte Mobil-Links werden auf dem Produktionsserver zur gemeinsamen Seite umgeleitet.
 
 ### Inhalte und Interaktionen
 
-Die Startseite führt über drei Bilder zur Person, zu den Projekten und ins Labor.
+Die Startseite führt über drei Bilder zu „Was ich kann" (`/koennen`), zu den Spielen auf miwale.com und ins Labor.
+`/koennen` ordnet jedem Hauptprojekt einen Skill zu und trennt, was Michel macht und was die KI macht.
+Das Ziel auf der Seite ist der erste Release auf Steam, kein bestimmter Beruf. Angaben zur Gesundheit gehören nicht auf die Seite.
 „Über mich“ verbindet ein Fotoalbum mit Michels Werdegang. Die Projektdetails
 von Dropfall, Wavebreaker und Chromatic zeigen jeweils drei Bildausschnitte
 mit Markierungen. Die Koordinaten in `stories.js` beziehen sich auf das
@@ -33,6 +36,8 @@ Im Wal-Tab sind auch Bibliothek und Spielideen verlinkt.
 
 ### Das Labor
 
+Die sieben Minispiele stehen nacheinander am Ende dieser Seite, nicht mehr auf jeder Seite.
+
 Unter `/labor` laufen drei lokale Experimente. `assets/portfolio/lab.js`
 montiert die Instrumente im gerenderten Tab. Beim Verlassen stoppt die
 Wiedergabe und der AudioContext wird geschlossen. `instruments.js`
@@ -51,12 +56,11 @@ Für Desktop- und Mobilansicht, Navigation und Downloads gibt es zusätzlich
 
 ### Der Projekte-Tab
 
-Direkt unter den Filtern liegen alle Projekte in einem **Wechselraster**. Vorn stehen die drei mit
-einem **Trend-Rang**: Dropfall, Wavebreaker, Chromatic. Sie tragen in der oberen
-Ecke ein Flammen-Abzeichen mit ihrer Nummer, warm getönt gegen die aqua Palette,
-damit es als Feuer liest und nicht als zweites Statusschild. Den Rang setzt das
-Feld `trend: 1|2|3` am Projekt; ohne das Feld bleibt das Abzeichen aus. Dahinter
-folgen die übrigen nach Relevanz — was läuft und spielbar ist, steht weiter vorn. Jede Reihe trägt zwei Kacheln im
+Neun Projekte liegen in einem **Wechselraster**, in der Reihenfolge aus `PROJECTS`
+und `PROJECTS_DE`. Jedes trägt im Feld `skill` den Skill, den es zeigt. Projekte mit
+`archived: true` (Ideen und erste Versuche) stehen darunter im aufklappbaren Archiv.
+Die vier Hauptprojekte zeigen auf der Detailseite Problem, eigenen Anteil, Anteil der
+KI und Ergebnis (`cases` in der Komponente). Jede Reihe trägt zwei Kacheln im
 Verhältnis 5:7, und die nächste Reihe dreht es um: klein links und groß rechts,
 dann groß links und klein rechts. Bleibt am Ende eine Kachel allein, nimmt sie
 die ganze Breite. Unter 900 px Fensterbreite und auf dem Handy steht alles
@@ -75,7 +79,7 @@ und bei `prefers-reduced-motion` entfällt es.
 
 Die Startseite ist frei scrollbar. Erst der Kompass im Kopf öffnet die
 Rundführung. `assets/portfolio/tour.js` liest Reihenfolge und Texte direkt
-aus den acht Navigationsknöpfen. Die Tour startet manuell. „Auto“ fährt
+aus den sechs Navigationsknöpfen. Die Tour startet manuell. „Auto“ fährt
 durch längere Seiten und wechselt anschließend den Tab. Beim Scrollen oder
 Eingreifen pausiert die Wiedergabe. Escape und × beenden die Tour vor Ort.
 
@@ -114,55 +118,6 @@ das 15-Sekunden-Showreel. Das Reel lädt sechs Spielansichten erst beim
 - [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar/tree/439b98a/styles/pixel-rpg)
   ist die Stilreferenz für das 320 × 180 Pixel große Effektbild,
   die gestuften Animationen und den selbst komponierten Chiptune.
-
-### Die Leiste ueber den Kacheln
-
-Drei Ebenen, von grob nach fein:
-
-**Art** teilt zuerst auf: *Alle*, *Projekte*, *Spiele*. „Projekte" ist das, was
-Arbeit ist — bislang allein das Bestellsystem; alles andere sind Spiele oder
-Spielkonzepte. Das Feld dazu heisst `art`. Dass **Alle** dabei ist und der
-Standard bleibt, ist Absicht: mit nur zwei Knoepfen waere beim Aufschlagen der
-Seite immer eine Haelfte versteckt, und bei einem Verhaeltnis von 1 zu 10 waere
-das die falsche.
-
-**Sortieren nach** kennt drei Ordnungen. *Empfohlen* ist die feste Reihenfolge
-aus `PROJECTS`, die drei mit Trend-Rang zuerst. *Zuletzt gebaut* geht nach dem
-Feld `stand`, einem `JJJJ-MM` aus dem jeweiligen Zeitraum in den Eckdaten; was
-keinen Stand hat, weil noch kein Baustart war, rutscht ans Ende statt nach vorn.
-*Name A–Z* sortiert mit `localeCompare(..., "de")`, damit Umlaute und
-Kleinschreibung richtig einsortiert werden.
-
-**Filter** klappt Genre und Geraet auf. Der Knopf traegt die Zahl der gesetzten
-Filter, damit im zugeklappten Zustand sichtbar bleibt, dass etwas aktiv ist.
-
-### Filter nach Genre und Geraet
-
-Ueber dem Kachelraster stehen zwei Reihen Knoepfe. **Genre** hat bewusst nur sechs
-grobe Schubladen — Idle, Strategie, Karten, Lernspiel, Experiment, Anwendung —
-damit jeder Knopf mehrere Projekte trifft; feinere Begriffe haetten meist nur
-einen Treffer gehabt. **Spielbar auf** trennt Handy und PC.
-
-Innerhalb einer Reihe gilt **oder**, zwischen den Reihen **und**: „Idle oder
-Karten, und davon nur das, was am Handy laeuft". Jeder Knopf traegt seine
-Trefferzahl, gezaehlt gegen die jeweils andere Reihe — die Zahl zeigt also, was
-ein Klick wirklich braechte. Findet eine Auswahl nichts, steht dort ein Hinweis
-statt einer leeren Flaeche.
-
-`geraete` steht nur an dem, was sich wirklich spielen laesst. Von den sechs
-Browserspielen laeuft bislang allein **Dropfall** am Handy; die uebrigen fuenf
-sind auf PC gesetzt. Projekte ohne Spielfassung — das Bestellsystem, die
-Lernspiele, das Design-Dokument — tragen gar kein `geraete` und tauchen unter
-keinem der beiden Geraeteknoepfe auf. Das ist gewollt: man kann sie nirgends
-spielen.
-
-Die Filter stehen bewusst **nicht** in der Adresse. Sonst legte jeder Knopfdruck
-einen Verlaufseintrag an und die Zurueck-Taste kaeme nicht mehr aus den Projekten
-heraus.
-
-Auf dem Desktop rechnet das Wechselraster mit der **gefilterten** Laenge, nicht
-mit der vollen Projektzahl — sonst bekaeme die letzte Kachel einer ungeraden
-Auswahl nie die volle Breite.
 
 ### Die Detailseite
 

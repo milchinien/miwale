@@ -147,7 +147,9 @@ setPreview((canvas,mode)=>{
 
 // The direction comes from navigation order, including the mobile menu.
 function direction(from,to){
+  // Pages without a menu entry sit right behind the lab.
   const tabs=Array.from(folio.querySelectorAll('.links [data-tab]'),el=>el.dataset.tab)
+  tabs.splice(tabs.indexOf('lab')+1,0,'ai','devlog','whale')
   return tabs.indexOf(to)<tabs.indexOf(from)?-1:1
 }
 function commit(){
