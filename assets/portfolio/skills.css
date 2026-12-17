@@ -1,0 +1,50 @@
+/* Skills page, project summaries and the links that moved into the lab. */
+.portal-grid a{display:inline-flex;color:var(--paper);text-decoration:none;font:700 15px var(--font-body)}
+.portal-grid a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.folio .showcase .words h1{font-size:clamp(32px,3.6vw,62px)!important}
+.folio .mw-tile__body{padding-top:66px}
+.folio .skills-intro .words h1{font-size:clamp(38px,4.5vw,74px)!important}
+.skills-brief,.case-summary dl{margin:0}
+.skills-brief>div{display:grid;grid-template-columns:minmax(96px,26%) 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.skills-brief>div:first-child{border-top:1px solid var(--line)}
+.skills-brief dt,.case-summary dt{font:700 15px/1.5 var(--font-body);color:var(--accent)}
+.skills-brief dd{margin:0;font:600 clamp(17px,1.35vw,21px)/1.45 var(--font-body);color:var(--paper)}
+.skills-proof article{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px);align-items:center;padding:32px 0;border-top:1px solid var(--line)}
+.skills-proof img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
+.folio .skills-proof h3,.folio .skills-ai h3{margin:0 0 12px;font:700 clamp(23px,2.3vw,36px)/1.18 var(--display);letter-spacing:-.03em;color:var(--paper);text-wrap:balance}
+.skills-proof h3 em{font-style:normal;color:var(--accent)}
+.skills-proof .jump{margin-top:22px;text-decoration:none}
+.skills-split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,96px);margin-top:40px}
+.skills-split ul{margin:0;padding:0;list-style:none}
+.skills-split li{padding:14px 0;border-top:1px solid var(--line);font:500 17px/1.5 var(--font-body);color:var(--dim)}
+.case-summary{padding:44px 32px 0}
+.case-summary dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.6vw,40px)}
+.case-summary dl>div{border-top:1px solid var(--line);padding-top:16px}
+.case-summary dd{margin:8px 0 0;font:500 16px/1.6 var(--font-body);color:var(--ice-100)}
+.mw-tile__skill{font:700 16px/1.3 var(--font-body);color:var(--aqua-300)}
+.mw-detail__skill{display:block;margin-bottom:6px;font:700 clamp(17px,1.5vw,22px)/1.3 var(--font-body);letter-spacing:0;color:var(--aqua-300)}
+.mw-detail__skill:empty{display:none}
+.archive{margin-top:40px;padding:22px 0;border-block:1px solid var(--line);color:var(--dim);font:500 16px/1.6 var(--font-body)}
+.archive summary{cursor:pointer;font-weight:700;color:var(--paper)}
+.archive ul{margin:0;padding:0;list-style:none}
+.archive li{display:grid;grid-template-columns:minmax(180px,26%) 1fr;gap:6px 20px;align-items:baseline;padding:10px 0}
+.archive button{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--aqua-300);font:700 16px var(--font-body);text-align:left;cursor:pointer}
+.archive button:hover{text-decoration:underline}
+.folio .day-links{grid-template-columns:repeat(4,1fr)}
+.folio .whale-world:has(.day-links){min-height:0}
+.lab-more .index-row{text-decoration:none}
+.folio .lab-back{display:block;width:fit-content;margin-bottom:18px;padding:8px 0;color:var(--accent);font:700 15px var(--font-body);text-decoration:none}
+.lab-back:hover{text-decoration:underline}
+@media(max-width:1000px){
+ .folio .day-links,.case-summary dl{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .skills-proof article,.skills-split{grid-template-columns:minmax(0,1fr)}
+ .folio .picks.portals .portal-grid{grid-template-columns:minmax(0,1fr)}
+ .picks.portals .portal-grid a{aspect-ratio:1.9;min-height:0}
+ .case-summary{padding-inline:20px}
+ .archive li{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .folio .day-links,.case-summary dl{grid-template-columns:minmax(0,1fr)}
+}

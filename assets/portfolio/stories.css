@@ -1,6 +1,6 @@
 .folio .picks.portals .portal-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:clamp(12px,2vw,32px)}
-.picks.portals .portal-grid button{aspect-ratio:1.26;min-height:180px}
-.picks.portals .portal-grid button:before{background:linear-gradient(0deg,#060c1afc,#060c1acc 22%,transparent 86%)}
+.picks.portals .portal-grid a{aspect-ratio:1.26;min-height:180px}
+.picks.portals .portal-grid a:before{background:linear-gradient(0deg,#060c1afc,#060c1acc 22%,transparent 86%)}
 .folio .whale-sketch{width:100%;aspect-ratio:3/2;display:grid;place-items:center}
 .whale-sketch .whale-mark{max-height:100%;object-fit:contain}
 .whale-sketch canvas{width:100%;filter:drop-shadow(0 0 30px #58daff66)}
@@ -39,13 +39,13 @@
 @media(max-width:980px){
  .case-host{grid-template-columns:minmax(0,1fr);gap:10px}
  .case-steps button{padding:12px 0}
- .picks.portals .portal-grid button{padding:14px}
+ .picks.portals .portal-grid a{padding:14px}
  .folio .feedback{gap:4px}
  .experiment .feedback button{padding:9px;font-size:12px}
 }
 @media(max-width:760px),(max-aspect-ratio:1/1){
  .folio .picks.portals .portal-grid{grid-template-columns:1fr}
- .picks.portals .portal-grid button{aspect-ratio:auto;min-height:155px;padding:18px}
+ .picks.portals .portal-grid a{aspect-ratio:auto;min-height:155px;padding:18px}
  .whale-sketch{grid-row:1;max-width:320px;justify-self:center}
  .folio .whale-sketch img{width:70%}
  .folio .experiment{padding-inline:8px}
@@ -70,7 +70,7 @@
 .print-view:after{content:"↔";position:absolute;left:var(--sun);top:29%;transform:translate(-50%,-50%);font:700 clamp(20px,3vw,42px)/1 var(--font-body);color:#182a47;pointer-events:none}
 .print-view:active:after{opacity:0}
 .folio .picks.portals .portal-grid strong{font:700 clamp(22px,2vw,34px)/1.2 var(--font-brand);color:#fff}
-.folio .picks.portals .portal-grid span{font-size:clamp(13px,1.1vw,17px)}
+.folio .picks.portals .portal-grid a>span{font-size:clamp(13px,1.1vw,17px)}
 
 .folio .tab-intro{
   display:block;

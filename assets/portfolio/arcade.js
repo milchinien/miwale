@@ -1,5 +1,5 @@
 import { reduced } from './effects.js'
-// A single board follows the current portfolio tab. No scores leave the page.
+// All seven boards live in the lab, one after the other. No scores leave the page.
 const levels = {
   start: ['Echolot','Echo sounder','Fang fünf leuchtende Echos im Wasser.','Catch five glowing echoes in the water.'],
   about: ['Mein Name in sechs Buchstaben','Six letters, one name','Baue miwale aus den Anfängen von Michel, Waggoner und Leipzig.','Build miwale from the beginnings of Michel, Waggoner and Leipzig.'],
@@ -15,6 +15,8 @@ let saved
 try { saved=JSON.parse(localStorage.getItem(storageKey)) } catch { /* private browsing */ }
 const solved=new Set(keys.filter(key=>Array.isArray(saved?.games) && saved.games.includes(key)))
 let launched=saved?.plane===true
+// Returning visitors continue with the first game they have not solved.
+let level=keys.find(key=>!solved.has(key)) ?? keys[0]
 export const starWhale=()=>launched && solved.size===keys.length
 
 function record(key){
@@ -39,7 +41,7 @@ function record(key){
 document.addEventListener('click',event=>{
   if(event.target.closest('.harbor .post') && !launched){
     record('plane')
-    if(starWhale()) document.querySelector('.arc-progress').textContent='✦ 7 / 7'
+    if(starWhale()) document.querySelector('.arc-progress')?.replaceChildren('✦ 7 / 7')
   }
   if(event.target.closest('.links [data-tab],.mast .brand'))document.querySelector('.star-invite')?.remove()
 })
@@ -60,7 +62,6 @@ function drawGame(host,key) {
   const t=(a,b)=>de?a:b
   const index=keys.indexOf(key)
   const next=keys[(index+1)%keys.length]
-  const nav=()=>document.querySelector('.links [data-tab="'+next+'"]')
   const info=levels[key]
   host.innerHTML=`
     <button class="arc-shortcut" aria-label="${t('Zum Minispiel','Go to mini-game')}" title="${info[de?0:1]}">
@@ -73,7 +74,7 @@ function drawGame(host,key) {
         <p>${info[de?2:3]}</p>
         <div class="arc-progress" aria-live="polite"></div>
         <div class="arc-actions"><button class="arc-reset">${t('Neustart','Restart')} ↻</button>
-        <button class="arc-next">${t('Weiter zu','Next up')} ${nav()?.textContent || next} →</button></div>
+        <button class="arc-next">${t('Nächstes Spiel','Next game')} →</button></div>
       </div>
       <div class="arc-board arc-${key}"></div>
     </section>`
@@ -86,7 +87,7 @@ function drawGame(host,key) {
     section.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
   }
   el('.arc-shortcut').onclick=open
-  el('.arc-next').onclick=()=>nav().click()
+  el('.arc-next').onclick=()=>{level=next;drawGame(host,level);el('h2').focus({preventScroll:true})}
   const progress=()=>solved.size+t(' von 7 gelöst',' of 7 solved')
   if(solved.size) status.textContent=(solved.has(key)?'✓ ':'')+progress()
   const clue=()=>{
@@ -229,11 +230,9 @@ const visibility=new IntersectionObserver(entries=>{
 },{threshold:.25})
 function mount(){
   const host=document.querySelector('.arcade-host[data-dc-tpl]')
-  if(!host || !Object.hasOwn(levels,host.dataset.level))return
-  const id=host.dataset.level+host.lang
-  if(host.dataset.mounted===id)return
-  host.dataset.mounted=id
-  drawGame(host,host.dataset.level)
+  if(!host || host.dataset.mounted===host.lang)return
+  host.dataset.mounted=host.lang
+  drawGame(host,level)
 }
-new MutationObserver(mount).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-level','lang']})
+new MutationObserver(mount).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['lang']})
 mount()

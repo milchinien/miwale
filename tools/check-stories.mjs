@@ -21,7 +21,18 @@ try{
       assert.match(await intro.innerText(),/^[^.!?]+[.]$/)
       assert.ok(await intro.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.folio h1').getBoundingClientRect().top+1))
     }
+    // The whale, devlog and hit experiment are reached through the lab.
+    const side={ai:'/ki-workflow',devlog:'/devlog',whale:'/der-wal'}
     const visit=async id=>{
+      if(side[id]){
+        await visit('lab')
+        await click('.lab-more a[href="'+side[id]+'"]')
+        await page.waitForSelector('.folio[data-page="'+id+'"]')
+        assert.equal(await page.locator('.links .active').getAttribute('data-tab'),'lab')
+        assert.equal(new URL(page.url()).pathname,side[id])
+        await checkIntro()
+        return
+      }
       if(await get('.menu').isVisible())await click('.menu')
       await click('.links [data-tab="'+id+'"]')
       await page.waitForSelector('.folio[data-page="'+id+'"]')
@@ -31,23 +42,36 @@ try{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name)
       if(process.env.STORY_SHOTS)await page.screenshot({path:process.env.TEMP+'/check-'+width+'-'+name+'.jpg'})
     }
-    await page.waitForSelector('.portal-grid button')
-    assert.equal(await page.locator('.portal-grid button').count(),3)
+    await page.waitForSelector('.portal-grid a')
+    assert.equal(await page.locator('.portal-grid a').count(),3)
     await checkIntro()
     await get('.picks').scrollIntoViewIfNeeded()
     await check('home')
+    assert.equal(await page.locator('.portal-grid a').nth(1).getAttribute('href'),'/')
+    await visit('skills')
+    assert.equal(await page.locator('.skills-proof article').count(),5)
+    await check('skills')
     await visit('about')
+    assert.equal(await page.locator('.day-links a').count(),4)
     await check('about')
+    await visit('games')
+    assert.equal(await page.locator('.mw-tile').count(),9)
+    await click('.archive summary')
+    assert.equal(await page.locator('.archive button').count(),3)
+    await check('projects')
     await visit('whale')
     await click('.whale-toggle')
     await page.waitForSelector('.whale-sketch canvas')
     await check('whale')
-    for(let i=1;i<=3;i++){
+    for(let i=1;i<=4;i++){
       await visit('games')
       await click('.switcher button:nth-child('+i+')')
       await click('.showcase .primary')
-      await page.waitForSelector('.case-steps button')
+      await page.waitForSelector('.case-summary')
+      assert.equal(await page.locator('.case-summary dt').count(),4)
       await checkIntro()
+      if(i===1){await check('project1');continue}
+      await page.waitForSelector('.case-steps button')
       for(let j=1;j<=3;j++){
         await click('.case-steps button:nth-child('+j+')')
         await get('.case-frame img').evaluate(img=>img.decode())

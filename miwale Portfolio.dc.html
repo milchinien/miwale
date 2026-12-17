@@ -208,22 +208,6 @@
   }
   /* Ohne Zeigergeraet gibt es kein Ueberfahren — Neigung und Abdunkeln entfallen */
 
-  /* ---- Trend-Abzeichen: die drei meistgespielten Projekte ----
-     Warm gegen die aqua Palette, damit die Flamme als Feuer liest und nicht als
-     zweites Statusschild. Kacheln ohne Rang tragen dieselbe Marke mit --aus und
-     blenden sie aus: sc-for kann keine Bedingung, also entscheidet die Klasse. */
-  .mw-trend {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 11px 5px 8px; border-radius: 999px;
-    background: rgba(46,20,4,.58);
-    border: 1px solid rgba(232,163,61,.52);
-    box-shadow: 0 0 18px rgba(232,163,61,.20);
-    font: var(--type-code); font-size: 10px; letter-spacing: .08em;
-    text-transform: uppercase; white-space: nowrap; color: var(--amber-200);
-  }
-  .mw-trend--aus { display: none; }
-  .mw-trend__flamme { display: block; width: 13px; height: 13px; flex: none; color: var(--amber-500); }
-
   /* ---- Trend-Karten auf der Startseite ----
      Dieselbe Karte in beiden Fassungen, nur der Container unterscheidet sich:
      nebeneinander auf dem Desktop, untereinander am Handy. Angefasst wird sie
@@ -245,111 +229,6 @@
   .mw-hot__name { font: var(--type-h3); font-size: 18px; letter-spacing: var(--track-tight); color: #fff; }
   .mw-hot__sub { font: var(--type-body-sm); font-size: 13px; line-height: 1.5; color: rgba(237,243,249,.72); }
 
-  /* ---- Filterleiste ueber den Projekten ----
-     Mehrfachauswahl: innerhalb einer Gruppe gilt oder, zwischen den Gruppen und.
-     Angefasst wird ueber :active, am Finger gibt es kein Ueberfahren. Die Knoepfe
-     sind 44px hoch, damit sie auch am Handy sicher zu treffen sind. */
-  .mw-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .mw-chip {
-    display: inline-flex; align-items: center; gap: 7px;
-    min-height: 44px; padding: 8px 15px; margin: 0; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06);
-    color: rgba(237,243,249,.82); font: var(--type-label); font-size: 13px;
-    cursor: pointer; white-space: nowrap; text-align: left;
-    transition: background 220ms, border-color 220ms, color 220ms;
-  }
-  .mw-chip:active { border-color: rgba(127,224,238,.5); }
-  .mw-chip:focus-visible { outline: 2px solid var(--aqua-300); outline-offset: 2px; }
-  @media (hover: hover) { .mw-chip:hover { background: rgba(255,255,255,.11); } }
-  .mw-chip--an {
-    background: rgba(127,224,238,.18);
-    border-color: rgba(127,224,238,.55);
-    color: #EAF9FF;
-  }
-  .mw-chip__zahl { font: var(--type-code); font-size: 10px; opacity: .7; }
-  .mw-filter__titel {
-    font: var(--type-eyebrow); letter-spacing: var(--track-caps);
-    text-transform: uppercase; font-size: 11px; color: var(--aqua-300);
-  }
-  .mw-leer {
-    padding: 28px 20px; border-radius: 18px; text-align: center;
-    border: 1px dashed rgba(255,255,255,.20); background: rgba(255,255,255,.04);
-    font: var(--type-body-sm); color: rgba(237,243,249,.72);
-  }
-  @media (prefers-reduced-motion: reduce) { .mw-chip { transition: none !important; } }
-
-  /* ---- Leiste ueber den Projekten: Art, Sortierung, Filter ----
-     Die Art teilt zuerst grob auf, darunter sitzen Sortierung links und der
-     Filterknopf rechts. Die Genre- und Geraeteknöpfe stecken im Klappfeld,
-     damit über den Kacheln nicht drei Reihen Knöpfe stehen. */
-  .mw-seg {
-    /* align-self, damit die Pille ihren Inhalt umschliesst statt sich im
-       Flex-Container ueber die ganze Breite zu ziehen. */
-    display: inline-flex; align-self: flex-start;
-    padding: 4px; gap: 4px; border-radius: 999px;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
-    max-width: 100%; flex-wrap: wrap;
-  }
-  .mw-seg__knopf {
-    display: inline-flex; align-items: center; gap: 7px;
-    min-height: 40px; padding: 8px 17px; margin: 0; border: 0; border-radius: 999px;
-    background: transparent; color: rgba(237,243,249,.72);
-    font: var(--type-label); font-size: 14px; cursor: pointer; white-space: nowrap;
-    transition: background 220ms, color 220ms;
-  }
-  @media (hover: hover) { .mw-seg__knopf:hover { background: rgba(255,255,255,.08); } }
-  .mw-seg__knopf:focus-visible { outline: 2px solid var(--aqua-300); outline-offset: 2px; }
-  .mw-seg__knopf--an { background: rgba(127,224,238,.20); color: #EAF9FF; }
-  .mw-seg__zahl { font: var(--type-code); font-size: 10px; opacity: .7; }
-
-  .mw-werkzeuge {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
-  }
-  .mw-sortier { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
-  .mw-sortmenu { position: relative; width: 208px; max-width: 100%; }
-  .mw-sortmenu summary {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    min-height: 46px; padding: 10px 14px; box-sizing: border-box;
-    border: 1px solid rgba(191,233,242,.3); border-radius: 14px;
-    background: #103441; color: #EAF9FF; font: var(--type-label); font-size: 15px;
-    cursor: pointer; list-style: none; user-select: none; touch-action: manipulation;
-  }
-  .mw-sortmenu summary::-webkit-details-marker { display: none; }
-  .mw-sortmenu summary svg { flex: none; transition: transform 160ms ease; color: #9EDBE5; }
-  .mw-sortmenu[open] { z-index: 30; }
-  .mw-sortmenu[open] summary { border-color: #7FE0EE; background: #163E4B; }
-  .mw-sortmenu[open] summary svg { transform: rotate(180deg); }
-  .mw-sortmenu__liste {
-    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
-    display: grid; gap: 3px; padding: 6px; border-radius: 16px;
-    background: #0B2936; border: 1px solid rgba(191,233,242,.28);
-    box-shadow: 0 14px 36px rgba(0,10,18,.38);
-  }
-  .mw-sortmenu__option {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px;
-    background: transparent; color: #DAEDF2; font: var(--type-label); font-size: 15px;
-    text-align: left; cursor: pointer; touch-action: manipulation;
-  }
-  .mw-sortmenu__option svg { opacity: 0; flex: none; color: #98E7EF; }
-  .mw-sortmenu__option[aria-pressed="true"] { background: #1C4653; color: #fff; }
-  .mw-sortmenu__option[aria-pressed="true"] svg { opacity: 1; }
-  .mw-sortmenu summary:focus-visible, .mw-sortmenu__option:focus-visible { outline: 2px solid #7FE0EE; outline-offset: 3px; }
-  @media (hover: hover) { .mw-sortmenu summary:hover, .mw-sortmenu__option:hover { background: #204957; } }
-  @media (max-width: 480px) { .mw-sortier { width: 100%; justify-content: space-between; gap: 8px; } .mw-sortmenu { width: 190px; flex-shrink: 0; } .mw-sortier > .mw-filter__titel { font-size: 10px; } }
-  @media (prefers-reduced-motion: reduce) { .mw-sortmenu summary svg { transition: none; } }
-
-  .mw-filterfeld {
-    display: flex; flex-direction: column; gap: 14px; padding: 18px;
-    border-radius: 18px; background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.14);
-  }
-  .mw-chip__pfeil { transition: transform 240ms cubic-bezier(.22,.61,.36,1); }
-  .mw-chip--offen .mw-chip__pfeil { transform: rotate(180deg); }
-  @media (prefers-reduced-motion: reduce) {
-    .mw-seg__knopf, .mw-chip__pfeil { transition: none !important; }
-  }
   /* Auf dem Desktop stehen die drei nebeneinander, darunter untereinander. */
   .mw-hotgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .mw-artgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
@@ -653,6 +532,7 @@
 <link rel="stylesheet" href="/assets/portfolio/passage.css">
 <link rel="stylesheet" href="/assets/portfolio/effects.css">
 <link rel="stylesheet" href="/assets/portfolio/stories.css">
+<link rel="stylesheet" href="/assets/portfolio/skills.css">
 </helmet>
 
 <div style="min-height: 100dvh; background: #050A16; position: relative;">
@@ -714,13 +594,9 @@
           <h1>Michel<br>Waggoner<span>.</span></h1>
           <p>{{ t.opening }}</p>
           <div class="actions">
-            <button class="play discover" onClick="{{ goGames }}">{{ tour.discover }} <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 10h17m-7-7 7 7-7 7"/></svg></button>
+            <button class="play discover" onClick="{{ goSkills }}">{{ tour.discover }} <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 10h17m-7-7 7 7-7 7"/></svg></button>
             <button class="reel"><svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="10"/><path d="M9 7l6 4-6 4z" fill="currentColor" stroke="none"/></svg>Showreel</button>
           </div>
-          <button class="lab-entry" onClick="{{ openLab }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-40 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(40 12 12)"/></svg>
-            {{ labLink }} ↗
-          </button>
         </div>
         <div class="horizon">
           <span class="place"><svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v2h2v2h1v7h-2v2h-2v2H9v3H7v-3H5v-2H3v-2H1V5h1V3h2zm2 5v4h4V6z"/></svg>Leipzig, DE</span>
@@ -733,11 +609,53 @@
         <h2>{{ tour.explore }}</h2>
         <div class="portal-grid">
           <sc-for list="{{ portals }}" as="door">
-            <button onClick="{{ door.visit }}">
+            <a href="{{ door.href }}" onClick="{{ door.visit }}">
               <img src="{{ door.src }}" loading="lazy" alt="">
               <strong>{{ door.label }}</strong>
-              <span>{{ door.caption }} ↗</span>
-            </button>
+              <span>{{ door.caption }} →</span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSkills }}">
+    <div data-mw-anim="skills">
+      <section class="exhibit skills-intro">
+        <div class="words">
+          <span class="chapter">{{ skills.chapter }}</span>
+          <span class="tab-intro">{{ tabIntro }}</span>
+          <h1>{{ skills.title }}</h1>
+          <p>{{ skills.lead }}</p>
+          <div class="choices">
+            <button class="primary" onClick="{{ goContact }}">{{ skills.write }} →</button>
+            <button class="jump">{{ skills.proof }} ↓</button>
+          </div>
+        </div>
+        <dl class="skills-brief">
+          <sc-for list="{{ skills.brief }}" as="row"><div><dt>{{ row.label }}</dt><dd>{{ row.text }}</dd></div></sc-for>
+        </dl>
+      </section>
+      <section class="notebook skills-proof">
+        <h2>{{ skills.proof }}</h2>
+        <sc-for list="{{ skills.rows }}" as="row">
+          <article>
+            <img src="{{ row.src }}" loading="lazy" alt="">
+            <div>
+              <h3>{{ row.skill }} <em>| {{ row.name }}</em></h3>
+              <p>{{ row.text }}</p>
+              <a class="jump" href="{{ row.href }}" onClick="{{ row.visit }}">{{ row.action }} →</a>
+            </div>
+          </article>
+        </sc-for>
+      </section>
+      <section class="notebook skills-ai">
+        <h2>{{ skills.aiTitle }}</h2>
+        <p>{{ skills.aiLead }}</p>
+        <div class="skills-split">
+          <sc-for list="{{ skills.split }}" as="side">
+            <div><h3>{{ side.title }}</h3><ul><sc-for list="{{ side.items }}" as="item"><li>{{ item }}</li></sc-for></ul></div>
           </sc-for>
         </div>
       </section>
@@ -751,9 +669,9 @@
 
       <section class="exhibit showcase">
         <div class="words">
-          <span class="chapter">{{ t.projectsEyebrow }} · {{ feature.kind }}</span>
+          <span class="chapter">{{ t.projectsEyebrow }} · {{ feature.name }}</span>
           <span class="tab-intro">{{ tabIntro }}</span>
-          <h1>{{ feature.name }}</h1>
+          <h1>{{ feature.skill }}</h1>
           <p>{{ feature.question }}</p>
           <div class="choices">
             <button class="primary" onClick="{{ feature.visit }}">{{ tour.open }} ↗</button>
@@ -765,7 +683,7 @@
         </div>
         <button class="monitor" onClick="{{ feature.visit }}" aria-label="{{ feature.name }}">
           <img src="{{ feature.preview }}" alt="">
-          <video class="footage" muted playsinline loop preload="none" data-source="{{ feature.clip }}"></video>
+          <sc-if value="{{ feature.clip }}"><video class="footage" muted playsinline loop preload="none" data-source="{{ feature.clip }}"></video></sc-if>
         </button>
       </section>
 
@@ -773,74 +691,14 @@
         <h2 class="mw-breit">{{ tour.all }}</h2>
 
 
-        <div class="mw-breit" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 30px;">
-
-          <div class="mw-seg" role="group" aria-label="{{ t.typeAria }}">
-            <sc-for list="{{ artKnoepfe }}" as="a" hint-placeholder-count="3">
-              <button type="button" class="{{ a.cls }}" onClick="{{ a.waehlen }}" aria-pressed="{{ a.gedrueckt }}" aria-label="{{ a.aria }}">
-                <span>{{ a.label }}</span><span class="mw-seg__zahl">{{ a.treffer }}</span>
-              </button>
-            </sc-for>
-          </div>
-
-          <div class="mw-werkzeuge">
-            <div class="mw-sortier">
-              <span class="mw-filter__titel" id="mw-sort-label">{{ t.sortBy }}</span>
-              <details class="mw-sortmenu" onKeyDown="{{ sortierTasten }}" onBlur="{{ sortierVerlassen }}">
-                <summary aria-labelledby="mw-sort-label mw-sort-current"><span id="mw-sort-current">{{ sortierLabel }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <div class="mw-sortmenu__liste" role="group" aria-label="{{ t.sortAria }}">
-                  <sc-for list="{{ sortierWerte }}" as="o" hint-placeholder-count="3">
-                    <button type="button" class="mw-sortmenu__option" aria-pressed="{{ o.aktiv }}" onClick="{{ o.waehlen }}"><span>{{ o.label }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button>
-                  </sc-for>
-                </div>
-              </details>
-            </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-              <span style="font: var(--type-code); font-size: 11px; color: rgba(237,243,249,.62);">{{ trefferText }}</span>
-              <button type="button" class="{{ filterKnopfCls }}" onClick="{{ filterUmschalten }}" aria-expanded="{{ filterOffen }}">
-                <span>{{ filterKnopfText }}</span><svg class="mw-chip__pfeil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <sc-if value="{{ filterOffen }}" hint-placeholder-val="{{ true }}">
-            <div class="mw-filterfeld">
-              <div class="mw-filter">
-                <span class="mw-filter__titel" style="width: 100%;">Genre</span>
-                <sc-for list="{{ genreKnoepfe }}" as="k" hint-placeholder-count="6">
-                  <button type="button" class="{{ k.cls }}" onClick="{{ k.umschalten }}" aria-pressed="{{ k.gedrueckt }}" aria-label="{{ k.aria }}">
-                    <span>{{ k.label }}</span><span class="mw-chip__zahl">{{ k.treffer }}</span>
-                  </button>
-                </sc-for>
-              </div>
-              <div class="mw-filter">
-                <span class="mw-filter__titel" style="width: 100%;">{{ t.playableOn }}</span>
-                <sc-for list="{{ geraetKnoepfe }}" as="k" hint-placeholder-count="2">
-                  <button type="button" class="{{ k.cls }}" onClick="{{ k.umschalten }}" aria-pressed="{{ k.gedrueckt }}" aria-label="{{ k.aria }}">
-                    <span>{{ k.label }}</span><span class="mw-chip__zahl">{{ k.treffer }}</span>
-                  </button>
-                </sc-for>
-              </div>
-              <sc-if value="{{ filterAktiv }}" hint-placeholder-val="{{ false }}">
-                <div>
-                  <button type="button" class="mw-chip" onClick="{{ filterLeeren }}" style="min-height: 36px; padding: 6px 14px;">{{ t.resetFilters }}</button>
-                </div>
-              </sc-if>
-            </div>
-          </sc-if>
-        </div>
-
-        <sc-if value="{{ nichtsGefunden }}" hint-placeholder-val="{{ false }}">
-          <p class="mw-leer mw-breit" style="margin: 0 auto;">{{ t.nothingFound }}</p>
-        </sc-if>
-
         <div class="mw-tiles mw-breit">
           <sc-for list="{{ projects }}" as="p" hint-placeholder-count="{{ 4 }}">
             <button type="button" class="{{ p.cls }}" onClick="{{ p.open }}" aria-label="{{ p.aria }}">
               <span class="mw-tile__bg" style="background-image: url({{ p.preview }});"></span>
               <span class="mw-tile__veil"></span>
-              <span class="mw-tile__meta"><span class="mw-tile__badge">{{ p.status }}</span><span class="{{ p.trendCls }}"><svg class="mw-trend__flamme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>{{ p.trendText }}</span></span></span>
+              <span class="mw-tile__meta"><span class="mw-tile__badge">{{ p.status }}</span></span>
               <span class="mw-tile__body">
+                <span class="mw-tile__skill">{{ p.skill }}</span>
                 <span class="mw-tile__title">{{ p.name }}</span>
                 <span class="mw-tile__rule"></span>
                 <span class="mw-tile__sub">{{ p.tagline }}</span>
@@ -849,6 +707,12 @@
             </button>
           </sc-for>
         </div>
+
+        <details class="mw-breit archive">
+          <summary>{{ archiveTitle }}</summary>
+          <p>{{ archiveText }}</p>
+          <ul><sc-for list="{{ archive }}" as="p"><li><button type="button" onClick="{{ p.open }}">{{ p.name }}</button><span>{{ p.tagline }}</span></li></sc-for></ul>
+        </details>
 
         <div class="mw-breit" style="margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap;">
           <x-import component-from-global-scope="MiwaleDesignSystem_4a4112.Button" as="a" href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer" hint-size="auto,42px">{{ t.allRepos }}</x-import>
@@ -901,7 +765,7 @@
               <div class="mw-glas">
                 <div class="mw-glas__inhalt">
                   <span class="tab-intro">{{ tabIntro }}</span>
-                  <h1 class="mw-detail__titel">{{ detail.name }}</h1>
+                  <h1 class="mw-detail__titel"><span class="mw-detail__skill">{{ detail.skillLine }}</span>{{ detail.name }}</h1>
                 </div>
               </div>
 
@@ -945,6 +809,14 @@
           </div>
         </section>
 
+        <sc-if value="{{ detail.hasCase }}">
+        <section class="case-summary">
+          <dl class="mw-breit">
+            <sc-for list="{{ detail.caseRows }}" as="row"><div><dt>{{ row.label }}</dt><dd>{{ row.text }}</dd></div></sc-for>
+          </dl>
+        </section>
+        </sc-if>
+
         <section style="position: relative; padding: 52px 32px 0;">
           <div class="mw-breit" style="display: flex; flex-direction: column; gap: 18px;">
             <span style="font: var(--type-eyebrow); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--aqua-300);">{{ t.howBuilt }}</span>
@@ -987,6 +859,7 @@
     <div data-mw-anim="whale">
       <section class="exhibit whale-story">
         <div class="words">
+          <a class="lab-back" href="/labor" onClick="{{ openLab }}">← {{ labName }}</a>
           <span class="chapter">{{ whale.title }}</span>
           <span class="tab-intro">{{ tabIntro }}</span>
           <h1><span>mi</span><em>wale</em></h1>
@@ -1020,7 +893,7 @@
           <span class="tab-intro">{{ tabIntro }}</span>
           <h1>Michel<br>Waggoner</h1>
           <p>{{ tour.story }}</p>
-          <button class="jump">{{ t.timelineTitle }} ↓</button>
+          <button class="jump">{{ dayTitle }} ↓</button>
         </div>
         <div class="album">
           <button class="prints" onClick="{{ nextMemory }}" aria-label="{{ tour.nextPhoto }}">
@@ -1029,6 +902,14 @@
             </sc-for>
           </button>
           <div class="flip"><button onClick="{{ prevMemory }}" aria-label="{{ t.prevImage }}">←</button><span>{{ memoryIndex }}</span><button onClick="{{ nextMemory }}" aria-label="{{ t.nextImage }}">→</button></div>
+        </div>
+      </section>
+      <section class="notebook whale-world">
+        <h2>{{ dayTitle }}</h2>
+        <div class="whale-links day-links">
+          <sc-for list="{{ day }}" as="entry">
+            <article><h3><a href="{{ entry.url }}">{{ entry.label }} ↗</a></h3><p>{{ entry.text }}</p></article>
+          </sc-for>
         </div>
       </section>
       <section class="notebook">
@@ -1046,12 +927,22 @@
     </div>
   </sc-if>
   <sc-if value="{{ isLab }}">
-    <div data-mw-anim="lab"><div class="studio-host" lang="{{ language }}"></div></div>
+    <div data-mw-anim="lab"><div class="studio-host" lang="{{ language }}"></div>
+      <section class="notebook lab-more">
+        <h2>{{ labMoreTitle }}</h2>
+        <div class="epochs">
+          <sc-for list="{{ labMore }}" as="row">
+            <a class="index-row" href="{{ row.href }}" onClick="{{ row.visit }}"><small>{{ row.label }}</small><strong>{{ row.text }}</strong></a>
+          </sc-for>
+        </div>
+      </section>
+    </div>
   </sc-if>
   <sc-if value="{{ isAi }}">
     <div data-mw-anim="ai">
       <section class="exhibit lab">
         <div class="words">
+          <a class="lab-back" href="/labor" onClick="{{ openLab }}">← {{ labName }}</a>
           <span class="chapter">{{ tour.process }} · Dropfall</span>
           <span class="tab-intro">{{ tabIntro }}</span>
           <h1>{{ tour.design }}</h1>
@@ -1084,6 +975,7 @@
     <div data-mw-anim="devlog">
       <section class="exhibit journal">
         <div class="words">
+          <a class="lab-back" href="/labor" onClick="{{ openLab }}">← {{ labName }}</a>
           <span class="chapter">Devlog · {{ entry.date }} · {{ entry.name }}</span>
           <span class="tab-intro">{{ tabIntro }}</span>
           <h1>{{ entry.buildTitle }}</h1>
@@ -1128,6 +1020,7 @@
             <a href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             <a href="https://milchinien.itch.io/" target="_blank" rel="noopener noreferrer">itch.io ↗</a>
             <a href="https://www.youtube.com/@miwale-games" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            <a href="https://discord.gg/CBVsusF9KW" target="_blank" rel="noopener noreferrer">Discord ↗</a>
           </div>
         </div>
         <button class="post" aria-label="{{ tour.launch }}" title="{{ tour.launch }}">
@@ -1139,15 +1032,16 @@
     </div>
   </sc-if>
 
-  <sc-if value="{{ showArcade }}"><div class="arcade-host" lang="{{ language }}" data-level="{{ tab }}"></div></sc-if>
+  <sc-if value="{{ showArcade }}"><div class="arcade-host" lang="{{ language }}"></div></sc-if>
   <footer style="position: relative; overflow: hidden; margin-top: auto; background: linear-gradient(180deg, rgba(1,10,17,0) 0%, rgba(1,10,17,.22) 46%, rgba(1,10,17,.44) 100%); padding: 72px 32px 48px;">
     <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px;">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
         <img src="assets/logo-wordmark-light.png" alt="miwale" style="height: 26px; width: auto;">
-        <div style="display: flex; gap: 20px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 20px;">
           <a href="https://github.com/milchinien" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); color: var(--aqua-300);">GitHub</a>
           <a href="https://milchinien.itch.io/" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); color: var(--aqua-300);">itch.io</a>
           <a href="https://www.youtube.com/@miwale-games" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); color: var(--aqua-300);">YouTube</a>
+          <a href="https://discord.gg/CBVsusF9KW" target="_blank" rel="noopener noreferrer" style="font: var(--type-label); color: var(--aqua-300);">Discord</a>
           <a href="mailto:michi.waggoner@gmail.com" style="font: var(--type-label); color: var(--aqua-300);">{{ t.email }}</a>
         </div>
       </div>
@@ -1190,47 +1084,36 @@
 // die Screenshots aus den veröffentlichten Fassungen auf GitHub Pages.
 const PROJECTS = [
   {
-    id: "dropfall", name: "Dropfall", trend: 1,
-    preview: "assets/games/previews/dropfall-v1.webp",
-    kind: "Idle incremental", status: "Playable prototype",
-    genres: ["Idle", "Strategy"], geraete: ["pc", "handy"],
-    art: "spiel", stand: "2026-09",
-    tagline: "Balls fall through pegs and collect sparks on every contact",
-    lead: "An incremental with a run structure. Balls fall through an arena of pegs and collect sparks on every contact. The skill tree is the main view; from there you start a run, and the run ends when the life bar is empty.",
-    tags: ["TypeScript", "Skill tree", "Balancing simulation", "Playable on phone"],
-    shot: "assets/games/dropfall-main.webp",
-    shotAlt: "Arena 1 from Dropfall with a falling ball and pegs",
-    shots: [
-      { src: "assets/games/dropfall-1.webp", alt: "Dropfall skill tree in Outhold style" }
-    ],
-    shotsCaption: "Arena and skill tree — a circle means unlocked, a question mark means locked.",
-    buildTitle: "Proving numbers instead of guessing",
+    id: "xrai", name: "XRAI Order System", skill: "Client work & web development",
+    preview: "assets/games/previews/xrai-v1.webp",
+    kind: "Ordering system for restaurants", status: "In production",
+    tagline: "QR code on the table, order, the kitchen sees it instantly — real operation",
+    lead: "Guests at the Gasthof Nüßleshof scan the QR code on their table, open the menu and order. The order shows up on an admin page where the kitchen works through it — real operation, not an exercise.",
+    tags: ["TypeScript", "Client project", "CI/CD", "Container"],
+    shot: "assets/games/ph-xrai.svg",
+    shotAlt: "Placeholder for the XRAI Order System",
+    shots: [],
+    shotsCaption: "",
+    buildTitle: "From the first conversations to launch in under twenty hours",
     build: [
-      "Started in September 2026, now at 18 commits. The current version is v0.5: seals and the forge were added, the tiers in the skill tree got shorter, and the currencies got their own colors.",
-      "Four currencies separate the run from progression. Sparks drop during a run and don't survive it. Money is paid out at the end of a run and goes into the skill tree. Shards only come from direct peg hits, crowns once per mastered arena.",
-      "The life bar is measured in seconds and drains disproportionately fast — only direct contacts heal. The same number is the reward at the end: whoever plays deep into the ramp gets paid for it.",
-      "Touch controls came last: in portrait mode the HUD stacks up so the game also runs on a phone.",
-      "It comes with a headless balancing simulation. It plays entire campaigns through the real physics, so number changes are proven instead of guessed."
+      "Started in May 2026. From the first conversations through concept, frontend, backend and data storage to reviews, security scans, containers, CI/CD, deployment and DNS, I took the project to launch in under twenty working hours. A senior developer reviewed my work.",
+      "This is the only repository here that isn't public: it belongs to the client. That's why I use an illustration here to keep the client’s live data private.",
+      "It's the only project on this site that strangers use every day without knowing I built it."
     ],
     facts: [
-      { value: "September 2026", label: "Timeframe" },
-      { value: "18", label: "Commits" },
-      { value: "v0.5", label: "Current version" },
-      { value: "4", label: "Currencies" }
+      { value: "May 2026", label: "Timeframe" },
+      { value: "under 20 h", label: "to launch" },
+      { value: "23", label: "Pull requests" },
+      { value: "83", label: "Commits" }
     ],
-    playId: "dropfall",
-    links: [
-      { href: "https://github.com/milchinien/Dropfall", label: "Code on GitHub" },
-      { href: "https://milchinien.github.io/Dropfall/", label: "Open in new tab" }
-    ],
-    linkNote: "Public repository, playable right in the browser."
+    playId: "",
+    links: [],
+    linkNote: "Client project — repository not public, screenshots to follow once agreed."
   },
   {
-    id: "wavebreaker", name: "Wavebreaker", trend: 2,
+    id: "wavebreaker", name: "Wavebreaker", skill: "Automated testing",
     preview: "assets/games/previews/wavebreaker-v1.webp",
     kind: "Idle defense", status: "In polish",
-    genres: ["Idle", "Strategy"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Modular battle station against endless waves · 692 self-tests passing",
     lead: "A modular battle station against endless waves. The main turret fights on its own; the work is in the build-out: turrets, rarities, buff fields, prestige.",
     tags: ["TypeScript", "DOM-free simulation", "Vite"],
@@ -1264,11 +1147,43 @@ const PROJECTS = [
     linkNote: "Public repository, playable right in the browser."
   },
   {
-    id: "chromatic", name: "Chromatic", trend: 3,
+    id: "dropfall", name: "Dropfall", skill: "Balancing & game feel",
+    preview: "assets/games/previews/dropfall-v1.webp",
+    kind: "Idle incremental", status: "Playable prototype",
+    tagline: "Balls fall through pegs and collect sparks on every contact",
+    lead: "An incremental with a run structure. Balls fall through an arena of pegs and collect sparks on every contact. The skill tree is the main view; from there you start a run, and the run ends when the life bar is empty.",
+    tags: ["TypeScript", "Skill tree", "Balancing simulation", "Playable on phone"],
+    shot: "assets/games/dropfall-main.webp",
+    shotAlt: "Arena 1 from Dropfall with a falling ball and pegs",
+    shots: [
+      { src: "assets/games/dropfall-1.webp", alt: "Dropfall skill tree in Outhold style" }
+    ],
+    shotsCaption: "Arena and skill tree — a circle means unlocked, a question mark means locked.",
+    buildTitle: "Proving numbers instead of guessing",
+    build: [
+      "Started in September 2026, now at 18 commits. The current version is v0.5: seals and the forge were added, the tiers in the skill tree got shorter, and the currencies got their own colors.",
+      "Four currencies separate the run from progression. Sparks drop during a run and don't survive it. Money is paid out at the end of a run and goes into the skill tree. Shards only come from direct peg hits, crowns once per mastered arena.",
+      "The life bar is measured in seconds and drains disproportionately fast — only direct contacts heal. The same number is the reward at the end: whoever plays deep into the ramp gets paid for it.",
+      "Touch controls came last: in portrait mode the HUD stacks up so the game also runs on a phone.",
+      "It comes with a headless balancing simulation. It plays entire campaigns through the real physics, so number changes are proven instead of guessed."
+    ],
+    facts: [
+      { value: "September 2026", label: "Timeframe" },
+      { value: "18", label: "Commits" },
+      { value: "v0.5", label: "Current version" },
+      { value: "4", label: "Currencies" }
+    ],
+    playId: "dropfall",
+    links: [
+      { href: "https://github.com/milchinien/Dropfall", label: "Code on GitHub" },
+      { href: "https://milchinien.github.io/Dropfall/", label: "Open in new tab" }
+    ],
+    linkNote: "Public repository, playable right in the browser."
+  },
+  {
+    id: "chromatic", name: "Chromatic", skill: "Game design",
     preview: "assets/games/previews/chromatic-v1.webp",
     kind: "Roguelite deckbuilder", status: "Playable",
-    genres: ["Cards", "Strategy"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "A deckbuilder without mana · 25 cards, five colors, all the way to the final boss",
     lead: "A roguelite deckbuilder without mana. A fixed deck of 25 cards: draw five each round, pick three blind, play two. Five colors meet five classes and create auras that can turn a fight around.",
     tags: ["TypeScript", "Canvas", "No engine", "Vite"],
@@ -1302,11 +1217,70 @@ const PROJECTS = [
     linkNote: "Public repository, playable right in the browser."
   },
   {
-    id: "reliktenschieber", name: "Reliktenschieber",
+    id: "dnd", name: "Dungeons & Diplomas", skill: "Full-stack development",
+    preview: "assets/games/previews/dnd-v1.webp",
+    kind: "Educational dungeon crawler", status: "Biggest side project",
+    tagline: "Procedural dungeon with quiz enemies — 229 commits",
+    lead: "A browser dungeon crawler with procedurally generated levels, real-time combat and enemies you defeat by answering quiz questions. Plus XP, items, high scores and a custom editor tool.",
+    tags: ["TypeScript", "Next.js", "Custom canvas renderer", "Supabase"],
+    shot: "assets/games/dnd-main.webp",
+    shotAlt: "Login screen of Dungeons & Diplomas",
+    shots: [],
+    shotsCaption: "",
+    buildTitle: "The longest project — and the one with the most detours",
+    build: [
+      "First commit in November 2025, last in June 2026. With 229 commits it's by far the largest project on my account.",
+      "It started with Phaser as the engine. What remained is a custom canvas renderer in a Next.js app — Phaser belonged to the spike phase and is no longer in it. Data storage goes through an adapter: SQLite locally, Supabase in production.",
+      "The published version currently doesn't get past the login, because the database isn't connected there. That's why the screenshot shows the login screen and not the dungeon."
+    ],
+    facts: [
+      { value: "November 2025 to June 2026", label: "Timeframe" },
+      { value: "229", label: "Commits" },
+      { value: "Next.js", label: "Foundation" }
+    ],
+    playId: "",
+    links: [
+      { href: "https://github.com/milchinien/dungeons-and-diplomas", label: "Code on GitHub" },
+      { href: "https://dungeons-and-diplomas.vercel.app", label: "Published version" }
+    ],
+    linkNote: "Without a database, the published version can't be clicked through into the game."
+  },
+  {
+    id: "runecall", name: "Runecall", skill: "Software architecture",
+    preview: "assets/games/previews/runecall-v1.webp",
+    kind: "Digital trick-taking card game", status: "Playable prototype",
+    tagline: "Call your tricks exactly — one too many is as bad as one too few",
+    lead: "Before each round you predict exactly how many tricks you'll win, and then you have to hit that exact number. The rules follow the public-domain trick-bidding principle, extended with the Wizard, who wins every trick, and the Jester, who wants to win none.",
+    tags: ["TypeScript", "Monorepo", "Bots", "Deterministic engine"],
+    shot: "assets/games/runecall-main.webp",
+    shotAlt: "Runecall during bidding, with hand, trump and analysis panel",
+    shots: [
+      { src: "assets/games/runecall-1.webp", alt: "Runecall with a trick in progress on the table" }
+    ],
+    shotsCaption: "Captures from Prototype 01, the public version on GitHub Pages.",
+    buildTitle: "Rules first, and kept separate from everything else",
+    build: [
+      "First commit in August 2026, eight commits through September. The project is a monorepo of three packages: engine, bots and client.",
+      "The engine knows neither the browser nor the network and is deterministic — the same starting position always produces the same game. That's why it runs identically in three places: in the tests, in the client and later on the server. For the same reason the bots only see their own hand; an opponent who knows every hand wouldn't be an opponent.",
+      "The plan is 3 to 6 players against computer opponents or online, separate layouts for PC and phone, 60 individually designed cards, German and English. So far only Prototype 01 is public: deal, analyze, play. The rest is in the repository and not yet released."
+    ],
+    facts: [
+      { value: "August to September 2026", label: "Timeframe" },
+      { value: "8", label: "Commits" },
+      { value: "3", label: "Packages in the monorepo" },
+      { value: "60", label: "Planned card designs" }
+    ],
+    playId: "runecall",
+    links: [
+      { href: "https://github.com/milchinien/Runecall", label: "Code on GitHub" },
+      { href: "games/runecall/index.html", label: "Open in new tab" }
+    ],
+    linkNote: "Prototype 01 is public. Sound, phone layout and networking are still missing."
+  },
+  {
+    id: "reliktenschieber", name: "Reliktenschieber", skill: "Game physics",
     preview: "assets/games/previews/reliktenschieber-v1.webp",
     kind: "Idle coin pusher", status: "Playable prototype",
-    genres: ["Idle", "Experiment"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Drop coins, push the pile over the edge, recover the treasure chest",
     lead: "A coin pusher as an idle game. You aim the drop, the pusher shoves the pile forward, and whatever falls over the edge pays out — double or nothing, depending on the slot. There is always a treasure chest on the platform, slowly creeping toward the edge.",
     tags: ["TypeScript", "Custom physics", "Skill tree", "Balancing simulation"],
@@ -1337,74 +1311,9 @@ const PROJECTS = [
     linkNote: "Public repository, playable right in the browser."
   },
   {
-    id: "xrai", name: "XRAI Order System",
-    preview: "assets/games/previews/xrai-v1.webp",
-    kind: "Ordering system for restaurants", status: "In production",
-    genres: ["Application"], geraete: [],
-    art: "projekt", stand: "2026-05",
-    tagline: "QR code on the table, order, the kitchen sees it instantly — real operation",
-    lead: "Guests at the Gasthof Nüßleshof scan the QR code on their table, open the menu and order. The order shows up on an admin page where the kitchen works through it — real operation, not an exercise.",
-    tags: ["TypeScript", "Client project", "CI/CD", "Container"],
-    shot: "assets/games/ph-xrai.svg",
-    shotAlt: "Placeholder for the XRAI Order System",
-    shots: [],
-    shotsCaption: "",
-    buildTitle: "From the first conversations to launch in under twenty hours",
-    build: [
-      "Started in May 2026. From the first conversations through concept, frontend, backend and data storage to reviews, security scans, containers, CI/CD, deployment and DNS — all on my own, in under twenty working hours.",
-      "This is the only repository here that isn't public: it belongs to the client. That's why I use an illustration here to keep the client’s live data private.",
-      "It's the only project on this site that strangers use every day without knowing I built it."
-    ],
-    facts: [
-      { value: "May 2026", label: "Timeframe" },
-      { value: "under 20 h", label: "to launch" },
-      { value: "23", label: "Pull requests" },
-      { value: "83", label: "Commits" }
-    ],
-    playId: "",
-    links: [],
-    linkNote: "Client project — repository not public, screenshots to follow once agreed."
-  },
-  {
-    id: "runecall", name: "Runecall",
-    preview: "assets/games/previews/runecall-v1.webp",
-    kind: "Digital trick-taking card game", status: "Playable prototype",
-    genres: ["Cards", "Strategy"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
-    tagline: "Call your tricks exactly — one too many is as bad as one too few",
-    lead: "Before each round you predict exactly how many tricks you'll win, and then you have to hit that exact number. The rules follow the public-domain trick-bidding principle, extended with the Wizard, who wins every trick, and the Jester, who wants to win none.",
-    tags: ["TypeScript", "Monorepo", "Bots", "Deterministic engine"],
-    shot: "assets/games/runecall-main.webp",
-    shotAlt: "Runecall during bidding, with hand, trump and analysis panel",
-    shots: [
-      { src: "assets/games/runecall-1.webp", alt: "Runecall with a trick in progress on the table" }
-    ],
-    shotsCaption: "Captures from Prototype 01, the public version on GitHub Pages.",
-    buildTitle: "Rules first, and kept separate from everything else",
-    build: [
-      "First commit in August 2026, eight commits through September. The project is a monorepo of three packages: engine, bots and client.",
-      "The engine knows neither the browser nor the network and is deterministic — the same starting position always produces the same game. That's why it runs identically in three places: in the tests, in the client and later on the server. For the same reason the bots only see their own hand; an opponent who knows every hand wouldn't be an opponent.",
-      "The plan is 3 to 6 players against computer opponents or online, separate layouts for PC and phone, 60 individually designed cards, German and English. So far only Prototype 01 is public: deal, analyze, play. The rest is in the repository and not yet released."
-    ],
-    facts: [
-      { value: "August to September 2026", label: "Timeframe" },
-      { value: "8", label: "Commits" },
-      { value: "3", label: "Packages in the monorepo" },
-      { value: "60", label: "Planned card designs" }
-    ],
-    playId: "runecall",
-    links: [
-      { href: "https://github.com/milchinien/Runecall", label: "Code on GitHub" },
-      { href: "games/runecall/index.html", label: "Open in new tab" }
-    ],
-    linkNote: "Prototype 01 is public. Sound, phone layout and networking are still missing."
-  },
-  {
-    id: "harmonics", name: "Harmonics",
+    id: "harmonics", name: "Harmonics", skill: "Rapid prototyping",
     preview: "assets/games/previews/harmonics-v1.webp",
     kind: "Idle prototype", status: "Playable prototype",
-    genres: ["Idle", "Experiment"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Nodes on a shared line pay out — the more at once, the more you get",
     lead: "Nodes orbit on tracks. When several pass through the same line at the same time, they pay out — exponentially with their number. Around that sit convergences, grades and a tree of upgrades.",
     tags: ["TypeScript", "Canvas", "Idle", "Vite"],
@@ -1433,42 +1342,9 @@ const PROJECTS = [
     linkNote: "Public repository, playable right in the browser."
   },
   {
-    id: "dnd", name: "Dungeons & Diplomas",
-    preview: "assets/games/previews/dnd-v1.webp",
-    kind: "Educational dungeon crawler", status: "Biggest side project",
-    genres: ["Educational", "Strategy"], geraete: [],
-    art: "spiel", stand: "2026-06",
-    tagline: "Procedural dungeon with quiz enemies — 229 commits",
-    lead: "A browser dungeon crawler with procedurally generated levels, real-time combat and enemies you defeat by answering quiz questions. Plus XP, items, high scores and a custom editor tool.",
-    tags: ["TypeScript", "Next.js", "Custom canvas renderer", "Supabase"],
-    shot: "assets/games/dnd-main.webp",
-    shotAlt: "Login screen of Dungeons & Diplomas",
-    shots: [],
-    shotsCaption: "",
-    buildTitle: "The longest project — and the one with the most detours",
-    build: [
-      "First commit in November 2025, last in June 2026. With 229 commits it's by far the largest project on my account.",
-      "It started with Phaser as the engine. What remained is a custom canvas renderer in a Next.js app — Phaser belonged to the spike phase and is no longer in it. Data storage goes through an adapter: SQLite locally, Supabase in production.",
-      "The published version currently doesn't get past the login, because the database isn't connected there. That's why the screenshot shows the login screen and not the dungeon."
-    ],
-    facts: [
-      { value: "November 2025 to June 2026", label: "Timeframe" },
-      { value: "229", label: "Commits" },
-      { value: "Next.js", label: "Foundation" }
-    ],
-    playId: "",
-    links: [
-      { href: "https://github.com/milchinien/dungeons-and-diplomas", label: "Code on GitHub" },
-      { href: "https://dungeons-and-diplomas.vercel.app", label: "Published version" }
-    ],
-    linkNote: "Without a database, the published version can't be clicked through into the game."
-  },
-  {
-    id: "mathuniverse", name: "Michis Mathe Universe",
+    id: "mathuniverse", name: "Michis Mathe Universe", skill: "Educational games",
     preview: "assets/games/previews/mathuniverse-v1.webp",
     kind: "Educational game collection", status: "Live",
-    genres: ["Educational", "Experiment"], geraete: [],
-    art: "spiel", stand: "2025-09",
     tagline: "Calculus through play — asymptotes, curves, fundamentals",
     lead: "A collection of small browser games about the fundamentals of calculus. The entry point is Asymptote Rush, where you learn how functions behave at their edges.",
     tags: ["JavaScript", "Educational", "GitHub Pages"],
@@ -1495,11 +1371,9 @@ const PROJECTS = [
     linkNote: "Public and playable without signing in."
   },
   {
-    id: "mindforge", name: "mindforge-playground",
+    id: "mindforge", name: "mindforge-playground", archived: true,
     preview: "assets/games/previews/mindforge-v1.webp",
     kind: "Playground", status: "Experiments",
-    genres: ["Experiment"], geraete: [],
-    art: "spiel", stand: "2026-03",
     tagline: "Mechanics that don't have a home yet",
     lead: "A playground for mechanics that don't belong to any project yet. Not a game, but the place where I try out ideas before they move in somewhere.",
     tags: ["React", "Vite", "Experiments"],
@@ -1525,11 +1399,9 @@ const PROJECTS = [
     linkNote: "No published version — a playground, not a game."
   },
   {
-    id: "outpost", name: "The Last Outpost",
+    id: "outpost", name: "The Last Outpost", archived: true,
     preview: "assets/games/previews/outpost-v1.webp",
     kind: "Design document", status: "On paper",
-    genres: ["Strategy", "Experiment"], geraete: [],
-    art: "spiel", stand: "",
     tagline: "Auto-battles, expeditions, extraction risk — not a line of code yet",
     lead: "A design document with auto-battles, expeditions, extraction risk, a six-person squad, a stress system and skill trees. It's the most complete idea I haven't built yet.",
     tags: ["Design document", "Auto-battler", "Extraction"],
@@ -1552,11 +1424,9 @@ const PROJECTS = [
     linkNote: "No repository — so far the project only exists as a design document."
   },
   {
-    id: "flappy", name: "Flappy prototype",
+    id: "flappy", name: "Flappy prototype", archived: true,
     preview: "assets/games/previews/flappy-v1.webp",
     kind: "My first game", status: "Not released",
-    genres: ["Experiment"], geraete: [],
-    art: "spiel", stand: "2024-06",
     tagline: "The beginning — every line copied by hand from the chat into Unity",
     lead: "My very first game: a Flappy Bird clone with my own assets. The code came from ChatGPT, and I copied every line into Unity by hand — AI coding tools didn't exist yet.",
     tags: ["Unity", "Own assets", "Not released"],
@@ -1585,47 +1455,36 @@ const PROJECTS = [
 // bewusst identisch mit PROJECTS: Filter und Adressen rechnen sprachunabhaengig.
 const PROJECTS_DE = [
   {
-    id: "dropfall", name: "Dropfall", trend: 1,
-    preview: "assets/games/previews/dropfall-v1.webp",
-    kind: "Idle-Incremental", status: "Prototyp spielbar",
-    genres: ["Idle", "Strategy"], geraete: ["pc", "handy"],
-    art: "spiel", stand: "2026-09",
-    tagline: "Kugeln fallen durch Pegs und sammeln bei jedem Kontakt Funken",
-    lead: "Lass Kugeln durch die Arena fallen. Jeder Kontakt bringt Funken. Nach der Runde baust du deine Fähigkeiten aus.",
-    tags: ["TypeScript", "Skill Tree", "Balancing-Simulation", "am Handy spielbar"],
-    shot: "assets/games/dropfall-main.webp",
-    shotAlt: "Arena 1 aus Dropfall mit fallender Kugel und Pegs",
-    shots: [
-      { src: "assets/games/dropfall-1.webp", alt: "Skill Tree aus Dropfall im Outhold-Stil" }
-    ],
-    shotsCaption: "Arena und Skill Tree — Kreis heisst freigeschaltet, Fragezeichen heisst gesperrt.",
-    buildTitle: "Zahlen belegen statt schätzen",
+    id: "xrai", name: "XRAI Order System", skill: "Kundenprojekt & Webentwicklung",
+    preview: "assets/games/previews/xrai-v1.webp",
+    kind: "Bestellsystem für die Gastronomie", status: "Im Einsatz",
+    tagline: "QR-Code am Tisch, bestellen, Küche sieht es sofort — echter Betrieb",
+    lead: "Gäste im Gasthof Nüßleshof scannen den QR-Code am Tisch, öffnen die Karte und bestellen. Die Bestellung erscheint auf einer Admin-Seite, auf der die Küche sie abarbeitet — echter Betrieb, keine Übung.",
+    tags: ["TypeScript", "Kundenprojekt", "CI/CD", "Container"],
+    shot: "assets/games/ph-xrai.svg",
+    shotAlt: "Platzhalter für das XRAI Order System",
+    shots: [],
+    shotsCaption: "",
+    buildTitle: "Von den ersten Gesprächen bis zum Livegang in unter zwanzig Stunden",
     build: [
-      "Angelegt im September 2026, inzwischen 18 Commits. Stand ist v0.5: Siegel und Esse sind dazugekommen, die Stufen im Skill Tree wurden kürzer, und die Währungen haben eigene Farben bekommen.",
-      "Vier Währungen trennen Lauf und Fortschritt. Funken fallen im Lauf an und überleben ihn nicht. Geld wird am Laufende ausgezahlt und geht in den Skill Tree. Splitter gibt es nur für direkte Peg-Treffer, Kronen einmalig je gemeisterter Arena.",
-      "Die Lebensleiste ist in Sekunden bemessen und leert sich überproportional schnell — heilen tun nur direkte Kontakte. Dieselbe Zahl ist am Ende die Belohnung: wer sich tief in die Rampe hineinspielt, bekommt dafür bezahlt.",
-      "Zuletzt kam die Bedienung mit dem Finger dazu: hochkant stapelt sich das HUD, damit das Spiel auch am Handy läuft.",
-      "Dazu gehört eine kopflose Balancing-Simulation. Sie spielt ganze Kampagnen durch die echte Physik, damit Zahlenänderungen belegt statt geschätzt werden."
+      "Angelegt im Mai 2026. Von den ersten Gesprächen über Konzept, Frontend, Backend und Datenhaltung bis zu Reviews, Security-Scans, Container, CI/CD, Deployment und DNS habe ich das Projekt in unter zwanzig Arbeitsstunden bis zum Livegang gebracht. Ein erfahrener Entwickler hat meine Arbeit geprüft.",
+      "Das Repository ist als einziges hier nicht öffentlich: es gehört dem Kunden. Deshalb stehen an dieser Stelle keine Screenshots aus dem echten Betrieb, sondern eine Illustration.",
+      "Es ist das einzige Projekt auf dieser Seite, das fremde Menschen täglich benutzen, ohne zu wissen, dass ich es gebaut habe."
     ],
     facts: [
-      { value: "September 2026", label: "Zeitraum" },
-      { value: "18", label: "Commits" },
-      { value: "v0.5", label: "Aktueller Stand" },
-      { value: "4", label: "Währungen" }
+      { value: "Mai 2026", label: "Zeitraum" },
+      { value: "unter 20 h", label: "bis zum Livegang" },
+      { value: "23", label: "Pull Requests" },
+      { value: "83", label: "Commits" }
     ],
-    playId: "dropfall",
-    links: [
-      { href: "https://github.com/milchinien/Dropfall", label: "Code auf GitHub" },
-      { href: "https://milchinien.github.io/Dropfall/", label: "In neuem Tab öffnen" }
-    ],
-    linkNote: "Öffentliches Repository, spielbar direkt im Browser."
+    playId: "",
+    links: [],
+    linkNote: "Kundenprojekt — Repository nicht öffentlich, Screenshots folgen nach Absprache."
   },
   {
-    id: "wavebreaker", name: "Wavebreaker", trend: 2,
+    id: "wavebreaker", name: "Wavebreaker", skill: "Automatisches Testen",
     preview: "assets/games/previews/wavebreaker-v1.webp",
     kind: "Idle-Verteidigung", status: "In Politur",
-    genres: ["Idle", "Strategy"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Modulare Kampfstation gegen endlose Wellen · 692 Selbsttests grün",
     lead: "Eine modulare Kampfstation gegen endlose Wellen. Der Hauptturm kämpft allein, die Arbeit ist der Ausbau: Türme, Raritäten, Buff-Felder, Prestige.",
     tags: ["TypeScript", "DOM-freie Simulation", "Vite"],
@@ -1659,11 +1518,43 @@ const PROJECTS_DE = [
     linkNote: "Öffentliches Repository, spielbar direkt im Browser."
   },
   {
-    id: "chromatic", name: "Chromatic", trend: 3,
+    id: "dropfall", name: "Dropfall", skill: "Balancing & Spielgefühl",
+    preview: "assets/games/previews/dropfall-v1.webp",
+    kind: "Idle-Incremental", status: "Prototyp spielbar",
+    tagline: "Kugeln fallen durch Pegs und sammeln bei jedem Kontakt Funken",
+    lead: "Lass Kugeln durch die Arena fallen. Jeder Kontakt bringt Funken. Nach der Runde baust du deine Fähigkeiten aus.",
+    tags: ["TypeScript", "Skill Tree", "Balancing-Simulation", "am Handy spielbar"],
+    shot: "assets/games/dropfall-main.webp",
+    shotAlt: "Arena 1 aus Dropfall mit fallender Kugel und Pegs",
+    shots: [
+      { src: "assets/games/dropfall-1.webp", alt: "Skill Tree aus Dropfall im Outhold-Stil" }
+    ],
+    shotsCaption: "Arena und Skill Tree — Kreis heisst freigeschaltet, Fragezeichen heisst gesperrt.",
+    buildTitle: "Zahlen belegen statt schätzen",
+    build: [
+      "Angelegt im September 2026, inzwischen 18 Commits. Stand ist v0.5: Siegel und Esse sind dazugekommen, die Stufen im Skill Tree wurden kürzer, und die Währungen haben eigene Farben bekommen.",
+      "Vier Währungen trennen Lauf und Fortschritt. Funken fallen im Lauf an und überleben ihn nicht. Geld wird am Laufende ausgezahlt und geht in den Skill Tree. Splitter gibt es nur für direkte Peg-Treffer, Kronen einmalig je gemeisterter Arena.",
+      "Die Lebensleiste ist in Sekunden bemessen und leert sich überproportional schnell — heilen tun nur direkte Kontakte. Dieselbe Zahl ist am Ende die Belohnung: wer sich tief in die Rampe hineinspielt, bekommt dafür bezahlt.",
+      "Zuletzt kam die Bedienung mit dem Finger dazu: hochkant stapelt sich das HUD, damit das Spiel auch am Handy läuft.",
+      "Dazu gehört eine kopflose Balancing-Simulation. Sie spielt ganze Kampagnen durch die echte Physik, damit Zahlenänderungen belegt statt geschätzt werden."
+    ],
+    facts: [
+      { value: "September 2026", label: "Zeitraum" },
+      { value: "18", label: "Commits" },
+      { value: "v0.5", label: "Aktueller Stand" },
+      { value: "4", label: "Währungen" }
+    ],
+    playId: "dropfall",
+    links: [
+      { href: "https://github.com/milchinien/Dropfall", label: "Code auf GitHub" },
+      { href: "https://milchinien.github.io/Dropfall/", label: "In neuem Tab öffnen" }
+    ],
+    linkNote: "Öffentliches Repository, spielbar direkt im Browser."
+  },
+  {
+    id: "chromatic", name: "Chromatic", skill: "Game Design",
     preview: "assets/games/previews/chromatic-v1.webp",
     kind: "Roguelite-Deckbuilder", status: "Spielbar",
-    genres: ["Cards", "Strategy"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Deckbuilder ohne Mana · 25 Karten, fünf Farben, bis zum Endboss",
     lead: "Ein Roguelite-Deckbuilder ohne Mana. Festes Deck aus 25 Karten, pro Runde fünf ziehen, drei blind wählen, zwei spielen. Fünf Farben treffen auf fünf Klassen und erzeugen Auren, die den Kampf drehen können.",
     tags: ["TypeScript", "Canvas", "ohne Engine", "Vite"],
@@ -1697,11 +1588,70 @@ const PROJECTS_DE = [
     linkNote: "Öffentliches Repository, spielbar direkt im Browser."
   },
   {
-    id: "reliktenschieber", name: "Reliktenschieber",
+    id: "dnd", name: "Dungeons & Diplomas", skill: "Full-Stack-Entwicklung",
+    preview: "assets/games/previews/dnd-v1.webp",
+    kind: "Lern-Dungeon-Crawler", status: "Größtes Nebenprojekt",
+    tagline: "Prozeduraler Dungeon mit Quizgegnern — 229 Commits",
+    lead: "Ein Dungeon-Crawler im Browser mit prozedural erzeugten Ebenen, Echtzeitkampf und Gegnern, die man über Quizfragen schlägt. Dazu XP, Gegenstände, Highscores und eigenes Editor-Werkzeug.",
+    tags: ["TypeScript", "Next.js", "eigener Canvas-Renderer", "Supabase"],
+    shot: "assets/games/dnd-main.webp",
+    shotAlt: "Anmeldebildschirm von Dungeons & Diplomas",
+    shots: [],
+    shotsCaption: "",
+    buildTitle: "Das längste Projekt — und das mit den meisten Umwegen",
+    build: [
+      "Erster Commit im November 2025, letzter im Juni 2026. Mit 229 Commits ist es das mit Abstand größte Projekt in meinem Konto.",
+      "Angefangen hat es mit Phaser als Engine. Geblieben ist ein eigener Canvas-Renderer in einer Next.js-App — Phaser gehörte zur Spike-Phase und ist heute nicht mehr drin. Die Datenhaltung läuft über einen Adapter: lokal SQLite, in der Produktion Supabase.",
+      "Die veröffentlichte Fassung kommt derzeit nicht über die Anmeldung hinaus, weil die Datenbank dort nicht angebunden ist. Deshalb zeigt der Screenshot den Anmeldebildschirm und nicht den Dungeon."
+    ],
+    facts: [
+      { value: "November 2025 bis Juni 2026", label: "Zeitraum" },
+      { value: "229", label: "Commits" },
+      { value: "Next.js", label: "Grundlage" }
+    ],
+    playId: "",
+    links: [
+      { href: "https://github.com/milchinien/dungeons-and-diplomas", label: "Code auf GitHub" },
+      { href: "https://dungeons-and-diplomas.vercel.app", label: "Veröffentlichte Fassung" }
+    ],
+    linkNote: "Die veröffentlichte Fassung lässt sich ohne Datenbank nicht bis ins Spiel durchklicken."
+  },
+  {
+    id: "runecall", name: "Runecall", skill: "Softwarearchitektur",
+    preview: "assets/games/previews/runecall-v1.webp",
+    kind: "Digitales Stichkartenspiel", status: "Prototyp spielbar",
+    tagline: "Stiche exakt ansagen — einer zu viel ist so schlecht wie einer zu wenig",
+    lead: "Vor jeder Runde sagst du exakt voraus, wie viele Stiche du gewinnen wirst, und musst danach genau diese Zahl treffen. Die Regeln folgen dem gemeinfreien Stichansage-Prinzip, erweitert um den Magier, der jeden Stich gewinnt, und den Narren, der keinen gewinnen will.",
+    tags: ["TypeScript", "Monorepo", "Bots", "deterministische Engine"],
+    shot: "assets/games/runecall-main.webp",
+    shotAlt: "Runecall während der Ansage, mit Hand, Trumpf und Analysepanel",
+    shots: [
+      { src: "assets/games/runecall-1.webp", alt: "Runecall mit laufendem Stich auf dem Tisch" }
+    ],
+    shotsCaption: "Aufnahmen aus Prototyp 01, der öffentlichen Fassung auf GitHub Pages.",
+    buildTitle: "Die Regeln zuerst, und zwar getrennt vom Rest",
+    build: [
+      "Erster Commit im August 2026, acht Commits bis September. Das Projekt ist ein Monorepo aus drei Paketen: engine, bots und client.",
+      "Die Engine kennt weder Browser noch Netzwerk und ist deterministisch — dieselbe Ausgangslage ergibt immer dieselbe Partie. Deshalb läuft sie an drei Stellen gleich: in den Tests, im Client und später im Server. Die Bots sehen aus demselben Grund nur die eigene Hand; ein Gegner, der alle Hände kennt, wäre kein Gegner.",
+      "Geplant sind 3 bis 6 Spieler gegen Computergegner oder online, eigene Layouts für PC und Handy, 60 einzeln gestaltete Karten, Deutsch und Englisch. Öffentlich steht bisher Prototyp 01: geben, analysieren, legen. Der Rest liegt im Repository und ist noch nicht veröffentlicht."
+    ],
+    facts: [
+      { value: "August bis September 2026", label: "Zeitraum" },
+      { value: "8", label: "Commits" },
+      { value: "3", label: "Pakete im Monorepo" },
+      { value: "60", label: "geplante Kartenmotive" }
+    ],
+    playId: "runecall",
+    links: [
+      { href: "https://github.com/milchinien/Runecall", label: "Code auf GitHub" },
+      { href: "games/runecall/index.html", label: "In neuem Tab öffnen" }
+    ],
+    linkNote: "Öffentlich steht Prototyp 01. Ton, Handy-Layout und Netzwerk fehlen noch."
+  },
+  {
+    id: "reliktenschieber", name: "Reliktenschieber", skill: "Spielphysik",
     preview: "assets/games/previews/reliktenschieber-v1.webp",
     kind: "Idle-Münzschieber", status: "Prototyp spielbar",
-    genres: ["Idle", "Experiment"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Münzen einwerfen, den Haufen über die Kante schieben, die Schatztruhe bergen",
     lead: "Ein Münzschieber als Idle-Spiel. Man zielt den Einwurf, der Schieber drückt den Haufen nach vorn, und was über die Kante fällt, zahlt aus — je nach Fach doppelt oder gar nicht. Immer liegt eine Schatztruhe auf der Plattform, die sich langsam der Kante nähert.",
     tags: ["TypeScript", "Eigene Physik", "Skill Tree", "Balancing-Simulation"],
@@ -1732,74 +1682,9 @@ const PROJECTS_DE = [
     linkNote: "Öffentliches Repository, spielbar direkt im Browser."
   },
   {
-    id: "xrai", name: "XRAI Order System",
-    preview: "assets/games/previews/xrai-v1.webp",
-    kind: "Bestellsystem für die Gastronomie", status: "Im Einsatz",
-    genres: ["Application"], geraete: [],
-    art: "projekt", stand: "2026-05",
-    tagline: "QR-Code am Tisch, bestellen, Küche sieht es sofort — echter Betrieb",
-    lead: "Gäste im Gasthof Nüßleshof scannen den QR-Code am Tisch, öffnen die Karte und bestellen. Die Bestellung erscheint auf einer Admin-Seite, auf der die Küche sie abarbeitet — echter Betrieb, keine Übung.",
-    tags: ["TypeScript", "Kundenprojekt", "CI/CD", "Container"],
-    shot: "assets/games/ph-xrai.svg",
-    shotAlt: "Platzhalter für das XRAI Order System",
-    shots: [],
-    shotsCaption: "",
-    buildTitle: "Von den ersten Gesprächen bis zum Livegang in unter zwanzig Stunden",
-    build: [
-      "Angelegt im Mai 2026. Von den ersten Gesprächen über Konzept, Frontend, Backend und Datenhaltung bis zu Reviews, Security-Scans, Container, CI/CD, Deployment und DNS — alles allein, in unter zwanzig Arbeitsstunden.",
-      "Das Repository ist als einziges hier nicht öffentlich: es gehört dem Kunden. Deshalb stehen an dieser Stelle keine Screenshots aus dem echten Betrieb, sondern eine Illustration.",
-      "Es ist das einzige Projekt auf dieser Seite, das fremde Menschen täglich benutzen, ohne zu wissen, dass ich es gebaut habe."
-    ],
-    facts: [
-      { value: "Mai 2026", label: "Zeitraum" },
-      { value: "unter 20 h", label: "bis zum Livegang" },
-      { value: "23", label: "Pull Requests" },
-      { value: "83", label: "Commits" }
-    ],
-    playId: "",
-    links: [],
-    linkNote: "Kundenprojekt — Repository nicht öffentlich, Screenshots folgen nach Absprache."
-  },
-  {
-    id: "runecall", name: "Runecall",
-    preview: "assets/games/previews/runecall-v1.webp",
-    kind: "Digitales Stichkartenspiel", status: "Prototyp spielbar",
-    genres: ["Cards", "Strategy"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
-    tagline: "Stiche exakt ansagen — einer zu viel ist so schlecht wie einer zu wenig",
-    lead: "Vor jeder Runde sagst du exakt voraus, wie viele Stiche du gewinnen wirst, und musst danach genau diese Zahl treffen. Die Regeln folgen dem gemeinfreien Stichansage-Prinzip, erweitert um den Magier, der jeden Stich gewinnt, und den Narren, der keinen gewinnen will.",
-    tags: ["TypeScript", "Monorepo", "Bots", "deterministische Engine"],
-    shot: "assets/games/runecall-main.webp",
-    shotAlt: "Runecall während der Ansage, mit Hand, Trumpf und Analysepanel",
-    shots: [
-      { src: "assets/games/runecall-1.webp", alt: "Runecall mit laufendem Stich auf dem Tisch" }
-    ],
-    shotsCaption: "Aufnahmen aus Prototyp 01, der öffentlichen Fassung auf GitHub Pages.",
-    buildTitle: "Die Regeln zuerst, und zwar getrennt vom Rest",
-    build: [
-      "Erster Commit im August 2026, acht Commits bis September. Das Projekt ist ein Monorepo aus drei Paketen: engine, bots und client.",
-      "Die Engine kennt weder Browser noch Netzwerk und ist deterministisch — dieselbe Ausgangslage ergibt immer dieselbe Partie. Deshalb läuft sie an drei Stellen gleich: in den Tests, im Client und später im Server. Die Bots sehen aus demselben Grund nur die eigene Hand; ein Gegner, der alle Hände kennt, wäre kein Gegner.",
-      "Geplant sind 3 bis 6 Spieler gegen Computergegner oder online, eigene Layouts für PC und Handy, 60 einzeln gestaltete Karten, Deutsch und Englisch. Öffentlich steht bisher Prototyp 01: geben, analysieren, legen. Der Rest liegt im Repository und ist noch nicht veröffentlicht."
-    ],
-    facts: [
-      { value: "August bis September 2026", label: "Zeitraum" },
-      { value: "8", label: "Commits" },
-      { value: "3", label: "Pakete im Monorepo" },
-      { value: "60", label: "geplante Kartenmotive" }
-    ],
-    playId: "runecall",
-    links: [
-      { href: "https://github.com/milchinien/Runecall", label: "Code auf GitHub" },
-      { href: "games/runecall/index.html", label: "In neuem Tab öffnen" }
-    ],
-    linkNote: "Öffentlich steht Prototyp 01. Ton, Handy-Layout und Netzwerk fehlen noch."
-  },
-  {
-    id: "harmonics", name: "Harmonics",
+    id: "harmonics", name: "Harmonics", skill: "Schnelles Prototyping",
     preview: "assets/games/previews/harmonics-v1.webp",
     kind: "Idle-Prototyp", status: "Prototyp spielbar",
-    genres: ["Idle", "Experiment"], geraete: ["pc"],
-    art: "spiel", stand: "2026-09",
     tagline: "Knoten auf gemeinsamer Linie zahlen aus — je mehr gleichzeitig, desto mehr",
     lead: "Knoten kreisen auf Bahnen. Laufen mehrere gleichzeitig durch dieselbe Linie, zahlen sie aus, und zwar exponentiell mit ihrer Zahl. Darum herum liegen Konvergenzen, Grade und ein Baum aus Ausbauten.",
     tags: ["TypeScript", "Canvas", "Idle", "Vite"],
@@ -1828,42 +1713,9 @@ const PROJECTS_DE = [
     linkNote: "Öffentliches Repository, spielbar direkt im Browser."
   },
   {
-    id: "dnd", name: "Dungeons & Diplomas",
-    preview: "assets/games/previews/dnd-v1.webp",
-    kind: "Lern-Dungeon-Crawler", status: "Größtes Nebenprojekt",
-    genres: ["Educational", "Strategy"], geraete: [],
-    art: "spiel", stand: "2026-06",
-    tagline: "Prozeduraler Dungeon mit Quizgegnern — 229 Commits",
-    lead: "Ein Dungeon-Crawler im Browser mit prozedural erzeugten Ebenen, Echtzeitkampf und Gegnern, die man über Quizfragen schlägt. Dazu XP, Gegenstände, Highscores und eigenes Editor-Werkzeug.",
-    tags: ["TypeScript", "Next.js", "eigener Canvas-Renderer", "Supabase"],
-    shot: "assets/games/dnd-main.webp",
-    shotAlt: "Anmeldebildschirm von Dungeons & Diplomas",
-    shots: [],
-    shotsCaption: "",
-    buildTitle: "Das längste Projekt — und das mit den meisten Umwegen",
-    build: [
-      "Erster Commit im November 2025, letzter im Juni 2026. Mit 229 Commits ist es das mit Abstand größte Projekt in meinem Konto.",
-      "Angefangen hat es mit Phaser als Engine. Geblieben ist ein eigener Canvas-Renderer in einer Next.js-App — Phaser gehörte zur Spike-Phase und ist heute nicht mehr drin. Die Datenhaltung läuft über einen Adapter: lokal SQLite, in der Produktion Supabase.",
-      "Die veröffentlichte Fassung kommt derzeit nicht über die Anmeldung hinaus, weil die Datenbank dort nicht angebunden ist. Deshalb zeigt der Screenshot den Anmeldebildschirm und nicht den Dungeon."
-    ],
-    facts: [
-      { value: "November 2025 bis Juni 2026", label: "Zeitraum" },
-      { value: "229", label: "Commits" },
-      { value: "Next.js", label: "Grundlage" }
-    ],
-    playId: "",
-    links: [
-      { href: "https://github.com/milchinien/dungeons-and-diplomas", label: "Code auf GitHub" },
-      { href: "https://dungeons-and-diplomas.vercel.app", label: "Veröffentlichte Fassung" }
-    ],
-    linkNote: "Die veröffentlichte Fassung lässt sich ohne Datenbank nicht bis ins Spiel durchklicken."
-  },
-  {
-    id: "mathuniverse", name: "Michis Mathe Universe",
+    id: "mathuniverse", name: "Michis Mathe Universe", skill: "Lernspiele",
     preview: "assets/games/previews/mathuniverse-v1.webp",
     kind: "Lernspiel-Sammlung", status: "Live",
-    genres: ["Educational", "Experiment"], geraete: [],
-    art: "spiel", stand: "2025-09",
     tagline: "Analysis spielerisch — Asymptoten, Kurven, Grundlagen",
     lead: "Eine Sammlung kleiner Browserspiele rund um die Grundlagen der Analysis. Der Einstieg ist die Asymptoten-Raserei, in der man lernt, wie sich Funktionen an ihren Rändern verhalten.",
     tags: ["JavaScript", "Lernspiel", "GitHub Pages"],
@@ -1890,11 +1742,9 @@ const PROJECTS_DE = [
     linkNote: "Öffentlich und ohne Anmeldung spielbar."
   },
   {
-    id: "mindforge", name: "mindforge-playground",
+    id: "mindforge", name: "mindforge-playground", archived: true,
     preview: "assets/games/previews/mindforge-v1.webp",
     kind: "Spielwiese", status: "Experimente",
-    genres: ["Experiment"], geraete: [],
-    art: "spiel", stand: "2026-03",
     tagline: "Mechaniken, die noch kein Zuhause haben",
     lead: "Eine Spielwiese für Mechaniken, die noch zu keinem Projekt gehören. Kein Spiel, sondern der Ort, an dem ich Ideen ausprobiere, bevor sie irgendwo einziehen.",
     tags: ["React", "Vite", "Experimente"],
@@ -1920,11 +1770,9 @@ const PROJECTS_DE = [
     linkNote: "Keine veröffentlichte Fassung — Spielwiese, kein Spiel."
   },
   {
-    id: "outpost", name: "The Last Outpost",
+    id: "outpost", name: "The Last Outpost", archived: true,
     preview: "assets/games/previews/outpost-v1.webp",
     kind: "Design-Dokument", status: "Auf Papier",
-    genres: ["Strategy", "Experiment"], geraete: [],
-    art: "spiel", stand: "",
     tagline: "Auto-Kampf, Expeditionen, Extraction-Risiko — noch keine Zeile Code",
     lead: "Ein Design-Dokument mit Auto-Kampf, Expeditionen, Extraction-Risiko, Sechser-Team, Stresssystem und Skilltrees. Es ist die vollständigste Idee, die ich bisher nicht gebaut habe.",
     tags: ["Design-Dokument", "Auto-Kampf", "Extraction"],
@@ -1947,11 +1795,9 @@ const PROJECTS_DE = [
     linkNote: "Kein Repository — das Projekt existiert bisher nur als Design-Dokument."
   },
   {
-    id: "flappy", name: "Flappy-Prototyp",
+    id: "flappy", name: "Flappy-Prototyp", archived: true,
     preview: "assets/games/previews/flappy-v1.webp",
     kind: "Erstes eigenes Spiel", status: "Nicht veröffentlicht",
-    genres: ["Experiment"], geraete: [],
-    art: "spiel", stand: "2024-06",
     tagline: "Der Anfang — jede Zeile von Hand aus dem Chat nach Unity kopiert",
     lead: "Mein erstes eigenes Spiel: ein Flappy-Bird-Klon mit eigenen Assets. Der Code kam von ChatGPT, und ich habe jede Zeile von Hand in Unity kopiert — KI-Coding-Werkzeuge gab es damals noch nicht.",
     tags: ["Unity", "eigene Assets", "nicht veröffentlicht"],
@@ -2005,7 +1851,7 @@ function startSprache() {
 const TEXTE = {
   en: {
     menuLabel: "Menu",
-    opening: "I build games and software in Leipzig. Spin the whale or watch the showreel.",
+    opening: "I make my own games in Leipzig. My goal is a first release on Steam. You can already play many of them in your browser.",
     contact: "Contact",
     popularTitle: "Three games to try",
     viewAllProjects: "View all projects",
@@ -2013,12 +1859,6 @@ const TEXTE = {
     projectsEyebrow: "Projects",
     projectsTitle: "Everything I've built so far",
     projectsText: "Pick a project to see how I built it, what went wrong and what I changed.",
-    typeAria: "Type",
-    sortBy: "Sort by",
-    sortAria: "Sort order",
-    playableOn: "Playable on",
-    resetFilters: "Reset filters",
-    nothingFound: "Nothing matches this selection. Remove a filter.",
     viewTile: "View →",
     allRepos: "All repositories",
     allProjectsBack: "← All projects",
@@ -2030,8 +1870,6 @@ const TEXTE = {
     howBuilt: "How I built it",
     backToAll: "← Back to all projects",
     aboutEyebrow: "About me",
-    aboutTitle: "Not a straight path, but a very deliberate one",
-    aboutText: "Michel Waggoner, 17, from Germany. I left school after tenth grade for health reasons and am now working toward my diploma through adult education. Since then, work and development have run side by side.",
     timeline: "Timeline",
     timelineTitle: "How I got here",
     tl8th: "8th grade",
@@ -2039,16 +1877,14 @@ const TEXTE = {
     tlInternText: "At Tobias Waggoner's company, I sit down seriously with my own code for the first time.",
     tlFirstGameTitle: "My first game",
     tlFirstGameText: "I drew my own assets for a Flappy Bird clone and copied the code from ChatGPT into Unity line by line.",
-    tlSchoolTitle: "Left school for health reasons",
-    tlSchoolText: "I left school after tenth grade due to chronic illness. I’m working toward my diploma through adult education.",
     tlSince: "since 2025",
     tlWorkTitle: "Working at the company, developing alongside",
     tlWorkText: "I work with my father. For XRAI I took the project from the first sketch to launch, with a senior developer reviewing my work.",
     tlStructTitle: "Games with structure",
     tlStructText: "With Chromatic and Wavebreaker I started planning larger games and testing their rules systematically.",
-    tlPlanned: "planned",
-    tlTrainingTitle: "Apprenticeship in Leipzig",
-    tlTrainingText: "I’m looking for an apprenticeship in Leipzig.",
+    tlPlanned: "goal",
+    tlSteamTitle: "My first game on Steam",
+    tlSteamText: "That is the goal I am working toward. Until then I publish my games for the browser.",
     nameEyebrow: "The name",
     nameTitle: "miwale, spelled out",
     workEyebrow: "How I work",
@@ -2081,9 +1917,6 @@ const TEXTE = {
     balancingText: "Numbers, pace, sound. You can't generate that — you have to play it.",
     finalCheck: "The final check",
     finalCheckText: "Nothing goes into a build that I haven't read and tried myself.",
-    benefit: "What it gets me",
-    benefitTitle: "Speed is the point",
-    benefitText: "The XRAI Order System was built in under twenty working hours — from the first conversations with its users to live operation. That's how I get results on my own that would otherwise take a small team.",
     statXrai: "XRAI: idea to launch",
     under20: "under 20 h",
     statWbDoc: "Wavebreaker: design document",
@@ -2093,7 +1926,6 @@ const TEXTE = {
 
     readCommits: "Read the commits on GitHub",
     contactTitle: "Just drop me a line",
-    contactText: "A project, an apprenticeship, a question about one of the repositories, or you'd like to test something — all welcome.",
     emailButton: "Email michi.waggoner@gmail.com",
     email: "Email",
     directWay: "The most direct way.",
@@ -2108,17 +1940,13 @@ const TEXTE = {
     closeGame: "Close game ×",
     browserGame: "Browser game",
     langGroup: "Language",
-    anzahl: (n) => n + (n === 1 ? " project" : " projects"),
-    ausgewaehlt: ", selected",
-    trendAria: (n) => " — number " + n + " most played",
     bildAria: (i, n) => "Image " + i + " of " + n,
     spielenAria: (name) => "Play " + name + " in the browser",
     spielAria: (name) => "Play " + name,
-    treffer: (a, b) => a + " of " + b + " projects",
   },
   de: {
     menuLabel: "Menü",
-    opening: "Ich entwickle Spiele und Software in Leipzig. Dreh den Wal oder starte das Showreel.",
+    opening: "Ich entwickle in Leipzig eigene Spiele. Mein Ziel ist der erste Release auf Steam. Viele kannst du schon jetzt im Browser spielen.",
     contact: "Kontakt",
     popularTitle: "Drei Spiele zum Ausprobieren",
     viewAllProjects: "Alle Projekte ansehen",
@@ -2126,12 +1954,6 @@ const TEXTE = {
     projectsEyebrow: "Projekte",
     projectsTitle: "Alles, was bisher entstanden ist",
     projectsText: "Wähle ein Projekt und schau dir an, wie ich es gebaut habe, was schiefging und was ich geändert habe.",
-    typeAria: "Art",
-    sortBy: "Sortieren nach",
-    sortAria: "Sortierung",
-    playableOn: "Spielbar auf",
-    resetFilters: "Filter zurücksetzen",
-    nothingFound: "Zu dieser Auswahl gibt es nichts. Nimm einen Filter weg.",
     viewTile: "Ansehen →",
     allRepos: "Alle Repositories",
     allProjectsBack: "← Alle Projekte",
@@ -2143,8 +1965,6 @@ const TEXTE = {
     howBuilt: "So habe ich es gebaut",
     backToAll: "← Zurück zu allen Projekten",
     aboutEyebrow: "Über mich",
-    aboutTitle: "Kein gerader Weg, aber ein sehr genauer",
-    aboutText: "Michel Waggoner, 17, aus Deutschland. Ich habe die Schule nach der zehnten Klasse aus gesundheitlichen Gründen verlassen und gehe den Abschluss über den zweiten Bildungsweg an. Arbeiten und Entwickeln laufen seitdem parallel.",
     timeline: "Zeitleiste",
     timelineTitle: "Wie ich hier gelandet bin",
     tl8th: "8. Klasse",
@@ -2152,16 +1972,14 @@ const TEXTE = {
     tlInternText: "Im Betrieb von Tobias Waggoner sitze ich zum ersten Mal ernsthaft an eigenem Code.",
     tlFirstGameTitle: "Das erste eigene Spiel",
     tlFirstGameText: "Für meinen Flappy-Bird-Klon habe ich eigene Grafiken gebaut und den Code von ChatGPT Zeile für Zeile in Unity kopiert.",
-    tlSchoolTitle: "Schule aus gesundheitlichen Gründen beendet",
-    tlSchoolText: "Wegen einer chronischen Erkrankung habe ich nach der zehnten Klasse aufgehört. Den Abschluss gehe ich über den zweiten Bildungsweg an.",
     tlSince: "seit 2025",
     tlWorkTitle: "Arbeit im Betrieb, Entwicklung daneben",
     tlWorkText: "Ich arbeite bei meinem Vater mit. Das Bestellsystem XRAI habe ich vom ersten Entwurf bis zum Start betreut. Ein erfahrener Entwickler hat meine Arbeit geprüft.",
     tlStructTitle: "Spiele mit Struktur",
     tlStructText: "Mit Chromatic und Wavebreaker habe ich angefangen, größere Spiele zu planen und ihre Regeln systematisch zu testen.",
-    tlPlanned: "geplant",
-    tlTrainingTitle: "Ausbildung in Leipzig",
-    tlTrainingText: "Mein nächstes Ziel ist ein Ausbildungsplatz in Leipzig.",
+    tlPlanned: "Ziel",
+    tlSteamTitle: "Mein erstes Spiel auf Steam",
+    tlSteamText: "Darauf arbeite ich hin. Bis dahin veröffentliche ich meine Spiele für den Browser.",
     nameEyebrow: "Der Name",
     nameTitle: "miwale, ausgeschrieben",
     workEyebrow: "Wie ich arbeite",
@@ -2194,9 +2012,6 @@ const TEXTE = {
     balancingText: "Zahlen, Tempo, Klang. Das lässt sich nicht generieren, das muss man spielen.",
     finalCheck: "Der letzte Blick",
     finalCheckText: "Nichts geht in einen Build, das ich nicht selbst gelesen und ausprobiert habe.",
-    benefit: "Was das bringt",
-    benefitTitle: "Tempo ist das Argument",
-    benefitText: "Das XRAI Order System ist in weniger als zwanzig Arbeitsstunden entstanden — von den ersten Gesprächen mit den Nutzern bis zum laufenden Betrieb. So komme ich als Einzelperson auf Ergebnisse, für die es sonst ein kleines Team braucht.",
     statXrai: "XRAI: Idee bis Livegang",
     under20: "unter 20 h",
     statWbDoc: "Wavebreaker: Design-Dokument",
@@ -2205,7 +2020,6 @@ const TEXTE = {
     statChTests: "Chromatic: Prüfläufe grün",
     readCommits: "Commits auf GitHub lesen",
     contactTitle: "Schreib mir einfach",
-    contactText: "Ein Projekt, ein Ausbildungsplatz, eine Frage zu einem der Repositories oder Lust, etwas zu testen — alles willkommen.",
     emailButton: "E-Mail an michi.waggoner@gmail.com",
     email: "E-Mail",
     directWay: "Der direkteste Weg.",
@@ -2220,13 +2034,9 @@ const TEXTE = {
     closeGame: "Spiel schließen ×",
     browserGame: "Browserspiel",
     langGroup: "Sprache",
-    anzahl: (n) => n + (n === 1 ? " Projekt" : " Projekte"),
-    ausgewaehlt: ", ausgewählt",
-    trendAria: (n) => " — Nummer " + n + " der meistgespielten",
     bildAria: (i, n) => "Bild " + i + " von " + n,
     spielenAria: (name) => name + " im Browser spielen",
     spielAria: (name) => name + " spielen",
-    treffer: (a, b) => a + " von " + b + " Projekten",
   }
 };
 
@@ -2234,7 +2044,7 @@ const TEXTE = {
 // Der sichtbare Zustand steht in der Adresse, damit die Zurueck-Taste eine
 // Detailseite oder ein Spiel schliesst, statt die Seite zu verlassen — und damit
 // sich ein Projekt verschicken laesst.
-const TAB_SLUG = { start: "start", games: "projekte", lab: "labor", about: "ueber-mich", whale: "der-wal", ai: "ki-workflow", devlog: "devlog", contact: "kontakt" };
+const TAB_SLUG = { start: "start", skills: "koennen", games: "projekte", lab: "labor", about: "ueber-mich", whale: "der-wal", ai: "ki-workflow", devlog: "devlog", contact: "kontakt" };
 const SLUG_TAB = {};
 for (const t in TAB_SLUG) SLUG_TAB[TAB_SLUG[t]] = t;
 
@@ -2272,20 +2082,6 @@ function adresseLesen() {
   };
 }
 
-// Die Art teilt zuerst grob auf. "alle" ist der Standard, damit beim Aufschlagen
-// nichts fehlt — mit nur zwei Knoepfen waere immer eine Haelfte versteckt.
-const ARTEN = [
-  { wert: "alle", label: { en: "All", de: "Alle" } },
-  { wert: "projekt", label: { en: "Projects", de: "Projekte" } },
-  { wert: "spiel", label: { en: "Games", de: "Spiele" } }
-];
-
-const SORTIERUNGEN = [
-  { wert: "empfohlen", label: { en: "Recommended", de: "Empfohlen" } },
-  { wert: "neu", label: { en: "Recently built", de: "Zuletzt gebaut" } },
-  { wert: "name", label: { en: "Name A–Z", de: "Name A–Z" } }
-];
-
 // Welche Spiele im Overlay laufen. Die fuenf liegen mitgeliefert unter
 // games/<id>/index.html; Dropfall steht noch auf GitHub Pages und hat darum
 // eine eigene Adresse. Alles andere bekommt kein Spielfenster.
@@ -2293,74 +2089,13 @@ const EIGENE_SPIELE = ["wavebreaker", "chromatic", "runecall", "harmonics", "rel
 const DROPFALL_ID = "dropfall";
 const DROPFALL_URL = "https://milchinien.github.io/Dropfall/";
 
-function passtZurArt(p, art) {
-  return art === "alle" || p.art === art;
-}
-
-// Sortiert eine Kopie, damit PROJECTS seine Reihenfolge behaelt: "empfohlen" ist
-// genau diese Reihenfolge, die drei mit Trend-Rang zuerst. Projekte ohne Stand
-// (noch kein Baustart) rutschen bei "neu" ans Ende statt nach vorn.
-function sortiere(liste, wie, sprache) {
-  if (wie === "name") {
-    return liste.slice().sort((a, b) => a.name.localeCompare(b.name, sprache));
-  }
-  if (wie === "neu") {
-    return liste.slice().sort((a, b) => (b.stand || "").localeCompare(a.stand || ""));
-  }
-  return liste;
-}
-
-// ---- Filter ueber Genre und Geraet --------------------------------------------
-// Die Reihenfolge steht fest, damit die Knoepfe nicht je nach Datenlage springen.
-const GENRES = ["Idle", "Strategy", "Cards", "Educational", "Experiment", "Application"];
-// Die Genre-Werte sind englische Schluessel; GENRE_NAMEN liefert nur die Anzeige.
-const GENRE_NAMEN = { de: { Strategy: "Strategie", Cards: "Karten", Educational: "Lernspiel", Application: "Anwendung" } };
-const GERAETE = [{ wert: "handy", label: { en: "Phone", de: "Handy" } }, { wert: "pc", label: { en: "PC", de: "PC" } }];
-
-// Innerhalb einer Gruppe gilt oder, zwischen den Gruppen und: „Idle oder Karten,
-// und davon nur das, was am Handy laeuft". Leere Gruppe heisst keine Einschraenkung.
-function passtZumFilter(p, genres, geraete) {
-  if (genres.length && !genres.some((g) => (p.genres || []).indexOf(g) >= 0)) return false;
-  if (geraete.length && !geraete.some((g) => (p.geraete || []).indexOf(g) >= 0)) return false;
-  return true;
-}
-
-// Baut die Knopfliste inklusive Trefferzahl. Gezaehlt wird gegen die jeweils
-// andere Gruppe, damit die Zahl zeigt, was ein Klick wirklich brachte.
-function filterKnoepfe(werte, aktiv, andereGruppe, istGenre, umschalten, t) {
-  return werte.map((w) => {
-    const wert = w.wert;
-    const label = w.label;
-    const an = aktiv.indexOf(wert) >= 0;
-    const treffer = PROJECTS.filter((p) => istGenre
-      ? passtZumFilter(p, [wert], andereGruppe)
-      : passtZumFilter(p, andereGruppe, [wert])).length;
-    return {
-      label, treffer: String(treffer),
-      cls: "mw-chip" + (an ? " mw-chip--an" : ""),
-      gedrueckt: an ? "true" : "false",
-      aria: label + ", " + t.anzahl(treffer) + (an ? t.ausgewaehlt : ""),
-      umschalten: () => umschalten(wert)
-    };
-  });
-}
-
 class Component extends DCLogic {
-  state = { memory: 0, feature: 0, entry: 0, tab: "start", game: null, project: null, bild: 0, genres: [], geraete: [], art: "alle", sortierung: "empfohlen", filterOffen: false, sprache: startSprache() };
+  state = { memory: 0, feature: 0, entry: 0, tab: "start", game: null, project: null, bild: 0, sprache: startSprache() };
 
   // Zaehlt die Eintraege, die diese Seite selbst angelegt hat. Nur solange davon
   // welche da sind, darf der Schliessen-Knopf history.back() benutzen — sonst
   // wuerde ein direkt geteilter Link die Seite verlassen statt zuzuklappen.
   eigeneEintraege = 0;
-
-  // Filter bleiben aus dem Verlauf heraus: sonst legte jeder Knopfdruck einen
-  // Eintrag an und die Zurueck-Taste kaeme nicht mehr aus den Projekten raus.
-  umschalten(gruppe, wert) {
-    const alt = this.state[gruppe] || [];
-    const neu = alt.indexOf(wert) >= 0 ? alt.filter((x) => x !== wert) : alt.concat([wert]);
-    this.setState({ [gruppe]: neu });
-  }
-
 
   // Jede Ansicht, die die Zurueck-Taste schliessen koennen soll, laeuft hier
   // durch: Zustand setzen und einen Verlaufseintrag dazulegen.
@@ -2453,11 +2188,6 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
-    this.onSortOutside = (e) => {
-      document.querySelectorAll(".mw-sortmenu[open]").forEach((menu) => { if (!menu.contains(e.target)) menu.open = false; });
-    };
-    document.addEventListener("pointerdown", this.onSortOutside);
-
     this.reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.scanReveal();
     this.onScroll = () => {
@@ -2663,7 +2393,6 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
-    document.removeEventListener("pointerdown", this.onSortOutside);
     window.removeEventListener("scroll", this.onScroll);
     window.removeEventListener("resize", this.onScroll);
     window.removeEventListener("keydown", this.onKey);
@@ -2680,7 +2409,7 @@ class Component extends DCLogic {
     document.documentElement.style.overflowY = "";
   }
 
-  // Sprachwechsel bleibt aus dem Verlauf heraus, genau wie die Filter.
+  // Sprachwechsel bleibt aus dem Verlauf heraus.
   spracheWaehlen(code) {
     if (code === this.state.sprache) return;
     try { localStorage.setItem(SPRACH_SCHLUESSEL, code); } catch (e) { /* dann nur fuer diesen Besuch */ }
@@ -2743,18 +2472,12 @@ class Component extends DCLogic {
     // Ausdruecke auskommt: sc-for kann Pfade lesen, aber nichts aufrufen.
     // Reihenrhythmus und Farbe haengen an der Position in der Liste, nicht an
     // der Stellung im DOM: nth-child wuerde Nachbarelemente mitzaehlen.
-    const gf = this.state.genres, df = this.state.geraete;
-    const anzahlFilter = gf.length + df.length;
-    const gefiltert = sortiere(
-      liste.filter((p) => passtZurArt(p, this.state.art) && passtZumFilter(p, gf, df)),
-      this.state.sortierung,
-      sprache
-    );
-    const projects = gefiltert.map((p, i) => ({
+    const gezeigt = liste.filter((p) => !p.archived);
+    const projects = gezeigt.map((p, i) => ({
       cls: [
         "mw-tile",
         i % 2 === 0 ? "mw-tile--blau" : "mw-tile--weiss",
-        i === gefiltert.length - 1 && i % 2 === 0
+        i === gezeigt.length - 1 && i % 2 === 0
           ? "mw-tile--voll"
           : (i % 4 === 0 || i % 4 === 3) ? "mw-tile--schmal" : "mw-tile--breit"
       ].join(" "),
@@ -2763,10 +2486,8 @@ class Component extends DCLogic {
       status: p.status,
       tagline: p.tagline,
       preview: p.preview,
-      // Der Rang gehoert in den Vorlesetext: das Abzeichen selbst ist nur ein Bild.
-      aria: p.name + " — " + p.tagline + (p.trend ? t.trendAria(p.trend) : ""),
-      trendCls: p.trend ? "mw-trend" : "mw-trend mw-trend--aus",
-      trendText: p.trend ? "#" + p.trend : "",
+      skill: p.skill,
+      aria: p.skill + " | " + p.name + " — " + p.tagline,
       open: openProject(p.id)
     }));
 
@@ -2788,9 +2509,24 @@ class Component extends DCLogic {
       });
     }
     const idx = bilder.length ? ((this.state.bild % bilder.length) + bilder.length) % bilder.length : 0;
+    const caseLabels = sprache === "de" ? ["Problem", "Mein Anteil", "Anteil der KI", "Ergebnis"] : ["Problem", "My part", "AI’s part", "Result"];
+    const cases = sprache === "de" ? {
+      xrai: ["Gäste sollen am Tisch bestellen und die Küche soll jede Bestellung sofort sehen.", "Ich habe das Projekt von den ersten Gesprächen über das Konzept bis zum Livegang betreut. Ein erfahrener Entwickler hat meine Arbeit geprüft.", "Sie hat nach meinen Vorgaben Code geschrieben und bei Reviews und Security-Scans geholfen.", "Das System ging nach weniger als zwanzig Arbeitsstunden live und läuft im Gasthof."],
+      wavebreaker: ["Schaden, Kosten und Wellen hängen zusammen. Eine Änderung kann an anderer Stelle etwas kaputt machen.", "Ich habe ein Design-Dokument mit sechzehn Kapiteln geschrieben und entschieden, die Simulation von der Anzeige zu trennen.", "Sie hat aus dem Dokument Code gemacht und bei den Tests geholfen.", "692 automatische Tests prüfen das Spiel nach jeder Änderung."],
+      dropfall: ["Upgrades sollen sich lohnen, ohne dass das Spiel zu leicht wird.", "Ich habe vier Währungen und den Skill Tree entworfen und entscheide nach dem Spielen, was sich gut anfühlt.", "Sie hat den Code geschrieben, auch für eine Simulation, die ganze Kampagnen durchspielt.", "Ich kann Preise mit Zahlen begründen. Das Spiel läuft im Browser und am Handy."],
+      chromatic: ["Ein Kartenspiel ohne Mana braucht andere spannende Entscheidungen.", "Ich habe die Regeln entworfen: fünf Karten ziehen, drei blind wählen, zwei spielen. Fünf Farben treffen auf fünf Klassen.", "Sie hat die Regeln in Code umgesetzt, ohne fertige Engine.", "Das Spiel ist bis zum Endboss spielbar. 59 Prüfläufe sichern die Kampfregeln ab."]
+    } : {
+      xrai: ["Guests should order from their table, and the kitchen should see every order right away.", "I took the project from the first conversations and the concept to launch. A senior developer reviewed my work.", "It wrote code to my specification and helped with reviews and security scans.", "The system went live after less than twenty working hours and is in use at the inn."],
+      wavebreaker: ["Damage, costs and waves depend on each other. One change can break something elsewhere.", "I wrote a sixteen-chapter design document and decided to keep the simulation separate from the display.", "It turned the document into code and helped with the tests.", "692 automated tests check the game after every change."],
+      dropfall: ["Upgrades should feel worth it without making the game too easy.", "I designed four currencies and the skill tree, and I decide what feels right by playing.", "It wrote the code, including a simulation that plays through whole campaigns.", "I can back up prices with numbers. The game runs in the browser and on phones."],
+      chromatic: ["A card game without mana needs other interesting decisions.", "I designed the rules: draw five cards, pick three blind, play two. Five colors meet five classes.", "It turned the rules into code without a ready-made engine.", "The game is playable through to the final boss. 59 checks cover the combat rules."]
+    };
     const detail = current ? {
       ...current,
-      annotated: !!current.trend,
+      annotated: ["wavebreaker", "dropfall", "chromatic"].includes(current.id),
+      skillLine: current.skill || "",
+      hasCase: !!cases[current.id],
+      caseRows: (cases[current.id] || []).map((text, i) => ({ label: caseLabels[i], text })),
       caseTitle: (sprache==="de"?{
         dropfall:"Vom Treffer zum Upgrade",wavebreaker:"Eine Welle im Test",chromatic:"Von der Karte in den Kampf"
       }:{
@@ -2805,7 +2541,7 @@ class Component extends DCLogic {
         wavebreaker:"A test only needs the base layout and the wave’s starting values. The simulation runs without the game screen.",
         chromatic:"Sound is generated at runtime too. This let me explore the jobs an engine usually handles for me."
       })[current.id] || current.build[0],
-      otherNotes: current.trend ? current.build : current.build.slice(1),
+      otherNotes: ["wavebreaker", "dropfall", "chromatic"].includes(current.id) ? current.build : current.build.slice(1),
       galerie: bilder.map((b, i) => ({
         src: b.src,
         fit: b.fit,
@@ -2829,7 +2565,7 @@ class Component extends DCLogic {
     } : null;
 
     const tour = sprache === "de" ? {
-      short: "Rundführung", discover: "Projekte entdecken", drag: "Ziehen zum Drehen", reset: "Drehung zurücksetzen",
+      short: "Rundführung", discover: "Was ich kann", drag: "Ziehen zum Drehen", reset: "Drehung zurücksetzen",
       explore: "Worauf bist du neugierig?", open: "Zum Projekt", all: "Alle Projekte",
       nextPhoto: "Nächstes Bild", drop: "Kugel fallen lassen", bounce: "Sprungkraft",
       prevEntry: "Vorheriger Eintrag", nextEntry: "Nächster Eintrag", archive: "Archiv", journal: "Was sich geändert hat",
@@ -2846,7 +2582,7 @@ class Component extends DCLogic {
       note: "Wähle einen Betreff und öffne die Mail in deinem Mailprogramm.", channels: "Alle Kontaktwege",
 
     } : {
-      short: "Tour", discover: "Explore projects", drag: "Drag to rotate", reset: "Reset rotation",
+      short: "Tour", discover: "What I do", drag: "Drag to rotate", reset: "Reset rotation",
       explore: "What are you curious about?", open: "View project", all: "All projects",
       nextPhoto: "Next photo", drop: "Drop a ball", bounce: "Bounce",
       prevEntry: "Previous entry", nextEntry: "Next entry", archive: "Archive", journal: "What changed",
@@ -2886,12 +2622,10 @@ class Component extends DCLogic {
     };
     const tabItems = [
       { value: "start", label: tour.home },
-      { value: "about", label: tour.bio },
-      { value: "whale", label: whale.title },
+      { value: "skills", label: sprache === "de" ? "Was ich kann" : "What I do" },
       { value: "games", label: t.projectsEyebrow },
       { value: "lab", label: sprache === "de" ? "Labor" : "Lab" },
-      { value: "ai", label: tour.process },
-      { value: "devlog", label: "Devlog" },
+      { value: "about", label: tour.bio },
       { value: "contact", label: t.contact }
     ];
     const visit = id => () => {
@@ -2899,6 +2633,57 @@ class Component extends DCLogic {
       this.nachObenSpringen();
     };
     const de = sprache === "de";
+    // Diese Seiten haben keinen eigenen Menuepunkt, sie gehoeren zum Labor.
+    const navTab = ["ai", "devlog", "whale"].includes(tab) ? "lab" : tab;
+    // Echte Links: Strg-Klick und Mittelklick oeffnen weiter einen neuen Tab.
+    const follow = (action) => (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      action();
+    };
+    const skillText = de ? {
+      xrai: "Ein Bestellsystem für einen Gasthof: QR-Code scannen, bestellen, die Küche sieht es sofort. Vom ersten Gespräch bis zum Livegang in unter zwanzig Arbeitsstunden.",
+      wavebreaker: "692 automatische Tests rechnen nach jeder Änderung nach, ob Schaden, Kosten und Wellen noch stimmen.",
+      dropfall: "Eine Simulation spielt ganze Kampagnen durch. So sehe ich, wann sich ein Upgrade lohnt, bevor ich das Gefühl selbst teste.",
+      chromatic: "Ein Kartenspiel ohne Mana mit 25 Karten, fünf Farben und fünf Klassen. Die Regeln habe ich selbst entworfen."
+    } : {
+      xrai: "An ordering system for an inn: scan a QR code, order, and the kitchen sees it right away. From first conversation to launch in under twenty working hours.",
+      wavebreaker: "692 automated tests check after every change whether damage, costs and waves still add up.",
+      dropfall: "A simulation plays through whole campaigns. It shows me when an upgrade pays off before I test the feel myself.",
+      chromatic: "A card game without mana, with 25 cards, five colors and five classes. I designed the rules myself."
+    };
+    const skills = {
+      chapter: de ? "Was ich kann" : "What I do",
+      title: de ? "Ich baue Spiele von der Idee bis zum Release." : "I take games from idea to release.",
+      lead: de ? "Ich entwerfe die Regeln, plane die Technik und arbeite mit KI, um schnell zu einem spielbaren Ergebnis zu kommen. Dann teste ich, bis es sich gut anfühlt." : "I design the rules, plan the tech and work with AI to get to something playable fast. Then I test until it feels right.",
+      write: de ? "Schreib mir" : "Get in touch",
+      proof: de ? "Woran du das siehst" : "Where you can see it",
+      brief: (de ? [
+        ["Ich mache", "Browserspiele, YouTube-Videos und Game Jams"],
+        ["Mein Ziel", "Eigene Spiele auf Steam"],
+        ["Womit", "TypeScript, Canvas, Vite, Claude Code und Codex"],
+        ["Wo", "Leipzig und online, auf Deutsch und Englisch"]
+      ] : [
+        ["I make", "Browser games, YouTube videos and game jams"],
+        ["My goal", "My own games on Steam"],
+        ["Tools", "TypeScript, Canvas, Vite, Claude Code and Codex"],
+        ["Where", "Leipzig and online, in German and English"]
+      ]).map(([label, text]) => ({ label, text })),
+      rows: liste.filter((p) => skillText[p.id]).map((p) => ({
+        skill: p.skill, name: p.name, text: skillText[p.id], src: "/" + p.preview,
+        href: "/projekte/" + p.id, visit: follow(visit(p.id)), action: tour.open
+      })).concat([{
+        skill: "Community & Events", name: "miwale Weekly AI Game Jam",
+        text: de ? "Ich veranstalte eigene Game Jams auf itch.io, mache YouTube-Videos und baue eine englischsprachige Discord-Community auf." : "I host my own game jams on itch.io, make YouTube videos and run an English-speaking Discord community.",
+        src: "/assets/og/miwale.jpg", href: "https://discord.gg/CBVsusF9KW", visit: () => {}, action: de ? "Zum Discord" : "Join the Discord"
+      }]),
+      aiTitle: de ? "Was ich mache und was die KI macht" : "What I do and what AI does",
+      aiLead: de ? "KI ist für mich ein Werkzeug. Sie schreibt viel Code, aber die Entscheidungen treffe ich." : "AI is a tool for me. It writes a lot of the code, but I make the decisions.",
+      split: [
+        { title: de ? "Ich" : "Me", items: de ? ["Idee, Regeln und Design-Dokument", "Entscheidungen zum Aufbau der Technik", "Balancing und Spielgefühl", "Ausprobieren, bevor etwas online geht"] : ["Idea, rules and design document", "Decisions about the technical structure", "Balancing and game feel", "Trying things out before they go live"] },
+        { title: de ? "Die KI" : "AI", items: de ? ["Code nach meinen Vorgaben", "Hilfe bei Tests, Reviews und Security-Scans", "Ein Teil der Grafiken und 3D-Entwürfe"] : ["Code to my specification", "Help with tests, reviews and security scans", "Some of the graphics and 3D drafts"] }
+      ]
+    };
     const photoList = [
       ["flappy", "13.06.2024 · " + t.tlFirstGameTitle],
       ["xrai", de?"2026 · Mein erstes Bestellsystem":"2026 · My first ordering system"],
@@ -2909,16 +2694,18 @@ class Component extends DCLogic {
       src: "/assets/games/previews/" + id + "-v1.webp", caption, alt: id,
       cls: "print pos-" + ((i - this.state.memory + photoList.length) % photoList.length)
     }));
-    const features = liste.filter(p => p.trend).map((p,i) => ({
+    const features = ["xrai", "wavebreaker", "dropfall", "chromatic"].map(id => liste.find(p => p.id === id)).map((p,i) => ({
       ...p, question: (de?{
+        xrai:"QR-Code am Tisch scannen, bestellen, die Küche sieht es sofort. Das System läuft in einem echten Gasthof.",
         dropfall:"Was bleibt nach einer Runde? Verfolge den Weg vom ersten Treffer bis zum nächsten Upgrade.",
         wavebreaker:"Wie teste ich eine ganze Gegnerwelle, ohne das Spiel zu starten?",
         chromatic:"Was übernimmt eine Engine? Für Chromatic habe ich Karte, Kampf und Ton selbst gebaut."
       }:{
+        xrai:"Scan a QR code at the table, order, and the kitchen sees it right away. The system runs at a real inn.",
         dropfall:"What survives a run? Follow a hit all the way to the next upgrade.",
         wavebreaker:"How do I test an entire wave without opening the game?",
         chromatic:"What does an engine do? I built the map, combat and sound myself."
-      })[p.id], visit: visit(p.id), clip: "/assets/games/shop/" + p.id + "-trailer.webm",
+      })[p.id], visit: visit(p.id), clip: p.id === "xrai" ? "" : "/assets/games/shop/" + p.id + "-trailer.webm",
       change: () => this.setState({feature:i}), cls: i === this.state.feature ? "chosen" : ""
     }));
     const journal = de ? [
@@ -2953,18 +2740,20 @@ class Component extends DCLogic {
     return {
       tab, t, tour, memories, entries, entry:entries[this.state.entry],
       tabIntro: (de ? {
-        start: "Entdecke meine Spiele und Experimente auf miwale.",
+        start: "Indie-Spiele, Game Jams und eine Community auf Discord.",
+        skills: "Hier siehst du, was ich mache und welches Projekt es zeigt.",
         about: "So bin ich vom Spielen zum Entwickeln gekommen.",
         whale: "Entdecke, wie der Wal im Namen miwale steckt.",
-        games: current ? "Hier zeige ich dir, wie ich dieses Projekt umgesetzt habe." : "Schau dir an, wie ich meine Spiele und Apps gebaut habe.",
+        games: current ? "Hier zeige ich dir, wie ich dieses Projekt umgesetzt habe." : "Jedes Projekt zeigt eine Sache, die ich besonders geübt habe.",
         ai: "Teste selbst, wie kleine Änderungen das Spielgefühl beeinflussen.",
         devlog: "Hier siehst du, was sich in meinen Projekten geändert hat und warum.",
-        contact: "Hier erreichst du mich mit Fragen, Feedback und Projektideen."
+        contact: "Hier erreichst du mich mit Fragen, Feedback und Ideen."
       } : {
-        start: "Explore my games and experiments at miwale.",
+        start: "Indie games, game jams and a Discord community.",
+        skills: "See what I do and which project shows it.",
         about: "Here’s how I went from playing games to making them.",
         whale: "Find the whale hidden in the name miwale.",
-        games: current ? "Here’s how I built this project." : "See how I built my games and apps.",
+        games: current ? "Here’s how I built this project." : "Each project shows one skill I focused on.",
         ai: "Try small changes and see how they affect the feel of a game.",
         devlog: "See what changed in my projects and why.",
         contact: "Reach out with questions, feedback or project ideas."
@@ -2976,14 +2765,37 @@ class Component extends DCLogic {
       nextMemory:advance("memory",1,memories.length), prevMemory:advance("memory",-1,memories.length),
       timeline: [
         [t.tl8th,t.tlInternTitle,t.tlInternText],["13.06.2024",t.tlFirstGameTitle,t.tlFirstGameText],
-        ["2024 – 2025",t.tlSchoolTitle,t.tlSchoolText],[t.tlSince,t.tlWorkTitle,t.tlWorkText],
-        ["2026",t.tlStructTitle,t.tlStructText],[t.tlPlanned,t.tlTrainingTitle,t.tlTrainingText]
+        [t.tlSince,t.tlWorkTitle,t.tlWorkText],
+        ["2026",t.tlStructTitle,t.tlStructText],[t.tlPlanned,t.tlSteamTitle,t.tlSteamText]
       ].map(([date,title,text])=>({date,title,text})),
       portals: [
-        ["about",tour.bio,de?"Mein erstes Spiel":"My first game","games/previews/flappy-v1.webp"],
-        ["games",t.projectsEyebrow,de?"Wie meine Spiele funktionieren":"How my games work","games/shop/wavebreaker-4.webp"],
-        ["lab",de?"Labor":"Lab",de?"Dein eigenes Bild gestalten":"Make your own print","portfolio/ridges.svg"]
-      ].map(([id,label,caption,src])=>({label,caption,src:"/assets/"+src,visit:()=>this.switchTab(id)})),
+        ["skills","/koennen",skills.chapter,de?"Projekte, Skills und wie ich arbeite":"Projects, skills and how I work","games/shop/wavebreaker-4.webp"],
+        ["play","/",de?"Spiele spielen":"Play games",de?"Direkt im Browser, ohne Download":"Right in your browser, no download","games/shop/chromatic-4.webp"],
+        ["lab","/labor",de?"Labor":"Lab",de?"Experimente, Minispiele und der Wal":"Experiments, mini-games and the whale","portfolio/ridges.svg"]
+      ].map(([id,href,label,caption,src])=>({href,label,caption,src:"/assets/"+src,visit:id==="play"?()=>{}:follow(()=>this.switchTab(id))})),
+      skills,
+      dayTitle: de ? "Was ich jeden Tag mache" : "What I do every day",
+      day: (de ? [
+        ["https://miwale.com/","Spiele","Ich baue neue Spiele und verbessere die alten. Du kannst sie im Browser spielen."],
+        ["https://www.youtube.com/@miwale-games","YouTube","Ich mache Videos rund um meine Spiele."],
+        ["https://miwale.com/jam","Game Jams","Ich veranstalte eigene Jams auf itch.io und mache bei anderen mit. Hier findest du meine Jam-Spiele."],
+        ["https://discord.gg/CBVsusF9KW","Discord","Auf meinem englischsprachigen Server treffen sich Leute, die gern Spiele bauen und spielen."]
+      ] : [
+        ["https://miwale.com/","Games","I build new games and improve the old ones. You can play them in your browser."],
+        ["https://www.youtube.com/@miwale-games","YouTube","I make videos about my games."],
+        ["https://miwale.com/jam","Game jams","I host my own jams on itch.io and join others. Here you’ll find my jam games."],
+        ["https://discord.gg/CBVsusF9KW","Discord","My English-speaking server is for people who like making and playing games."]
+      ]).map(([url,label,text])=>({url,label,text})),
+      archive: liste.filter((p) => p.archived).map((p) => ({ name: p.name, tagline: p.tagline, open: openProject(p.id) })),
+      archiveTitle: de ? "Archiv: Ideen und erste Versuche" : "Archive: ideas and early attempts",
+      archiveText: de ? "Das hier ist nicht fertig oder nur aufgeschrieben. Es gehört trotzdem zu meinem Weg." : "These are unfinished or only exist on paper. They are still part of how I got here.",
+      labName: de ? "Labor" : "Lab",
+      labMoreTitle: de ? "Mehr aus dem Labor" : "More from the lab",
+      labMore: [
+        ["ai", de ? "Experiment" : "Experiment", de ? "Wie fühlt sich ein Treffer an?" : "What makes a hit feel good?"],
+        ["devlog", "Devlog", de ? "Was sich in meinen Projekten geändert hat" : "What changed in my projects"],
+        ["whale", "miwale", de ? "Der Wal und sein Name" : "The whale and its name"]
+      ].map(([id, label, text]) => ({ label, text, href: "/" + TAB_SLUG[id], visit: follow(() => this.switchTab(id)) })),
       steps: (de ? [
         ["01 · Ich","Eine Frage festlegen","Merke ich auch am Rand des Spielfelds, wenn eine Kugel einen Stift trifft? Dafür vergleiche ich drei Varianten derselben Szene."],
         ["02 · Mit KI","Varianten programmieren","KI hilft mir beim Code für die Varianten. Die Physik bleibt getrennt von Licht und Zahlen. So kann ich während des Wurfs umschalten."],
@@ -2993,7 +2805,7 @@ class Component extends DCLogic {
         ["02 · With AI","Code the variations","AI helps me implement the variants. Keeping physics separate from light and points lets me switch mid-flight."],
         ["03 · Me","Choose a version","I look for the next gap. If a number hides the ball, I move it higher or shorten its lifetime."]
       ]).map(([who,title,text])=>({who,title,text})),
-      topics: (de?["Spiel-Feedback","Projektidee","Ausbildung"]:["Game feedback","Project idea","Apprenticeship"]).map(label=>({label})),
+      topics: (de?["Spiel-Feedback","Game Jam","Zusammenarbeit"]:["Game feedback","Game jam","Work together"]).map(label=>({label})),
       sprachKnoepfe: SPRACHEN.map((l) => ({
         code: l.code, kurz: l.kurz, name: l.name,
         cls: "mw-sprache__knopf" + (l.code === sprache ? " mw-sprache__knopf--an" : ""),
@@ -3003,71 +2815,24 @@ class Component extends DCLogic {
       home: () => this.switchTab("start"),
       about: this.go("about"),
       navLinks: tabItems.map(item => ({
-        value: item.value, label: item.label, current: item.value === tab ? "page" : "false", cls: item.value === tab ? "active" : "",
+        value: item.value, label: item.label, current: item.value === tab ? "page" : item.value === navTab ? "true" : "false", cls: item.value === navTab ? "active" : "",
         visit: () => this.switchTab(item.value)
       })),
       isStart: tab === "start",
+      isSkills: tab === "skills",
       isGames: tab === "games",
       isAbout: tab === "about",
-      isWhale: tab === "whale", whale, showArcade: tab !== "whale",
+      isWhale: tab === "whale", whale, showArcade: tab === "lab",
       isLab: tab === "lab",
       language: sprache,
-      openLab: () => this.switchTab("lab"),
+      openLab: follow(() => this.switchTab("lab")),
       meshLabel: de ? "Netz" : "Mesh",
-      labLink: de ? "Im Labor experimentieren" : "Experiment in the lab",
       isAi: tab === "ai",
       isDevlog: tab === "devlog",
       isContact: tab === "contact",
-      goGames: () => this.switchTab("games"),
-      goContact: this.go("contact"),
+      goSkills: () => this.switchTab("skills"),
+      goContact: () => this.switchTab("contact"),
 
-      // Die Art zaehlt gegen die uebrigen Filter, damit die Zahl am Knopf zeigt,
-      // was ein Klick wirklich braechte.
-      artKnoepfe: ARTEN.map((a) => {
-        const treffer = PROJECTS.filter((p) => passtZurArt(p, a.wert) && passtZumFilter(p, gf, df)).length;
-        const an = this.state.art === a.wert;
-        return {
-          label: a.label[sprache], treffer: String(treffer),
-          cls: "mw-seg__knopf" + (an ? " mw-seg__knopf--an" : ""),
-          gedrueckt: an ? "true" : "false",
-          aria: a.label[sprache] + ", " + t.anzahl(treffer) + (an ? t.ausgewaehlt : ""),
-          waehlen: () => this.setState({ art: a.wert })
-        };
-      }),
-      sortierLabel: SORTIERUNGEN.find((o) => o.wert === this.state.sortierung).label[sprache],
-      sortierWerte: SORTIERUNGEN.map((o) => ({
-        label: o.label[sprache], aktiv: o.wert === this.state.sortierung ? "true" : "false",
-        waehlen: (e) => {
-          const menu = e.currentTarget.closest("details");
-          menu.open = false;
-          menu.querySelector("summary").focus();
-          this.setState({ sortierung: o.wert });
-        }
-      })),
-      sortierVerlassen: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; },
-      sortierTasten: (e) => {
-        const menu = e.currentTarget;
-        if (e.key === "Escape") {
-          e.preventDefault(); e.stopPropagation(); menu.open = false; menu.querySelector("summary").focus();
-        } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
-          e.preventDefault(); menu.open = true;
-          const options = Array.from(menu.querySelectorAll("button"));
-          const i = options.indexOf(document.activeElement);
-          const next = e.key === "Home" ? 0 : e.key === "End" ? options.length - 1 : e.key === "ArrowDown" ? (i + 1) % options.length : (i < 0 ? options.length - 1 : (i - 1 + options.length) % options.length);
-          options[next].focus();
-        }
-      },
-
-      filterOffen: this.state.filterOffen,
-      filterKnopfCls: "mw-chip" + (this.state.filterOffen ? " mw-chip--offen" : "") + (anzahlFilter ? " mw-chip--an" : ""),
-      filterKnopfText: anzahlFilter ? "Filter · " + anzahlFilter : "Filter",
-      filterUmschalten: () => this.setState({ filterOffen: !this.state.filterOffen }),
-      genreKnoepfe: filterKnoepfe(GENRES.map((g) => ({ wert: g, label: (GENRE_NAMEN[sprache] || {})[g] || g })), gf, df, true, (w) => this.umschalten("genres", w), t),
-      geraetKnoepfe: filterKnoepfe(GERAETE.map((g) => ({ wert: g.wert, label: g.label[sprache] })), df, gf, false, (w) => this.umschalten("geraete", w), t),
-      filterAktiv: anzahlFilter > 0,
-      trefferText: t.treffer(projects.length, PROJECTS.length),
-      nichtsGefunden: projects.length === 0,
-      filterLeeren: () => this.setState({ genres: [], geraete: [] }),
       projects,
       detail,
       showList: tab === "games" && !current,

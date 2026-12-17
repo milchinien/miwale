@@ -42,15 +42,15 @@
 .notebook,.portals{min-height:58svh}
 .notebook h2,.portals h2{margin-bottom:46px}
 .portal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;perspective:1150px}
-.portal-grid button{isolation:isolate;position:relative;overflow:hidden;flex-direction:column;align-items:start;justify-content:end;aspect-ratio:.86;text-align:left;border:1px solid var(--line);border-radius:20px;padding:24px;gap:7px;transition:transform .5s}
-.portal-grid button:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#060b14f5 7%,#080e1a5c 69%,transparent)}
+.portal-grid a{isolation:isolate;position:relative;overflow:hidden;flex-direction:column;align-items:start;justify-content:end;aspect-ratio:.86;text-align:left;border:1px solid var(--line);border-radius:20px;padding:24px;gap:7px;transition:transform .5s}
+.portal-grid a:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#060b14f5 7%,#080e1a5c 69%,transparent)}
 .portal-grid img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:scale .7s}
 .portal-grid strong{font:700 clamp(20px,2vw,33px)/1.15 var(--display);letter-spacing:-.035em}
-.portal-grid span{color:var(--accent);font-size:14px}
-.portal-grid button:hover{transform:translateY(-8px) rotateY(-5deg)}
-.portal-grid button:hover img{scale:1.09}
-.present .portal-grid button{animation:deploy .8s backwards}
-.portal-grid button:nth-child(2){animation-delay:.08s}.portal-grid button:nth-child(3){animation-delay:.16s}.portal-grid button:nth-child(4){animation-delay:.24s}
+.portal-grid a>span{color:var(--accent);font-size:14px}
+.portal-grid a:hover{transform:translateY(-8px) rotateY(-5deg)}
+.portal-grid a:hover img{scale:1.09}
+.present .portal-grid a{animation:deploy .8s backwards}
+.portal-grid a:nth-child(2){animation-delay:.08s}.portal-grid a:nth-child(3){animation-delay:.16s}.portal-grid a:nth-child(4){animation-delay:.24s}
 .album{perspective:1100px}
 .album .prints{width:100%;aspect-ratio:1.36;position:relative;transform-style:preserve-3d;margin-bottom:32px}
 .print{position:absolute;display:flex;flex-direction:column;gap:12px;width:78%;padding:13px;border-radius:6px;box-shadow:0 12px 34px #0006;background:#e6e5d7;color:#152541;transition:transform .72s cubic-bezier(.22,.74,.3,1),opacity .4s;backface-visibility:hidden;pointer-events:none}
@@ -70,7 +70,7 @@
 .epochs summary:after,.index-row:after{content:"+";font:500 28px var(--display);color:var(--accent);transition:rotate .25s}
 .epochs details[open] summary:after{rotate:45deg}
 .epochs details[open] p{animation:rise .38s backwards;margin:0 12% 32px calc(23% + 18px);max-width:64ch}
-.index-row:after{content:"â†—"}
+.index-row:after{content:"→"}
 .epochs :is(summary,.index-row):hover strong{translate:8px}
 .showcase .monitor,.journal-media .journal-image{width:100%;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px #03050a88,0 0 0 1px var(--line);aspect-ratio:16/10;background:#070b15}
 .monitor img,.monitor video,.journal-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .7s,opacity .45s}
@@ -123,14 +123,14 @@
  .mast .mw-sprache{margin-left:0}
  .mast .links button{font-size:14px}
  .exhibit{gap:5vw}
- .portal-grid button{padding:16px}
+ .portal-grid a{padding:16px}
  .route:not([hidden]){gap:8px}
 }
 @media(max-width:1000px){
  .mast .begin{order:1}
  .mast .mw-sprache{order:2;margin:0}
  .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .portal-grid button{aspect-ratio:1.55}
+ .portal-grid a{aspect-ratio:1.55}
  .folio .exhibit .words h1{font-size:clamp(38px,5vw,56px)!important}
  .exhibit .primary,.exhibit .jump,.exhibit .copy{padding:13px 15px;font-size:14px}
 }
@@ -146,9 +146,9 @@
  .words p{font-size:16px;line-height:1.54}
  .choices,.socials,.switcher,.words>.jump{margin-top:19px}
  .portal-grid{gap:10px}
- .portal-grid button{aspect-ratio:.85;padding:14px}
+ .portal-grid a{aspect-ratio:.85;padding:14px}
  .portal-grid strong{font-size:clamp(17px,4.6vw,24px)}
- .portal-grid span{font-size:12px}
+ .portal-grid a>span{font-size:12px}
  .album,.experiment,.journal-media,.harbor .post{width:min(100%,520px);margin:auto}
  .print{padding:9px;gap:7px}
  .print b{font-size:10px}
@@ -170,7 +170,7 @@
  .mast .brand img{width:93px}
  .scene .actions button{font-size:13px;padding:0 12px}
 }
-@media(prefers-reduced-motion:reduce){.folio .post .plane,.folio .exhibit:after,.folio .epochs summary:after,.folio .present .portal-grid button{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.folio .post .plane,.folio .exhibit:after,.folio .epochs summary:after,.folio .present .portal-grid a{animation:none!important;transition:none!important}}
 
 
 /* A fixed horizon keeps the swim between tabs easy to follow. */
