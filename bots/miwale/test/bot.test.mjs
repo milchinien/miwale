@@ -155,17 +155,19 @@ test('jam news: start, 24h reminder and end are due once, old jams stay silent',
   assert.equal(jamAnnouncement('start',jam,'123').content,'<@&123>');
 });
 
-test('weekly jam runs Friday 18:00 to Sunday 18:00 Berlin time',async()=>{
+test('weekly jam: #2-#5 old times, from #6 Friday 13:00 to Wednesday 18:00 Berlin time',async()=>{
   const { weeklyJams }=await import('../src/jamwatch.mjs');
   const j=weeklyJams(Date.parse('2026-11-21T12:00:00Z')).find(x=>x.id==='weekly-2');
   assert.equal(j.start,'2026-11-20T17:00:00.000Z'); assert.equal(j.abgabe,'2026-11-22T17:00:00.000Z');
   const s=weeklyJams(Date.parse('2027-04-03T12:00:00Z')).find(x=>x.id==='weekly-21');
-  assert.equal(s.start,'2027-04-02T16:00:00.000Z'); assert.equal(s.abgabe,'2027-04-04T16:00:00.000Z');
+  assert.equal(s.start,'2027-04-02T11:00:00.000Z'); assert.equal(s.abgabe,'2027-04-07T16:00:00.000Z');
   assert.equal(j.itch,'https://itch.io/jam/miwale-weekly-ai-game-jam-2');
   const four=weeklyJams(Date.parse('2026-12-07T12:00:00Z')).find(x=>x.id==='weekly-4');
   assert.equal(four.start,'2026-12-04T17:00:00.000Z'); assert.equal(four.abgabe,'2026-12-09T17:00:00.000Z');
   const five=weeklyJams(Date.parse('2026-12-12T12:00:00Z')).find(x=>x.id==='weekly-5');
   assert.equal(five.start,'2026-12-11T17:00:00.000Z'); assert.equal(five.abgabe,'2026-12-16T17:00:00.000Z');
   const six=weeklyJams(Date.parse('2026-12-19T12:00:00Z')).find(x=>x.id==='weekly-6');
-  assert.equal(six.start,'2026-12-18T17:00:00.000Z'); assert.equal(six.abgabe,'2026-12-20T17:00:00.000Z');
+  assert.equal(six.start,'2026-12-18T12:00:00.000Z'); assert.equal(six.abgabe,'2026-12-23T17:00:00.000Z');
+  const seven=weeklyJams(Date.parse('2026-12-24T12:00:00Z')).find(x=>x.id==='weekly-7');
+  assert.equal(seven.start,'2026-12-25T12:00:00.000Z'); assert.equal(seven.abgabe,'2026-12-30T17:00:00.000Z');
 });

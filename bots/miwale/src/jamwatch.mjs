@@ -38,10 +38,12 @@ export function jamAnnouncement(type, jam, roleId) {
   return payload;
 }
 
-// The weekly miwale jam: starts every Friday 18:00 and ends every Sunday 18:00 (Europe/Berlin).
+// The weekly miwale jam (Europe/Berlin). Since #6: Friday 13:00 to Wednesday 18:00 (deadline, then voting).
+// #2 and #3 ran Friday 18:00 to Sunday 18:00, #4 and #5 Friday 18:00 to Wednesday 18:00.
 // Jam #2 started 2026-11-20; the number counts up weekly. itch.io slug: miwale-weekly-ai-game-jam-<n>.
 const ANCHOR = { n: 2, y: 2026, m: 11, d: 20 };
-// Single jams that run longer than the weekend. Deadline in Berlin time: [year, month, day, hour].
+const CURRENT = { from: 6, startHour: 13, days: 5, endHour: 18 }; // Fri 13:00 + 5 days = Wed 18:00
+// Older jams with their own deadline in Berlin time: [year, month, day, hour].
 const LONGER = {
   4: [2026, 12, 9, 18],  // #4: 5 days, Fri 2026-12-04 to Wed 2026-12-09
   5: [2026, 12, 16, 18], // #5: 5 days, Fri 2026-12-11 to Wed 2026-12-16
@@ -61,14 +63,16 @@ export function weeklyJams(now) {
   const week = Math.floor((now - base) / (7 * 24 * H));
   const out = [];
   for (let k = week - 1; k <= week + 1; k++) {
-    const fri = new Date(base + k * 7 * 24 * H), sun = new Date(base + (k * 7 + 2) * 24 * H);
     const n = ANCHOR.n + k;
     if (n < ANCHOR.n) continue;
+    const current = n >= CURRENT.from;
+    const fri = new Date(base + k * 7 * 24 * H), last = new Date(base + (k * 7 + (current ? CURRENT.days : 2)) * 24 * H);
+    const day = (d, h) => berlinToUtc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), h);
     out.push({
       id: `weekly-${n}`, name: `miwale Weekly AI Game Jam #${n}`, host: 'miwale Games',
       itch: `https://itch.io/jam/miwale-weekly-ai-game-jam-${n}`,
-      start: new Date(berlinToUtc(fri.getUTCFullYear(), fri.getUTCMonth() + 1, fri.getUTCDate(), 18)).toISOString(),
-      abgabe: new Date(LONGER[n] ? berlinToUtc(...LONGER[n]) : berlinToUtc(sun.getUTCFullYear(), sun.getUTCMonth() + 1, sun.getUTCDate(), 18)).toISOString(),
+      start: new Date(day(fri, current ? CURRENT.startHour : 18)).toISOString(),
+      abgabe: new Date(LONGER[n] ? berlinToUtc(...LONGER[n]) : day(last, current ? CURRENT.endHour : 18)).toISOString(),
     });
   }
   return out;
