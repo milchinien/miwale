@@ -5,7 +5,7 @@ import {
   zuordnen, stoppWurzel, baueServer, vergibNamen, fehlerAusLog, fehlendePakete, befehle, portBelegt, portAusProjekt,
   erkenneArt, istProgrammOrdner, imArchiv, sindKopien, fasseKopienZusammen, leseGitLog, aendertProjekte,
   waehleStartSkript, waehleProgramm, leseGitStatus, remoteInfo, skripteAusPaket, checkSkripte, startArgumente,
-  freierPort, lanAdressen, nurLokal, ressourcen, toastXml, dauerText,
+  freierPort, lanAdressen, nurLokal, ressourcen, toastXml, dauerText, hoechstens,
 } from '../public/dev/agent.mjs';
 
 test('nur miwale.com und localhost duerfen den Agenten ansprechen', () => {
@@ -335,4 +335,10 @@ test('QR-Code fuers Handy', async () => {
   // Suchmuster oben links: dunkler Rand, heller Ring, dunkler Kern.
   assert.deepEqual([q.dunkel(0, 0), q.dunkel(1, 1), q.dunkel(3, 3), q.dunkel(7, 7)], [true, false, true, false]);
   assert.throws(() => globalThis.miwaleQR('x'.repeat(400)));
+});
+
+test('hoechstens: haengende oder gescheiterte Prozessabfrage haelt die Seite nicht auf', async () => {
+  assert.equal(await hoechstens(Promise.resolve('neu'), 1000, 'alt'), 'neu');
+  assert.equal(await hoechstens(new Promise(() => {}), 20, 'alt'), 'alt');
+  assert.equal(await hoechstens(Promise.reject(new Error('PowerShell antwortet nicht')), 1000, 'alt'), 'alt');
 });

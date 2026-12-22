@@ -44,6 +44,12 @@ hat, sieht nur die Anleitung.
   Gezaehlt werden Node, Bun, Deno, Python & Co. mit offenem Port; zugeordnet
   ueber den Projektpfad in der Befehlszeile. "Alle stoppen" laesst Server ohne
   Projekt in Ruhe.
+- **Ausgelasteter Rechner:** Die Prozessabfrage (PowerShell) kann dann viele
+  Sekunden dauern. `/status` wartet hoechstens 0,8 s darauf und liefert sonst
+  die Projekte mit der letzten Prozessliste (`verzoegert`). Die Seite merkt
+  sich den letzten Stand im Browser, zeigt ihn sofort und behaelt ihn, wenn der
+  Agent kurz nicht antwortet; die Anleitung kommt erst, wenn dreimal
+  hintereinander niemand auf dem Port ist.
 - **Tastatur:** Tippen sucht (Name, Ordner, Art wie "godot"), `↑`/`↓` waehlt,
   `Enter` startet/oeffnet den Treffer, `1`–`9` das Projekt mit der Nummer,
   `Entf` stoppt alle, `Esc` leert die Suche.

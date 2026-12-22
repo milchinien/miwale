@@ -5,7 +5,7 @@
   'use strict';
 
   const AGENT = 'http://127.0.0.1:5300';
-  const VERSION = 9;
+  const VERSION = 10;
   const basis = `${location.origin}/dev/`;
   const installBefehl = `powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:MIWALE_DEV='${basis}'; irm ${basis}installieren.ps1 | iex"`;
 
@@ -13,7 +13,29 @@
   const suche = $('suche');
   const oeffnenSchalter = $('oeffnen');
 
-  let stand = null;
+  // Der letzte Stand dieses Browsers: Die Projekte stehen sofort da, der Agent
+  // liefert den Rest nach. Was lief, ist beim naechsten Besuch unbekannt.
+  const MERKER = 'miwale-dev-stand';
+  function gemerkterStand() {
+    try {
+      const s = JSON.parse(localStorage.getItem(MERKER));
+      if (s?.version !== VERSION || !Array.isArray(s.projekte) || !s.projekte.length) return null;
+      return {
+        ...s, server: [], ereignisse: [], paketLauf: null, suche: { ...s.suche, laeuft: false }, check: { ...s.check, laeuft: false },
+        projekte: s.projekte.map((p) => ({ ...p, zustand: 'aus', ports: [], seit: null, fehler: null, lauf: null, konflikt: null, installiertGerade: false, repariert: false })),
+      };
+    } catch { return null; }
+  }
+  let gemerktZeit = 0;
+  function merkeStand() {
+    if (Date.now() - gemerktZeit < 30000 || !stand.projekte.length) return;
+    gemerktZeit = Date.now();
+    try { localStorage.setItem(MERKER, JSON.stringify(stand)); } catch { /* voll oder gesperrt: dann eben ohne */ }
+  }
+
+  let stand = gemerkterStand();
+  let verbunden = false; // hat der Agent zuletzt geantwortet?
+  let ohneAntwort = 0; // Abfragen hintereinander, bei denen niemand auf dem Port war
   let letzterText = '';
   let auswahl = 0;
   let sichtbar = [];
@@ -81,7 +103,7 @@
 
   async function agent(pfad, daten) {
     const abbruch = new AbortController();
-    const timer = setTimeout(() => abbruch.abort(), pfad === '/git' ? 95000 : 10000);
+    const timer = setTimeout(() => abbruch.abort(), pfad === '/git' ? 95000 : 20000);
     try {
       const antwort = await fetch(AGENT + pfad, daten === undefined
         ? { signal: abbruch.signal, cache: 'no-store' }
@@ -103,21 +125,33 @@
     .catch((f) => { zeige(f.message, true); abfragen(); });
 
   let naechste = null;
+  let abfrageNr = 0;
   async function abfragen() {
     clearTimeout(naechste);
+    const nr = ++abfrageNr;
     try {
-      stand = await agent('/status');
+      const neu = await agent('/status');
+      if (nr !== abfrageNr) return; // eine neuere Abfrage laeuft schon
+      stand = neu;
+      verbunden = true;
+      ohneAntwort = 0;
+      merkeStand();
       for (const p of stand.projekte) {
         const w = wartend.get(p.id);
         if ((w === 'start' && p.zustand !== 'aus') || (w === 'stopp' && p.zustand === 'aus')) wartend.delete(p.id);
       }
       ereignisse(stand.ereignisse || []);
       zeichne();
-    } catch {
-      stand = null;
+    } catch (f) {
+      if (nr !== abfrageNr) return;
+      verbunden = false;
+      // TypeError: Verbindung abgelehnt, da laeuft wohl kein Agent. Alles andere
+      // (Zeitueberschreitung, Fehler 500) heisst: Er ist da, aber beschaeftigt.
+      ohneAntwort = f instanceof TypeError ? ohneAntwort + 1 : 0;
+      if (ohneAntwort >= 3) stand = null;
       zeichne();
     }
-    const eilig = wartend.size || stand?.projekte.some((p) => p.zustand === 'startet' || p.lauf?.zustand === 'laeuft')
+    const eilig = !verbunden ? false : wartend.size || stand?.projekte.some((p) => p.zustand === 'startet' || p.lauf?.zustand === 'laeuft')
       || stand?.suche.laeuft || stand?.paketLauf || stand?.check?.laeuft;
     naechste = setTimeout(abfragen, document.hidden ? 10000 : stand ? (eilig ? 1000 : 2500) : 3000);
   }
@@ -903,7 +937,7 @@
   const ohneMesswerte = (k, v) => (k === 'ram' || k === 'cpu' || k === 'ereignisse' ? undefined : v);
 
   function zeichne(erzwingen = false) {
-    $('punkt').classList.toggle('an', Boolean(stand));
+    $('punkt').classList.toggle('an', Boolean(stand) && verbunden);
     $('ohneAgent').hidden = Boolean(stand);
     $('mitAgent').hidden = !stand;
     $('veraltet').hidden = !stand || stand.version >= VERSION;
@@ -912,7 +946,8 @@
       letzterText = '';
       return;
     }
-    $('geraet').textContent = `Dieses Gerät: ${stand.rechner}`;
+    $('geraet').textContent = !verbunden ? `${stand.rechner}: letzter Stand, warte auf den Agenten …`
+      : stand.verzoegert ? `Dieses Gerät: ${stand.rechner} – laufende Server werden noch geprüft …` : `Dieses Gerät: ${stand.rechner}`;
     $('suchStand').textContent = zuletztGesucht(stand.suche);
     for (const s of stand.server) {
       for (const e of document.querySelectorAll(`[data-res="${s.pid}"]`)) e.textContent = ressourcenText(s);
@@ -1021,5 +1056,6 @@
 
   ladeMiwale();
   setInterval(ladeMiwale, 10 * 60 * 1000);
+  if (stand) zeichne();
   abfragen();
 })();
