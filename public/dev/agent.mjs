@@ -28,7 +28,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const VERSION = 9;
+export const VERSION = 10;
 export const PORT = 5300;
 const DATEN = path.join(process.env.LOCALAPPDATA || os.homedir(), 'miwale-dev');
 const EINSTELLUNGEN = path.join(DATEN, 'einstellungen.json');
@@ -910,20 +910,35 @@ const MARKE = '<<miwale-ende>>';
 // m: Arbeitsspeicher in Bytes, t: verbrauchte CPU-Zeit in 100 ns (fuer die Auslastung).
 const PROZESSE_BEFEHL = "$p = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,CommandLine,CreationDate,WorkingSetSize,KernelModeTime,UserModeTime | ForEach-Object { @{i=$_.ProcessId;e=$_.ParentProcessId;n=$_.Name;c=$_.CommandLine;m=$_.WorkingSetSize;t=($_.KernelModeTime + $_.UserModeTime);s=$(if ($_.CreationDate) { $_.CreationDate.ToString('o') } else { $null })} }; [Console]::Out.WriteLine((ConvertTo-Json -InputObject @($p) -Compress))";
 
+// Wartet hoechstens ms auf ein Versprechen; danach (oder wenn es scheitert) der Ersatz.
+export function hoechstens(versprechen, ms, ersatz) {
+  let timer;
+  return Promise.race([
+    versprechen.catch(() => ersatz),
+    new Promise((resolve) => { timer = setTimeout(() => resolve(ersatz), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 class PowerShell {
   constructor() { this.kind = null; this.kette = Promise.resolve(); this.leerlauf = null; }
 
   starte() {
-    this.kind = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '-'], { windowsHide: true });
-    this.kind.stdout.setEncoding('utf8');
+    const kind = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '-'], { windowsHide: true });
+    this.kind = kind;
     this.puffer = '';
-    this.kind.stdout.on('data', (d) => { this.puffer += d; this.pruefe(); });
-    this.kind.stderr.on('data', () => {});
-    this.kind.on('exit', () => {
+    // Eine abgeloeste PowerShell darf der neuen nicht dazwischenfunken.
+    const ende = () => {
+      if (this.kind !== kind) return;
       this.kind = null;
-      if (this.wartend) { this.wartend.reject(new Error('PowerShell beendet')); this.wartend = null; }
-    });
-    this.kind.stdin.write('[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = "SilentlyContinue"\n');
+      if (this.wartend) { clearTimeout(this.wartend.timer); this.wartend.reject(new Error('PowerShell beendet')); this.wartend = null; }
+    };
+    kind.stdout.setEncoding('utf8');
+    kind.stdout.on('data', (d) => { if (this.kind === kind) { this.puffer += d; this.pruefe(); } });
+    kind.stderr.on('data', () => {});
+    kind.stdin.on('error', () => {});
+    kind.on('error', ende);
+    kind.on('exit', ende);
+    kind.stdin.write('[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = "SilentlyContinue"\n');
   }
 
   pruefe() {
@@ -943,9 +958,11 @@ class PowerShell {
       this.puffer = '';
       const timer = setTimeout(() => {
         this.wartend = null;
-        this.kind?.kill();
+        const alt = this.kind;
+        this.kind = null;
+        alt?.kill();
         reject(new Error('PowerShell antwortet nicht'));
-      }, 15000);
+      }, 30000);
       this.wartend = { resolve, reject, timer };
       this.kind.stdin.write(`${befehl}; [Console]::Out.WriteLine('${MARKE}')\n`);
     }));
@@ -1104,6 +1121,20 @@ class Zentrale {
     return this.aufnahmeLaeuft;
   }
 
+  // Fuer die Seite: Projekte stehen fest, nur die Prozesse muessen gefragt
+  // werden -- und das dauert bei ausgelastetem Rechner viele Sekunden. Dann
+  // gilt die letzte Aufnahme (oder keine), die neue kommt mit der naechsten Abfrage.
+  async aufnahmeFuerSeite() {
+    const neu = this.momentaufnahme();
+    neu.catch((f) => {
+      if (this.aufnahmeFehler !== f.message) protokoll('Prozesse:', f.message);
+      this.aufnahmeFehler = f.message;
+    });
+    const a = await hoechstens(neu, 800, null);
+    if (a) { this.aufnahmeFehler = ''; return a; }
+    return this.aufnahme || { prozesse: new Map(), kinder: new Map(), hoeren: [], zeit: 0, cpuVorher: null, ms: 0 };
+  }
+
   async stand(vonSeite = false) {
     if (vonSeite) this.seiteZuletzt = Date.now();
     // Nach einer Aenderung kurz warten (Kopieren, git clone) und hoechstens
@@ -1112,7 +1143,7 @@ class Zentrale {
     if (alter > 5 * 60 * 1000 || (this.veraendert && alter > 15000 && Date.now() - this.veraendert > 1500)) this.neuSuchen();
     if (!this.gitLaeuft && Date.now() - this.gitZeit > 60000 && this.projekte.length) this.aktualisiereGit();
     this.taeglicherCheck();
-    const aufnahme = await this.momentaufnahme();
+    const aufnahme = vonSeite ? await this.aufnahmeFuerSeite() : await this.momentaufnahme();
     const { prozesse, hoeren } = aufnahme;
     this.abgleichen(prozesse);
     const server = baueServer(hoeren, prozesse, this.projekte, this.gestartet, process.pid);
@@ -1154,6 +1185,8 @@ class Zentrale {
       version: VERSION,
       rechner: os.hostname(),
       server,
+      // Die Server-Liste ist alt oder fehlt noch (Rechner ausgelastet).
+      verzoegert: Date.now() - aufnahme.zeit > 15000,
       projekte,
       ausgeblendet: this.projekte.length - projekte.length,
       suche: { laeuft: Boolean(this.suche), zeit: this.letzteSuche || null },
