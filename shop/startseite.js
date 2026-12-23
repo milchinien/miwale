@@ -16,6 +16,7 @@
 window.MIWALE_STARTSEITE = {
   "highlights": [
     "aleator",
+    "trickshot-goblins",
     "dropfall",
     "timberline-idle",
     "wavebreaker",
@@ -37,6 +38,7 @@ window.MIWALE_STARTSEITE = {
   ],
   "neu": [
     "zombie-horde",
+    "trickshot-goblins",
     "aleator"
   ],
   "reihenfolge": [
@@ -45,6 +47,7 @@ window.MIWALE_STARTSEITE = {
     "timberline-idle",
     "wavebreaker",
     "chromatic",
+    "trickshot-goblins",
     "zombie-horde",
     "last-ember",
     "keepers-light",

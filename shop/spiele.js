@@ -13,6 +13,82 @@
 // texte: kurz (neben dem Bild), tags, ueber (Absaetze), features, steuerung.
 window.MIWALE_SPIELE = [
   {
+    "id": "trickshot-goblins",
+    "name": "Trickshot Goblins",
+    "veroeffentlicht": "2026-12-23",
+    "geraete": [
+      "pc"
+    ],
+    "status": {
+      "en": "Early prototype",
+      "de": "Früher Prototyp"
+    },
+    "spielen": "/games/trickshot-goblins/",
+    "bild": "assets/games/shop/trickshot-goblins-preview.webp",
+    "bilder": [
+      "assets/games/shop/trickshot-goblins-1.webp",
+      "assets/games/shop/trickshot-goblins-2.webp"
+    ],
+    "medien": {
+      "screens": [
+        "assets/games/shop/trickshot-goblins-1.webp",
+        "assets/games/shop/trickshot-goblins-2.webp",
+        "assets/games/shop/trickshot-goblins-3.webp",
+        "assets/games/shop/trickshot-goblins-4.webp"
+      ]
+    },
+    "texte": {
+      "en": {
+        "kurz": "A first-person roguelike where style is your best weapon: slide, wall-run and spin through goblin worlds and land absurd trickshots.",
+        "tags": [
+          "FPS",
+          "Roguelike",
+          "Trickshots",
+          "3D"
+        ],
+        "ueber": [
+          "Pick one weapon and one ability in the camp, step through the portal and fight your way through the week: five days of combat, one day at the trader, then the boss. After four weeks the Goblin King is waiting.",
+          "Plain shots work, tricks work better. No-scopes, 360s, wall-runs and slide jumps deal extra damage, build up your trick chain and raise your style rank. The best shots are replayed in slow motion.",
+          "Every world has its own goblins, its own boss and its own trick element: bouncy mushrooms, grind rails, half pipes, ice or geysers. Early prototype – more is coming."
+        ],
+        "features": [
+          "11 weapons with detailed reloads, plus a butterfly knife",
+          "4 abilities: Grappling Hook, Sky Leap, Uppercut and Bullet Time",
+          "9 worlds with their own enemies and bosses, and a final boss",
+          "145 stackable items and boost totems for wild builds",
+          "Trick book with 22 challenges that unlock weapons, abilities and items",
+          "Tutorial and a training room with step-by-step trick combos",
+          "Your run is saved in your browser"
+        ],
+        "steuerung": "WASD: move · Mouse: aim and shoot · Right click: scope · Space: jump · Shift or C: slide · Q: ability · R: reload · V: knife · E: use · T: replay · Esc: menu. All keys can be changed."
+      },
+      "de": {
+        "kurz": "Ein First-Person-Roguelike, in dem Stil deine beste Waffe ist: Rutsche, renne an Wänden und dreh dich durch Kobold-Welten für absurde Trickshots.",
+        "tags": [
+          "FPS",
+          "Roguelike",
+          "Trickshots",
+          "3D"
+        ],
+        "ueber": [
+          "Nimm im Lager eine Waffe und eine Fähigkeit, geh durchs Portal und kämpf dich durch die Woche: fünf Tage Kampf, ein Tag beim Händler, dann der Boss. Nach vier Wochen wartet der Goblin King.",
+          "Normale Schüsse gehen, Tricks gehen besser. No-Scopes, 360er, Wall-Runs und Slide-Jumps machen mehr Schaden, verlängern deine Trick-Kette und heben deinen Style-Rang. Die besten Schüsse laufen noch einmal in Zeitlupe.",
+          "Jede Welt hat eigene Kobolde, einen eigenen Boss und ein eigenes Trick-Element: Hüpfpilze, Grindschienen, Halfpipes, Eis oder Geysire. Das Spiel selbst ist auf Englisch. Früher Prototyp – es kommt noch mehr."
+        ],
+        "features": [
+          "11 Waffen mit detailliertem Nachladen, dazu ein Butterflymesser",
+          "4 Fähigkeiten: Enterhaken, Himmelssprung, Uppercut und Zeitlupe",
+          "9 Welten mit eigenen Gegnern und Bossen, dazu ein Endboss",
+          "145 stapelbare Gegenstände und Boost-Totems für wilde Builds",
+          "Trickbuch mit 22 Herausforderungen, die Waffen, Fähigkeiten und Gegenstände freischalten",
+          "Tutorial und Trainingsraum mit Trick-Combos Schritt für Schritt",
+          "Dein Run wird im Browser gespeichert"
+        ],
+        "steuerung": "WASD: laufen · Maus: zielen und schießen · Rechtsklick: Zielfernrohr · Leertaste: springen · Shift oder C: rutschen · Q: Fähigkeit · R: nachladen · V: Messer · E: benutzen · T: Replay · Esc: Menü. Alle Tasten lassen sich ändern."
+      }
+    }
+  },
+  {
     "id": "timberline-idle",
     "name": "Timberline Idle",
     "veroeffentlicht": "2026-10-09",

@@ -1,0 +1,14 @@
+// Alle Trefferstufen. Diese Werte lassen sich im Labor live ändern und kopieren.
+export const KEYS = [['num', 'Number size', 0, 5, .1], ['stop', 'Hitstop (ms)', 0, 220, 2], ['slow', 'Slow motion (ms)', 0, 1000, 20], ['shake', 'Shake', 0, 1.4, .02], ['parts', 'Particles', 0, 100, 1], ['flash', 'Screen flash', 0, .8, .02], ['chroma', 'Color split', 0, 4, .1], ['punch', 'Zoom punch', 0, 16, .5], ['shock', 'Shockwave', 0, 2, .05], ['impact', 'Impact frame (ms)', 0, 160, 5], ['vol', 'Volume', 0, 1.6, .05]];
+export const TIERS = {
+  normal: { name: 'Normal', col: ['#ffffff', '#c9d6ea'], v: { num: 1, stop: 14, slow: 0, shake: .1, parts: 7, flash: 0, chroma: .1, punch: 0, shock: 0, impact: 0, vol: .8 } },
+  head: { name: 'Headshot', col: ['#fff9b0', '#ffd21f'], v: { num: 1.3, stop: 38, slow: 0, shake: .2, parts: 16, flash: .05, chroma: .5, punch: 1.5, shock: .15, impact: 0, vol: .9 } },
+  crit: { name: 'Crit', col: ['#ffc24a', '#ff4a1c'], v: { num: 1.6, stop: 56, slow: 0, shake: .38, parts: 26, flash: .1, chroma: 1, punch: 3, shock: .5, impact: 0, vol: .9 } },
+  mega: { name: 'Mega crit', col: ['#ffffff', '#ff3ad0'], v: { num: 2.4, stop: 110, slow: 420, shake: .85, parts: 60, flash: .3, chroma: 2.4, punch: 8, shock: 1.2, impact: 45, vol: 1 } },
+  kill: { name: 'Kill (added on top)', col: ['#ff6a6a', '#ff2038'], v: { num: 0, stop: 45, slow: 0, shake: .18, parts: 14, flash: 0, chroma: .4, punch: 2, shock: .25, impact: 0, vol: 1 } },
+};
+// Feste Obergrenze für alles im Spiel: nie so viele Gegner wie in Megabonk. Schwieriger wird es durch stärkere Gegner, nicht durch mehr.
+export const MAX_FOES = 8;
+export const GENERAL = [['rate', 'Shots per second', 1, 18, .5, 6], ['mag', 'Magazine', 2, 100, 1, 17], ['recoil', 'Recoil', 0, 2.5, .05, 1], ['dmg', 'Damage per projectile', 5, 200, 1, 24], ['hitW', 'Extra hit width (m)', 0, .6, .02, .04], ['hitFar', 'Aim help per 10 m (m)', 0, .3, .01, .02], ['headX', 'Headshot multiplier', 1, 4, .1, 1.7], ['critP', 'Crit chance (%)', 0, 100, 1, 22], ['critX', 'Crit multiplier', 1, 5, .1, 2.2], ['megaP', 'Mega crit chance (%)', 0, 100, 1, 5], ['megaX', 'Mega multiplier', 2, 15, .5, 6], ['count', 'Enemies at once', 1, MAX_FOES, 1, 4], ['hp', 'Enemy health', 20, 2000, 20, 180], ['trick', 'Trick bonus strength', 0, 3, .1, 1], ['flow', 'Trick shot help', 0, 1.5, .1, 1], ['txt', 'Text effects', 0, 1.5, .1, 1], ['aimT', 'Game speed while aiming', .1, 1, .05, .4], ['aimS', 'Mouse speed while aiming', .1, 1, .05, .45], ['gFx', 'Effect amount overall', 0, 1.5, .05, .8], ['gShake', 'Shake overall', 0, 2, .05, 1], ['gFlash', 'Flashes overall', 0, 1.5, .05, 1], ['sens', 'Mouse sensitivity', .2, 3, .05, 1], ['vol', 'Master volume', 0, 1, .05, .6]];
+// Zwei Ebenen verbinden: die stärkere zählt voll, die schwächere zu 45 %
+export const mix = (a, b, f = .45) => { const o = {}; for (const [k] of KEYS) o[k] = Math.max(a[k], b[k]) + Math.min(a[k], b[k]) * f; return o; };

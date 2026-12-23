@@ -1,0 +1,31 @@
+// Modelle der Trickshot-Elemente. Leuchtende Pfeile zeigen, wo es langgeht.
+import * as THREE from 'three'; import { Builder, propMat } from '../core/assets.js'; import { pipeMesh } from './stunts3d.js';
+const COL = { jump: '#4dffc0', boost: '#ffb02e', wall: '#4fd8ff' };
+const chevron = (b, x, y, z, s, col, ry = 0, flip = 1) => { for (const k of [1, -1]) b.box(.62 * s, .17 * s, .07, col, x, y + k * .2 * s, z, 0, ry, -k * flip * .72, 2.1); };
+function wedge(L, W, H) { const a = -L / 2, b = L / 2, w = W / 2, D = -1.2, v = [], q = (A, B, C, E) => v.push(...A, ...B, ...C, ...A, ...C, ...E); q([a, 0, w], [b, H, w], [b, H, -w], [a, 0, -w]); q([a, D, w], [b, D, w], [b, H, w], [a, 0, w]); q([b, D, -w], [a, D, -w], [a, 0, -w], [b, H, -w]); q([b, D, w], [b, D, -w], [b, H, -w], [b, H, w]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g; }
+// Mauern sehen aus wie Ruinen aus dem Fels der Map: gleiche Farbe wie die Klippen, Moos obendrauf, Efeu, bröckelige Kante.
+export function gearMesh({ slabs, pads }, bio) { const root = new THREE.Group(), tick = [], tint = (c, k) => new THREE.Color(c).multiplyScalar(k).getStyle(), rock = bio.side[1], stone = rock[2], dark = rock[0], fr = (Array.isArray(bio.fringe) ? bio.fringe.at(-1) : bio.fringe).split(','), moss = fr[1], leaf = fr[2] || fr[1], layer = bio.side[0] === 'strata' ? 'stein' : 'mauer', put = (b, e) => { const m = new THREE.Mesh(b.geo(), propMat()); m.position.set(e.x, e.y, e.z); m.rotation.y = -e.rot; m.castShadow = m.receiveShadow = true; root.add(m); return m; };
+  slabs.forEach((s, i) => { const L = s.hl * 2, W = s.hw * 2, b = new Builder('wand' + i, layer, 14), r = b.r, deep = s.deep || 1.6;
+    if (s.bare) return; if (s.pipe) { put(pipeMesh(s, i, bio), s); return; }
+    if (s.kick) { // Schanze: Erdwall mit Bohlen, vorne von Pfosten gestützt
+      b.l('stein', 12).add(wedge(L, W, s.h), stone).l('bretter', 18); const sl = Math.atan2(s.h, L), len = Math.hypot(L, s.h); for (let k = 0; k < 5; k++) b.box(len + r.range(-.2, .25), .1, W / 5 - .05, k % 2 ? '#8f6236' : '#a37040', r.range(-.06, .06), s.h / 2 + .06, (k - 2) * W / 5, 0, 0, sl); for (const k of [1, -1]) b.cyl(.13, .16, s.h + 1.6, 6, '#5a3c22', L / 2 - .05, (s.h - 1) / 2, k * (W / 2 - .1)).l('laub', 12).box(1.3, .3, .5, moss, -L / 2 + .8, .12, k * W / 2, 0, k * .2, 0).l('bretter', 18); for (const u of [-.25, .02, .29]) for (const k of [1, -1]) b.box(.95, .05, .16, COL.boost, u * L, s.h * (u + .5) + .13, k * .3, 0, k * .7, sl, 1.8); put(b, s); return; }
+    b.box(L, s.h + deep, W, stone, 0, (s.h - deep) / 2, 0); const rise = Math.min(s.h - .4, 9);
+    // Pfeiler an den Enden und Sockel
+    for (const k of [1, -1]) b.box(.9, s.h + deep - .5, W + .22, tint(stone, .88), k * (L / 2 - .4), (s.h - deep - .5) / 2, 0); b.box(L + .16, .5 + (s.deep ? 0 : deep), W + .16, dark, 0, s.deep ? .1 : (.5 - deep) / 2, 0);
+    // Bröckelige Krone (nur Zierde, höchstens kniehoch) mit Moos
+    if (!s.tower) for (let x = -L / 2 + .5; x < L / 2 - .3; x += r.range(.9, 1.7)) if (r.chance(.6)) b.box(r.range(.5, 1), r.range(.2, .5), W * r.range(.5, .95), stone, x, s.h + .12, 0, 0, r.range(-.1, .1), r.range(-.06, .06)); b.l('laub', 13); for (let x = -L / 2 + .6; x < L / 2; x += 1.5) if (r.chance(.75)) b.box(r.range(1.2, 1.9), .16, W + r.range(.08, .3), x % 2 > 0 ? moss : leaf, x, s.h + .03, 0, 0, 0, r.range(-.04, .04)); 
+    // Efeu hängt von oben, die Laufhöhe bleibt frei. Bei Mauern an der Klippe nur auf der offenen Seite.
+    const faces = s.side ? [s.side] : [1, -1]; b.l('efeu', 15); for (const f of faces) for (let k = 0; k < L / 2.6; k++) { const h = r.range(.8, Math.max(1, rise - 4)); b.box(r.range(.6, 1.5), h, .07, moss, r.range(-L / 2 + .8, L / 2 - .8), s.h - h / 2, f * (W / 2 + .03)); }
+    // Fußsteine an den Enden
+    b.l('stein', 12); for (const k of [1, -1]) if (!s.deep) b.ico(r.range(.35, .6), stone, k * (L / 2 + .25), .1, r.range(-.5, .5) * W, .16, .8);
+    // Eingelassene Runenpfeile in Laufrichtung
+    if (!s.tower) { for (const f of faces) for (let x = -L / 2 + 1.7; x < L / 2 - 1; x += 2.6) chevron(b, x, 2.1, f * (W / 2 + .02), 1.05, COL.wall, 0, f); } else for (const x of [-1, 1]) for (const f of [1, -1]) b.box(.3, .9, .05, COL.jump, x * .8, s.h - 1.2, f * (W / 2 + .03), 0, 0, 0, 1.8); put(b, s); });
+  pads.forEach((p, i) => { const col = COL[p.kind], b = new Builder('feld' + i, 'stein', 16), r = b.r; b.cyl(1.35, 1.75, 1.1, 9, dark, 0, -.4, 0); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + .1; b.box(.46, r.range(.2, .34), .82, k % 2 ? stone : tint(stone, .86), Math.cos(a) * 1.42, .1, Math.sin(a) * 1.42, r.range(-.06, .06), -a, r.range(-.08, .08)); }
+    b.cyl(1.14, 1.14, .08, 9, '#1b2030', 0, .17, 0); if (p.kind === 'boost') for (const u of [-.5, 0, .5]) for (const k of [1, -1]) b.box(.7, .06, .17, col, u, .24, k * .24, 0, k * .75, 0, 2.2); else { b.cyl(.36, .36, .07, 9, col, 0, .22, 0, 0, 0, 0, 2.2); for (let k = 0; k < 6; k++) b.box(.32, .06, .15, col, Math.cos(k * 1.047) * .76, .22, Math.sin(k * 1.047) * .76, 0, -k * 1.047, 0, 2.2);
+      // Zwei Runensteine rahmen das Sprungfeld ein
+      for (const k of [1, -1]) b.box(.42, 1.3, .5, stone, .5, .5, k * 1.85, k * .08, k * .3, .05).box(.05, .5, .18, col, .26, .7, k * 1.83, k * .08, k * .3, .05, 2); }
+    b.l('laub', 14); for (let k = 0; k < 4; k++) { const a = r.range(0, 6.28); b.box(r.range(.5, .9), .16, .4, k % 2 ? moss : leaf, Math.cos(a) * 1.65, .04, Math.sin(a) * 1.65, 0, -a + 1.57, 0); } put(b, p);
+    // Aufsteigende Ringe, damit man das Feld von weitem sieht
+    const rings = [0, 1, 2].map(k => { const m = new THREE.Mesh(new THREE.RingGeometry(.86, 1.02, 14), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; root.add(m); return [m, k / 3]; });
+    tick.push(t => { for (const [m, o] of rings) { const q = (t * .8 + o) % 1, u = p.kind === 'boost' ? q * 2.6 : 0; m.position.set(p.x + p.dx * u, p.y + .35 + q * (p.kind === 'boost' ? 1 : 2.4), p.z + p.dz * u); m.scale.setScalar(1.1 - q * .45); m.material.opacity = (1 - q) * .75; } }); });
+  return { root, tick }; }

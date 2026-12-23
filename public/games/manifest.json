@@ -68,5 +68,12 @@
     "repo": null,
     "commit": null,
     "handy": false
+  },
+  "trickshot-goblins": {
+    "path": "games/trickshot-goblins/",
+    "sha256": "9a4e9fefe7aeb7e151aa372c5a4887d850aa7fc630043e6dbcf104fc695e0753",
+    "repo": null,
+    "commit": null,
+    "handy": false
   }
 }
