@@ -394,6 +394,80 @@ window.MIWALE_SPIELE = [
     }
   },
   {
+    "id": "veggie-planet",
+    "name": "Veggie Planet",
+    "veroeffentlicht": "2026-12-23",
+    "geraete": [
+      "pc"
+    ],
+    "status": {
+      "en": "Early prototype",
+      "de": "Früher Prototyp"
+    },
+    "spielen": "/games/veggie-planet/",
+    "bild": "assets/games/shop/veggie-planet-preview.webp",
+    "bilder": [
+      "assets/games/shop/veggie-planet-1.webp",
+      "assets/games/shop/veggie-planet-2.webp"
+    ],
+    "medien": {
+      "screens": [
+        "assets/games/shop/veggie-planet-1.webp",
+        "assets/games/shop/veggie-planet-2.webp",
+        "assets/games/shop/veggie-planet-3.webp",
+        "assets/games/shop/veggie-planet-4.webp"
+      ]
+    },
+    "texte": {
+      "en": {
+        "kurz": "A whole planet overgrown with carrots, and all you have is your bare hand. Pull them out, throw them down the hole and clear the planet.",
+        "tags": [
+          "Incremental",
+          "First person",
+          "Skill tree",
+          "3D"
+        ],
+        "ueber": [
+          "More than two and a half million carrots cover this planet, and you pull them out one by one. Carry them to the deep hole, throw them in, and the money comes back through a pipe as coins.",
+          "Buy a stronger grip, faster legs and a better hole, then level up and grow your skill tree. Some carrots are gold, frozen or full of magma, and now and then one takes off like a rocket or gets abducted.",
+          "Early prototype: for now there are only carrots and your hands. More vegetables and tools are planned."
+        ],
+        "features": [
+          "Pull, carry and throw every single carrot by hand",
+          "26 harvest events in five rarities",
+          "Eight carrot traits, from shiny to rainbow",
+          "A large skill tree with four branches",
+          "Burrows, a crashed UFO and other places to discover",
+          "Your progress is saved in the browser"
+        ],
+        "steuerung": "Hold left click: pull · Hold right click: throw · WASD: move · Shift: sprint · Space: jump · E: throw everything into the hole · F: inspect a carrot · Tab: upgrades · Q: skill tree."
+      },
+      "de": {
+        "kurz": "Ein ganzer Planet voller Karotten, und du hast nur deine bloße Hand. Zieh sie raus, wirf sie ins Loch und räum den Planeten leer.",
+        "tags": [
+          "Incremental",
+          "Ego-Perspektive",
+          "Skilltree",
+          "3D"
+        ],
+        "ueber": [
+          "Mehr als zweieinhalb Millionen Karotten bedecken diesen Planeten, und du ziehst sie einzeln heraus. Trag sie zum tiefen Loch und wirf sie hinein. Das Geld kommt als Münzen durch ein Rohr zurück.",
+          "Kauf dir einen festeren Griff, schnellere Beine und ein besseres Loch, steig im Level auf und bau deinen Skilltree aus. Manche Karotten sind aus Gold, gefroren oder voller Magma, und ab und zu startet eine wie eine Rakete oder wird entführt.",
+          "Früher Prototyp: Bisher gibt es nur Karotten und deine Hände. Mehr Gemüse und Werkzeuge sind geplant. Das Spiel selbst ist auf Englisch."
+        ],
+        "features": [
+          "Jede einzelne Karotte von Hand ziehen, tragen und werfen",
+          "26 Ernte-Ereignisse in fünf Seltenheiten",
+          "Acht Karotten-Eigenschaften, von glänzend bis Regenbogen",
+          "Ein großer Skilltree mit vier Zweigen",
+          "Kaninchenbauten, ein abgestürztes UFO und weitere Orte zum Entdecken",
+          "Dein Fortschritt wird im Browser gespeichert"
+        ],
+        "steuerung": "Linksklick halten: ziehen · Rechtsklick halten: werfen · WASD: laufen · Shift: rennen · Leertaste: springen · E: alles ins Loch werfen · F: Karotte ansehen · Tab: Upgrades · Q: Skilltree."
+      }
+    }
+  },
+  {
     "id": "zombie-horde",
     "name": "Zombie Horde",
     "veroeffentlicht": "2026-10-31",

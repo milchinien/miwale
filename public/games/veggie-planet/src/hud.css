@@ -1,0 +1,54 @@
+/* Anzeige im Spiel. Aufbau: XP links oben, Kompass oben, Geld rechts oben, allgemeine Tasten rechts, Werkzeuge und ihre Tasten unten.
+   Farben aus der Welt: Erde fuer Flaechen, helle Erde fuer Raender, Karotte fuer Ausgewaehltes, Blatt fuer Erfahrung, Gold fuer Geld */
+#hud { --soil: linear-gradient(#5b2f17f2, #351808f2); --deep: #2b1408; --rim: #c9854f; --carrot: #ff8a1f; --carrot-hi: #ffb765; --leaf: #6fd13a; --cream: #fff1d6; --gold: #ffd21f; --spring: cubic-bezier(.3,2,.5,1); color: var(--cream); }
+#hud kbd { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px 1px; border-radius: 9px; background: linear-gradient(#4a2411, #240f05); box-shadow: inset 0 0 0 2px var(--rim), 0 2px 0 #1a0a03; color: #fff; font: 600 16px Fredoka, sans-serif; text-shadow: none; white-space: nowrap; }
+#hud kbd.mouse { padding: 0 6px; } #hud kbd svg { display: block; width: 20px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; } #hud kbd svg .f { fill: var(--carrot); stroke: none; }
+.pill { position: fixed; display: flex; align-items: center; height: 46px; border-radius: 99px; background: var(--soil); box-shadow: inset 0 0 0 2.5px var(--rim), 0 3px 0 #1a0a0380; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Geld: Zahl links, Muenze steht rechts ueber den Rand */
+#money { top: 20px; right: 22px; padding: 0 6px 1px 22px; gap: 12px; } #money b { font-size: 27px; font-weight: 700; color: #fff; } #money img { width: 54px; height: 54px; margin: 0 -8px 0 0; } #money.bump img { animation: coin .3s; } @keyframes coin { 40% { transform: scale(1.22) rotate(14deg); } }
+/* Erfahrung: gespiegelt, Stufe statt Muenze */
+#lvl { top: 20px; left: 22px; width: 250px; padding: 0 20px 0 0; gap: 12px; } #lvl > b { flex: none; min-width: 54px; height: 54px; margin-left: -4px; padding: 0 8px 1px; display: grid; place-items: center; border-radius: 99px; background: linear-gradient(#8be04f, #46a51f); box-shadow: inset 0 0 0 3px #c8f59a, 0 0 0 3px var(--deep); color: #173d06; font-size: 26px; font-weight: 700; }
+#lvl > div { flex: 1; min-width: 0; } #lvl p { display: flex; justify-content: space-between; margin: 0 0 3px; font-size: 15px; font-weight: 600; line-height: 1; } #lvl p span:last-child { color: #c8f59a; } #lvl .bar { height: 9px; border-radius: 99px; background: #1a0a03; overflow: hidden; } #lvl .bar i { display: block; height: 100%; border-radius: 99px; background: var(--leaf); transform-origin: left; transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+#lvl.bump > b { animation: coin2 .3s; } @keyframes coin2 { 40% { transform: scale(1.16); } }
+#left { top: 84px; left: 22px; height: 34px; padding: 0 15px 1px 7px; gap: 7px; font-size: 15px; } #left img { width: 24px; height: 24px; } #left b { font-size: 18px; font-weight: 700; color: var(--carrot-hi); }
+#left.bump { animation: bump .45s; transform-origin: left; } @keyframes bump { 25% { transform: scale(1.1, .92); } 55% { transform: scale(.97, 1.04); } }
+
+/* Kompass: fuellt die Breite zwischen XP und Geld */
+#compass { position: fixed; top: 20px; left: 50%; width: min(100vw - 620px, 1180px); height: 58px; transform: translateX(-50%); border-radius: 18px; background: var(--soil); box-shadow: inset 0 0 0 2.5px var(--rim), 0 3px 0 #1a0a0380; }
+#compass .band { position: absolute; inset: 0 3px; overflow: hidden; -webkit-mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); }
+#compass .strip { position: relative; width: 300%; height: 100%; will-change: transform; } #compass .strip > * { position: absolute; transform: translateX(-50%); } #compass .strip i { bottom: 7px; width: 2.5px; height: 9px; border-radius: 2px; background: #e8b98a99; } #compass .strip b { bottom: 4px; font-size: 15px; line-height: 17px; font-weight: 600; color: #f0c79c; } #compass .strip b.main { font-size: 19px; font-weight: 700; color: #fff; }
+#compass .needle { position: absolute; left: 50%; bottom: -8px; width: 18px; height: 11px; margin-left: -9px; background: var(--carrot); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#compass .marks { position: absolute; inset: 0 3px; } #compass .mark { --c: #f0c79c; position: absolute; left: 50%; top: 6px; width: 0; height: 27px; display: flex; justify-content: center; will-change: transform; } #compass .mark svg { flex: none; width: 27px; height: 27px; padding: 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--deep); fill: var(--deep); }
+#compass .burrow { --c: #f3d9b8; } #compass .giant { --c: #ff9d3b; } #compass .meteor { --c: #ff7a5c; } #compass .ufo { --c: #8ff0a0; } #compass .scare { --c: #ffd95e; } #compass .old { --c: #d39a6a; } #compass .old.base { --c: var(--carrot); } #compass .dish { --c: #8fd0ff; }
+#compass .home::before { content: ''; position: absolute; left: -44px; width: 88px; height: 27px; border-radius: 99px; background: var(--carrot); } #compass .home svg { position: absolute; left: -41px; padding: 3px; background: none; box-shadow: none; } #compass .home span { position: absolute; left: -13px; width: 52px; text-align: center; font-size: 15px; font-weight: 700; line-height: 26px; color: var(--deep); font-variant-numeric: tabular-nums; }
+#compass .home::after { content: ''; position: absolute; top: 7px; width: 9px; height: 13px; background: var(--carrot-hi); opacity: 0; } #compass .toL::after { opacity: 1; left: -58px; clip-path: polygon(0 50%, 100% 0, 100% 100%); } #compass .toR::after { opacity: 1; left: 49px; clip-path: polygon(100% 50%, 0 0, 0 100%); }
+#compass .aim { position: absolute; top: 72px; left: 50%; display: flex; gap: 8px; transform: translate(-50%, -5px); white-space: nowrap; font-size: 17px; line-height: 1.2; text-shadow: 0 1px 3px #1a0a03, 0 0 6px #1a0a03cc; opacity: 0; transition: opacity .15s, transform .2s ease-out; font-variant-numeric: tabular-nums; } #compass .aim.on { opacity: 1; transform: translate(-50%, 0); } #compass .aim b { font-weight: 700; color: #fff; } #compass .aim span { color: var(--carrot-hi); font-weight: 600; }
+
+/* Allgemeine Tasten am rechten Rand */
+#keys { position: fixed; top: 86px; right: 22px; display: grid; gap: 6px; justify-items: end; transition: opacity .2s; } #keys > div { display: flex; align-items: center; gap: 10px; padding-left: 34px; border-radius: 9px; background: linear-gradient(90deg, #2b140800, #2b1408a6 45%); font-size: 16px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px #1a0a03; }
+#keys em { display: none; min-width: 21px; margin-left: 8px; padding: 1px 6px 2px; border-radius: 99px; background: var(--leaf); color: #173d06; font-style: normal; font-size: 14px; font-weight: 700; text-align: center; text-shadow: none; } #keys .free em { display: inline-block; } #hud #keys .free kbd { box-shadow: inset 0 0 0 2px var(--leaf), 0 2px 0 #1a0a03; }
+
+/* Werkzeuge und ihre Tasten */
+#dock { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: grid; justify-items: center; gap: 12px; } #tools { display: flex; gap: 14px; }
+#tools .slot { position: relative; width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #7a4424, #3f1d0b); box-shadow: inset 0 0 0 4px #9c6238, 0 0 0 3px #2b1408cc; } #tools .slot > img { width: 54px; height: 54px; } #tools kbd { position: absolute; left: -5px; bottom: -4px; min-width: 25px; height: 25px; padding: 0 4px 1px; border-radius: 7px; font-size: 15px; }
+#tools .on { background: radial-gradient(circle at 50% 35%, #7fd548, #388a1a); box-shadow: inset 0 0 0 5px var(--carrot), inset 0 0 0 7px #ffd9a8, 0 0 0 3px var(--deep); }
+#tools .locked > img:first-child { filter: brightness(.55) saturate(.6); } #tools .locked .lk { position: absolute; right: -4px; bottom: -4px; width: 32px; height: 32px; } #tools .locked kbd { color: #d8b08c; }
+#tools .pick { animation: slotPick .3s var(--spring); } @keyframes slotPick { 0% { transform: scale(.88); } } #tools .no { animation: slotNo .28s; } @keyframes slotNo { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+#acts { display: flex; gap: 22px; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 13px; background: var(--soil); box-shadow: inset 0 0 0 2px #8a5530, 0 3px 0 #1a0a0380; white-space: nowrap; font-size: 16px; font-weight: 600; } #acts > div { display: flex; align-items: center; gap: 9px; transition: opacity .15s; } #acts > [hidden] { display: none; } #acts .off { opacity: .45; }
+
+/* Aufforderungen und Meldungen in der Mitte, alle ueber der Werkzeugleiste */
+.say { left: 50%; gap: 10px; padding: 0 20px 1px 9px; opacity: 0; transform: translate(-50%, 12px) scale(.9); transition: opacity .15s, transform .3s var(--spring); } .say.on { opacity: 1; transform: translate(-50%, 0); } .say b { font-weight: 600; color: var(--gold); } .say span:first-child { padding-left: 11px; }
+#use { top: 58%; z-index: 1; } #hop, #poi { bottom: 236px; } #toast { bottom: 294px; padding-left: 20px; }
+#event { bottom: 176px; background: linear-gradient(#4a2411f2, #2b1408f2); }
+#lvlup { top: 112px; }
+@media (max-width: 1500px) { #compass { width: calc(100vw - 580px); } }
+@media (max-width: 1100px) { #lvl { width: 190px; } #lvl p span:first-child { display: none; } #compass { width: calc(100vw - 440px); } }
+@media (max-width: 800px) { #lvl { width: 54px; padding: 0; background: none; box-shadow: none; } #lvl > div { display: none; } #compass { width: calc(100vw - 270px); } }
+/* Rechte Spalte: Tasten, darunter Karotten und Abrechnung. Auf niedrigen Bildschirmen kleiner, damit alles untereinander passt */
+@media (max-height: 1000px) { #hud #bag { zoom: .74; top: calc(362px / .74); right: calc(22px / .74); } #hud #sale { zoom: .85; top: calc(362px / .85); right: calc(22px / .85); } }
+@media (max-height: 820px) { #hud #bag { zoom: .6; top: calc(314px / .6); right: calc(22px / .6); } #hud #sale { zoom: .72; top: calc(314px / .72); right: calc(22px / .72); } #hud #keys { zoom: .82; top: calc(86px / .82); right: calc(22px / .82); } }
+@media (max-height: 560px) { #hud #bag { zoom: .42; top: calc(264px / .42); right: calc(22px / .42); } #hud #sale { zoom: .55; top: calc(264px / .55); right: calc(22px / .55); } #hud #keys { zoom: .64; top: calc(86px / .64); right: calc(22px / .64); } }
+@media (max-height: 820px), (max-width: 1100px) { #dock, #hop, #poi, #toast, #event { zoom: .82; } }
+@media (max-height: 560px) { #dock, #hop, #poi, #toast, #event { zoom: .64; } }
+@media (prefers-reduced-motion: reduce) { #tools .slot, #left.bump, #money.bump img, #lvl.bump > b { animation: none; } }

@@ -1,0 +1,25 @@
+/* Karotten in der Hand: Spalte am rechten Rand unter den Tasten, dort verdeckt sie keine der beiden Haende. Waechst mit der Tragekapazitaet nach unten */
+#bag { position: fixed; right: 22px; top: 372px; display: grid; gap: 12px; justify-items: end; }
+#bag .row { display: grid; gap: 9px; }
+#bag .slot { width: 172px; height: 70px; border-radius: 18px; box-shadow: inset 0 0 0 2.5px #c9854f99; background: #2b140866; }
+#bag .card { --c: #c79a78; --g: #5a3018; position: relative; width: 172px; height: 70px; border-radius: 18px; background: linear-gradient(90deg, #3a1c0c, var(--g)); box-shadow: inset 0 0 0 3px var(--c); animation: deal .42s cubic-bezier(.3,1.9,.5,1); }
+@keyframes deal { 0% { transform: translateX(70px) scale(.7) rotate(7deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#bag .p1 { --c: #ffe9c4; --g: #7a4a24; } #bag .p2 { --c: #7be85f; --g: #2c6a1c; } #bag .p3 { --c: #5bb8ff; --g: #1a4f86; } #bag .p4 { --c: #cf8bff; --g: #5b2390; } #bag .p5 { --c: #ffc62e; --g: #a34a00; }
+#bag canvas { position: absolute; left: 3px; top: 1px; width: 68px; height: 68px; }
+#bag .card em { position: absolute; right: 100%; top: 50%; transform: translate(12px, -50%); font-style: normal; font-weight: 700; font-size: 20px; line-height: 1; padding: 5px 11px 6px; border-radius: 99px; background: var(--c); color: #2b1408; white-space: nowrap; } #bag .p4 em { font-size: 24px; } #bag .p5 em { font-size: 28px; }
+#bag .card b { position: absolute; left: 74px; top: 11px; display: flex; align-items: center; gap: 6px; font-size: 25px; font-weight: 700; line-height: 1; color: #ffe27a; font-variant-numeric: tabular-nums; } #bag .card b img { width: 22px; height: 22px; } #bag .card.p0 b { top: 23px; }
+#bag .mods { position: absolute; left: 74px; bottom: 11px; display: flex; gap: 4px; } #bag .mods i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #0003; font-size: 0; }
+#bag .hot { --h: 0; position: absolute; left: 12px; right: 12px; bottom: -3px; height: 8px; border-radius: 99px; background: #1d0d05; overflow: hidden; } #bag .hot::after { content: ''; position: absolute; inset: 1.5px; border-radius: 99px; transform-origin: left; transform: scaleX(var(--h)); background: linear-gradient(90deg, #ffc62e, #ff3d1f); }
+#bag .sum { --c: #c79a78; display: none; grid-template-columns: auto auto; column-gap: 9px; align-items: center; justify-content: center; width: 172px; padding: 10px 12px 10px; border-radius: 18px; background: var(--soil); box-shadow: inset 0 0 0 2.5px var(--rim); } #bag .sum.on { display: grid; } #bag .sum img { width: 32px; height: 32px; } #bag .sum b { font-size: 33px; font-weight: 700; line-height: 1; color: #ffe27a; font-variant-numeric: tabular-nums; } #bag .sum small { grid-column: 1 / 3; font-size: 15px; line-height: 1.2; color: #ffe9c4; text-align: center; margin-top: 3px; }
+#bag .sum.bump b { animation: sumup .4s cubic-bezier(.3,1.9,.5,1); } @keyframes sumup { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+/* Hand-Bonus: Karten, die andere verstaerken, und die Plaetze dafuer */
+#bag .card u { position: absolute; left: 5px; bottom: 5px; display: flex; align-items: center; gap: 2px; padding: 1px 7px 2px 3px; border-radius: 99px; background: #fff; color: #2b1408; font-size: 14px; font-weight: 700; line-height: 1.15; text-decoration: none; transition: opacity .2s, filter .2s; } #bag .card u img { width: 16px; height: 16px; } #bag .card.off u { opacity: .45; filter: grayscale(1); }
+#bag .card.up b { animation: sumup .4s cubic-bezier(.3,1.9,.5,1); }
+#bag .hand { display: none; grid-template-columns: auto auto; column-gap: 8px; align-items: center; justify-content: center; width: 172px; padding: 8px 12px 11px; border-radius: 18px; background: #ffe9c4; color: #2b1408; } #bag .hand.on { display: grid; } #bag .hand img { width: 30px; height: 30px; } #bag .hand b { font-size: 27px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+#bag .hand div { grid-column: 1 / 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 6px; } #bag .hand i { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 2px #2b140840; } #bag .hand i.on { box-shadow: inset 0 0 0 2px #2b140866; } #bag .hand.bump b { animation: sumup .4s cubic-bezier(.3,1.9,.5,1); }
+/* Rahmen um das, was als Naechstes fliegt */
+#bag .card.aim { outline: 4px solid #fff; outline-offset: 1px; }
+/* viele Karotten: mehrere Spalten, kleiner. Der Multiplikator sitzt dann in der Karte */
+#bag.big .row { grid-template-columns: repeat(2, 1fr); zoom: .74; } #bag.huge .row { grid-template-columns: repeat(3, 1fr); zoom: .58; }
+#bag:is(.big, .huge) .card em { right: 8px; top: auto; bottom: 7px; transform: none; font-size: 17px; padding: 3px 8px 4px; }
+

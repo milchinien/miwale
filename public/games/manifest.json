@@ -61,5 +61,12 @@
     "repo": "milchinien/Castle-Scaremore",
     "commit": "204dac23b8a75d0215178172796235bbfe154fb9",
     "handy": true
+  },
+  "veggie-planet": {
+    "path": "games/veggie-planet/",
+    "sha256": "37d0d23f6693eba70070115b60759b14659851005405d849ca0499f0853cb202",
+    "repo": null,
+    "commit": null,
+    "handy": false
   }
 }
