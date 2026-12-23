@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veggie Planet · Prototype 1</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 31C10 24 8 16 10 12c2-3 10-3 12 0 2 4 0 12-6 19z' fill='%23ff7a14'/><path d='M16 11C10 8 9 3 10 1c4 1 6 4 6 6 0-2 2-5 6-6 1 2 0 7-6 10z' fill='%2356c22b'/></svg>">
+<style>
+@font-face { font-family: Fredoka; src: url(assets/Fredoka.ttf); font-weight: 300 700; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; overflow: hidden; background: #160b38; color: #fff; font: 500 17px Fredoka, sans-serif; user-select: none; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: 0; }
+#title { position: fixed; inset: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0 0 0 max(6vw, 28px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; transition: opacity .5s, transform .7s cubic-bezier(.5,0,.8,.4); }
+#title h1 { margin: 0; font-size: clamp(52px, 9.2vw, 148px); line-height: .84; font-weight: 700; letter-spacing: -.03em; color: #ff8a1f; }
+#title h1 span { display: block; color: #fff; }
+#title em { font-style: normal; font-weight: 600; font-size: clamp(18px, 1.6vw, 24px); margin-top: 34px; padding: 15px 30px 16px; border-radius: 99px; background: #57c22b; color: #0e2c05; transition: transform .25s cubic-bezier(.3,2.2,.5,1); }
+#title:hover em, #title:focus-visible em { transform: scale(1.07) rotate(-1.5deg); } #title:active em { transform: scale(.95); } #title:focus { outline: 0; }
+.playing #title { opacity: 0; pointer-events: none; transform: scale(1.25); }
+#hud { opacity: 0; transition: opacity .5s; pointer-events: none; } .hud #hud { opacity: 1; }
+#dot { position: fixed; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #0004; transition: transform .22s cubic-bezier(.3,2.4,.5,1), background .15s; } #dot.hot { transform: scale(1.9); background: #ffb02e; }
+#charge { --c: 0; position: fixed; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; opacity: 0; transform: scale(.6); transition: opacity .12s, transform .25s cubic-bezier(.3,2.2,.5,1); background: conic-gradient(#ff9d3b calc(var(--c) * 360deg), #0005 0); -webkit-mask: radial-gradient(circle, #0000 20px, #000 21px 28px, #0000 29px); mask: radial-gradient(circle, #0000 20px, #000 21px 28px, #0000 29px); } #charge.on { opacity: 1; transform: scale(calc(.85 + var(--c) * .3)); } #charge.max { background: #ffd21f; animation: shk .12s infinite; } @keyframes shk { 50% { transform: scale(1.2) rotate(4deg); } }
+#event { --c: #39a6ff; position: fixed; left: 50%; display: flex; gap: 12px; align-items: center; padding: 8px 10px 9px 20px; border-radius: 99px; background: #2b1408e6; box-shadow: inset 0 0 0 3px var(--c); opacity: 0; transform: translate(-50%, 16px) scale(.8); transition: opacity .2s, transform .45s cubic-bezier(.3,2.1,.5,1); white-space: nowrap; } #event.on { opacity: 1; transform: translate(-50%, 0); } #event small { font-size: 16px; font-weight: 600; color: var(--c); } #event b { font-size: 24px; font-weight: 600; } #event i { font-style: normal; font-weight: 700; font-size: 19px; padding: 3px 13px 4px; border-radius: 99px; background: var(--c); color: #1d0d05; } #event.t0 { --c: #ffe9c4; padding: 8px 10px; } #event.t1 { --c: #ffe9c4; } #event.t2 { --c: #7be85f; } #event.t4 { --c: #c477ff; } #event.t5 { --c: #ffc62e; padding: 11px 13px 12px 26px; } #event u { text-decoration: none; font-weight: 700; font-size: 18px; color: var(--c); } #event em.hand { display: inline-flex; align-items: center; gap: 5px; } #event em.hand img { width: 22px; height: 22px; } #event em { font-style: normal; font-weight: 700; font-size: 18px; padding: 3px 12px 4px; border-radius: 99px; color: #2b1408; background: #fff3cf; } #event em.gold { background: #ffc62e; } #event em.diamond { background: #9be6ff; } #event.t5 b { font-size: 34px; } #event.t5 i { font-size: 25px; }
+#tune select { grid-column: 1/3; font: 500 15px Fredoka, sans-serif; padding: 7px 10px; border: 0; border-radius: 10px; margin-top: 4px; background: #fff; color: #2b1408; }
+#pause { position: fixed; inset: 0; border: 0; background: #160b3899; color: #fff; font: 600 34px Fredoka, sans-serif; display: none; cursor: pointer; } .paused #pause { display: block; }
+#tune { position: fixed; right: 18px; top: 18px; width: 290px; max-height: calc(100vh - 36px); overflow: auto; padding: 18px 20px; border-radius: 22px; background: #2b1408f2; font-size: 15px; } #tune[hidden] { display: none; } #tune h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; } #tune label { display: grid; grid-template-columns: 1fr auto; margin-bottom: 9px; } #tune output { color: #ff9d3b; font-variant-numeric: tabular-nums; } #tune input { grid-column: 1/3; width: 100%; accent-color: #ff8a1f; } #tune button { font: 600 14px Fredoka, sans-serif; border: 0; border-radius: 99px; padding: 8px 14px; margin: 6px 8px 0 0; background: #ff8a1f; color: #2b1408; cursor: pointer; } #tune #treset { background: #fff; } #tune p { margin: 12px 0 0; opacity: .75; }
+#fade, #lids { position: fixed; inset: 0; pointer-events: none; opacity: 0; } #fade { background: #000; }
+/* zwei gewoelbte Lider mit weicher Kante; --o: 0 zu, 1 offen (dunkle Raender bleiben), ab 1.7 ganz weg */
+#lids { --o: 1; overflow: hidden; } #lids::before, #lids::after { content: ''; position: absolute; left: -25%; width: 150%; height: 90vh; background: #000; filter: blur(4.5vh); }
+#lids::before { top: -30vh; border-radius: 0 0 50% 50% / 0 0 22% 22%; transform: translateY(calc(var(--o) * -38vh)); } #lids::after { bottom: -30vh; border-radius: 50% 50% 0 0 / 22% 22% 0 0; transform: translateY(calc(var(--o) * 38vh)); }
+.cut #hud { opacity: 0 !important; transition: none; }
+</style>
+<link rel="stylesheet" href="src/upgrades.css">
+<link rel="stylesheet" href="src/bag.css">
+<link rel="stylesheet" href="src/tree.css">
+<link rel="stylesheet" href="src/sale.css">
+<link rel="stylesheet" href="src/hud.css">
+<canvas id="c" tabindex="-1"></canvas>
+<div id="hud">
+  <div id="lvl" class="pill"></div><div id="left" class="pill"><img src="assets/icons/carrot.png" alt=""><b></b> to go</div><div id="compass"></div><div id="money" class="pill"><b>0</b><img src="assets/icons/coin.png" alt="coins"></div>
+  <div id="keys"></div><div id="bag"></div><div id="sale"></div>
+  <div id="use" class="pill say"><kbd>E</kbd><span></span></div><div id="hop" class="pill say"></div><div id="poi" class="pill say"></div><div id="charge"></div><div id="dot"></div><div id="lvlup" role="status"></div><div id="event" role="status"></div><div id="pop" aria-hidden="true"></div><div id="toast" class="pill say" role="status"></div>
+  <div id="dock"><div id="tools"></div><div id="acts"></div></div>
+</div>
+<button id="title"><h1><span>Veggie</span>Planet</h1><em>Click to land</em></button>
+<button id="pause">Click to continue</button>
+<div id="tune" hidden></div>
+<div id="menu" hidden></div>
+<div id="tree" role="dialog" aria-label="Skill Tree" hidden></div>
+<div id="lids"></div><div id="fade"></div>
+<script type="module" src="src/main.js"></script>
+</html>

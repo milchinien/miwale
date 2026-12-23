@@ -1,0 +1,10 @@
+import { TUNE, U } from './util.js';
+import { setVolume } from './audio.js';
+const DEF = { ...TUNE }, KEY = 'veggie-tune-3', OLD = 'veggie-tune-2'; // alte Werte uebernehmen, ausser Haeufigkeit und Lautstaerke
+const ROWS = [['pullTime', 'Zieh-Dauer (s)', .1, 1.5, .05], ['flyTime', 'Flug in die Hand (s)', .2, 1, .02], ['stretch', 'Dehnung', 0, 2.5, .1], ['wobble', 'Wackeln', 0, 2.5, .1], ['shake', 'Kamera-Ruck', 0, 3, .1], ['fx', 'Bildschirm-Effekte', 0, 1.5, .05], ['reach', 'Reichweite (m)', 1.6, 5, .1], ['special', 'Besondere Ernten', 0, 1, .02], ['chargeTime', 'Wurf aufladen (s)', .3, 2.5, .1], ['volume', 'Lautstärke', 0, 1, .05]];
+export function initTune(el) { try { let s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) { s = JSON.parse(localStorage.getItem(OLD) || '{}'); delete s.special; delete s.volume; } for (const [k, , a, b] of ROWS) if (typeof s[k] === 'number' && s[k] >= a && s[k] <= b) TUNE[k] = s[k]; } catch { /* kaputte Werte: Standard */ }
+  el.innerHTML = '<h2>Regler</h2>' + ROWS.map(([k, n, a, b, s]) => `<label><span>${n}</span><output id="o-${k}"></output><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('') + '<div><button id="tcopy">Werte kopieren</button><button id="treset">Zurücksetzen</button></div><p>T schließt die Regler</p>';
+  const show = () => { for (const [k] of ROWS) { el.querySelector('#t-' + k).value = TUNE[k]; el.querySelector('#o-' + k).textContent = +TUNE[k].toFixed(2); } U.uWob.value = TUNE.wobble; setVolume(); try { localStorage.setItem(KEY, JSON.stringify(TUNE)); } catch { /* privat */ } };
+  for (const [k] of ROWS) el.querySelector('#t-' + k).oninput = e => { TUNE[k] = +e.target.value; show(); };
+  el.querySelector('#treset').onclick = () => { Object.assign(TUNE, DEF); show(); }; el.querySelector('#tcopy').onclick = async e => { try { await navigator.clipboard.writeText(JSON.stringify(TUNE)); e.target.textContent = 'Kopiert'; } catch { e.target.textContent = 'Kopieren blockiert'; } setTimeout(() => e.target.textContent = 'Werte kopieren', 1200); };
+  show(); return show; }
