@@ -62,6 +62,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .sp-knopf--play svg { width: 16px; height: 16px; }
 .sp-knopf--gross { min-height: 54px; padding: 12px 30px; font-size: 17px; }
 .sp-knopf--gross svg { width: 20px; height: 20px; }
+.sp-startarten { display: inline-flex; flex-wrap: wrap; gap: 10px; }
 .sp-knopf--breit { width: 100%; margin-top: 6px; }
 
 /* ---- Kopfzeile ---- */
@@ -230,7 +231,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .sp-highlight__bilder button { padding: 0; border: 1px solid transparent; border-radius: var(--sp-radius-klein); overflow: hidden; background: #03101A; cursor: pointer; aspect-ratio: 16 / 9; max-height: 92px; width: 100%; }
 .sp-highlight__bilder button:hover { border-color: var(--sp-akzent); }
 .sp-highlight__bilder img { width: 100%; height: 100%; object-fit: cover; }
-.sp-highlight__fuss { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-highlight__fuss { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 /* Das vorige und das naechste Spiel schauen an den Seiten herein und
    verblassen zum Rand hin. Ein Klick blaettert dorthin. */
 .sp-highlight__nachbar {
@@ -365,6 +366,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 .sp-spielbox h2 { margin: 0 0 4px; font: 700 22px/1.2 var(--font-brand, sans-serif); }
 .sp-spielbox p { margin: 0; color: var(--sp-text-leise); font-size: 14px; }
+.sp-spielbox .sp-spielbox__arten { margin-top: 6px; }
+.sp-spielbox .sp-startarten { flex: none; }
 .sp-text { margin-bottom: 28px; }
 .sp-text h2 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--sp-kante); font: 700 15px/1.2 var(--font-ui, sans-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--sp-akzent); }
 .sp-text p { margin: 0 0 12px; color: var(--sp-text); line-height: 1.7; max-width: 70ch; }
@@ -385,6 +388,15 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .sp-spiel__kopf strong { margin-right: auto; font: 700 20px/1.2 var(--font-brand, sans-serif); }
 .sp-spiel__kopf svg { width: 16px; height: 16px; }
 .sp-spiel iframe { flex: 1; width: 100%; border: 1px solid rgba(127, 224, 238, .25); border-radius: var(--sp-radius); background: #050b10; }
+.sp-spiel__start { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 0; background: none; color: var(--sp-text-leise); font: 500 15px/1.4 var(--font-ui, sans-serif); cursor: pointer; }
+.sp-spiel__start img { width: min(560px, 80vw); max-height: 50vh; object-fit: cover; border-radius: var(--sp-radius); }
+/* Unten im Vollbild: wie man wieder hinauskommt. Faengt keine Klicks ab. */
+.sp-ausstieg { position: absolute; left: 50%; bottom: 28px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: var(--sp-radius); background: rgba(1, 8, 14, .88); color: #fff; font: 600 15px/1.4 var(--font-ui, sans-serif); pointer-events: none; opacity: 0; transform: translate(-50%, 12px); transition: opacity .25s ease, transform .25s ease; }
+.sp-ausstieg.ist-an { opacity: 1; transform: translate(-50%, 0); }
+.sp-ausstieg span { display: inline-flex; align-items: center; gap: 6px; }
+.sp-ausstieg kbd { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; background: rgba(255, 255, 255, .12); font: 700 13px/1.3 var(--font-ui, sans-serif); }
+.sp-ausstieg kbd:last-of-type { margin-right: 4px; }
+@media (prefers-reduced-motion: reduce) { .sp-ausstieg { transition: none; } }
 .sp-spiel:fullscreen { padding: 0; }
 .sp-spiel:fullscreen .sp-spiel__kopf { display: none; }
 .sp-spiel:fullscreen iframe { border: 0; border-radius: 0; }
@@ -471,6 +483,14 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .sp-highlight .sp-pfeil { top: 38%; height: 64px; width: 38px; }
   .sp-highlight .sp-pfeil--rechts { right: auto; left: calc(63% - 46px); }
 }
+@media (min-width: 901px) and (max-width: 1240px) {
+  /* Platz fuer beide Startknoepfe: nur eine Zeile Bilder. */
+  .sp-highlight__bilder button:nth-child(n+3) { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1080px) {
+  .sp-highlight__fuss > :not(.sp-startarten) { display: none; }
+  .sp-highlight__fuss .sp-knopf { padding: 8px 10px; font-size: 13px; }
+}
 @media (max-width: 1080px) {
   .sp-liste { grid-template-columns: 1fr; }
   .sp-vorschau { display: none; }
@@ -534,6 +554,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .sp-zeile__name { font-size: 17px; }
   .sp-zeile__tags { white-space: normal; font-size: 13px; }
   .sp-spielbox { flex-direction: column; align-items: stretch; text-align: left; }
+  .sp-spielbox .sp-knopf { flex: 1 1 auto; }
   .sp-galerie__mini { flex-basis: 96px; }
   .sp-spiel { padding: 0; gap: 0; }
   .sp-spiel__kopf { padding: 8px 10px; }

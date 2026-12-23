@@ -327,7 +327,9 @@
 .bib-aktionen { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 0 -36px; padding: 14px 36px; background: #111a24; border-bottom: 1px solid var(--pf-linie); }
 .bib-play { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin-right: 14px; padding: 0 30px 0 22px; border-radius: var(--pf-r); background: var(--sp-play); color: #062A33; font: 800 16px/1 var(--font-ui, sans-serif); letter-spacing: .05em; text-transform: uppercase; }
 .bib-play svg { width: 18px; height: 18px; fill: currentColor; }
+.bib-play--tab { padding: 0 20px; border: 1px solid var(--sp-kante-hell); background: rgba(255, 255, 255, .08); color: var(--sp-text); cursor: pointer; font-size: 14px; }
 .bib-play:hover { background: var(--sp-play-hover); color: #062A33; }
+.bib-play--tab:hover { background: rgba(255, 255, 255, .16); color: #fff; }
 .bib-wert { display: flex; flex-direction: column; gap: 2px; min-width: 120px; padding: 6px 14px; border-radius: var(--pf-r); color: #fff; }
 .bib-wert:hover { background: #1a2633; color: #fff; }
 .bib-wert small { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--pf-sehrleise); }
