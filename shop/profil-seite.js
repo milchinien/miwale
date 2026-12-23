@@ -251,7 +251,7 @@
           '<span class="pf-spiel__symbole">' + frei.slice(0, 6).map((x) => UI.erfolgSymbol(x.e)).join("") + "</span></span>" +
       "</summary>" +
       '<ul class="pf-erfolge">' + liste.map((x) => erfolgZeile(vm, x)).join("") + "</ul>" +
-      (vm.eigenes ? '<p class="pf-links"><a href="/library/' + esc(id) + '" data-link>' + esc(t().inBibliothek) + '</a><a href="/games/' + esc(id) + '/spielen" data-link>' + esc(t().spielen) + "</a></p>" : '<p class="pf-links"><a href="/games/' + esc(id) + '" data-link>' + esc(t().shopSeite) + "</a></p>") +
+      (vm.eigenes ? '<p class="pf-links"><a href="/library/' + esc(id) + '" data-link>' + esc(t().inBibliothek) + '</a><a href="/games/' + esc(id) + '/spielen" data-spielen="' + esc(id) + '">' + esc(t().spielen) + "</a></p>" : '<p class="pf-links"><a href="/games/' + esc(id) + '" data-link>' + esc(t().shopSeite) + "</a></p>") +
       "</details>";
     }).join("");
     return '<section class="pf-kasten"><div class="pf-kasten__kopf"><h2>' + esc(t().spieleTitel) + "</h2></div>" +

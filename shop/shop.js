@@ -77,7 +77,15 @@
       neueste: "Newest",
       name: "A–Z",
       spielen: "Play",
-      jetztSpielen: "Play now",
+      imBrowserSpielen: "Play in Browser",
+      startarten: "Play opens the game in its own window, Play in Browser in a new tab. Both in fullscreen.",
+      startKnopf: "Start in fullscreen",
+      startKnopfOhne: "Start game",
+      startHinweis: "Click or press any key",
+      endeVollbild: "Leave fullscreen",
+      endeFenster: "Close game",
+      endeTab: "Close tab",
+      endeHandy: "To leave: swipe from the edge or tap Back",
       favoritAn: "Add to favorites",
       inBibliothek: "View in library",
       spieleName: (n) => "Play " + n,
@@ -164,7 +172,15 @@
       neueste: "Neueste",
       name: "A–Z",
       spielen: "Spielen",
-      jetztSpielen: "Jetzt spielen",
+      imBrowserSpielen: "Im Browser spielen",
+      startarten: "„Spielen“ öffnet ein eigenes Fenster, „Im Browser spielen“ einen neuen Tab. Beides im Vollbild.",
+      startKnopf: "Im Vollbild starten",
+      startKnopfOhne: "Spiel starten",
+      startHinweis: "Klicken oder eine Taste drücken",
+      endeVollbild: "Vollbild verlassen",
+      endeFenster: "Spiel schließen",
+      endeTab: "Tab schließen",
+      endeHandy: "Zum Verlassen: vom Rand wischen oder auf Zurück tippen",
       favoritAn: "Zu Favoriten",
       inBibliothek: "In der Bibliothek",
       spieleName: (n) => n + " spielen",
@@ -349,6 +365,14 @@
   // "Spielen" oder, wenn ein Community-Spiel erst spaeter erscheint, "Demnaechst".
   function spielenText(sp) { return sp.demnaechst ? t.demnaechst : t.spielen; }
   function spielenSymbol(sp) { return sp.demnaechst ? "" : ICONS.play; }
+
+  // Die zwei Startarten nebeneinander: eigenes Fenster und neuer Tab.
+  // Spiele mit eigener Adresse (neuerTab) kennen nur den Tab.
+  function startKnoepfe(sp, gross) {
+    const g = gross ? " sp-knopf--gross" : "";
+    return '<span class="sp-startarten"><button type="button" class="sp-knopf sp-knopf--play' + g + '" data-spielen="' + esc(sp.id) + '">' + spielenSymbol(sp) + esc(spielenText(sp)) + "</button>" +
+      (sp.demnaechst || sp.neuerTab ? "" : '<button type="button" class="sp-knopf sp-knopf--glas' + g + '" data-spielen="' + esc(sp.id) + '" data-startart="tab">' + esc(t.imBrowserSpielen) + "</button>") + "</span>";
+  }
 
   // Die Spiele selbst laufen unter einer eigenen Adresse (play.miwale.com),
   // getrennt von Konto und Diensten dieser Seite: Ein Spiel kann so nichts im
@@ -559,7 +583,7 @@
           '<button type="button" data-zeige-bild="' + esc(src) + '" aria-label="' + esc(sp.name) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>').join("") + "</div>" +
         tags(sp, 4) +
         '<div class="sp-highlight__fuss">' + geraete(sp) +
-          '<button type="button" class="sp-knopf sp-knopf--play" data-spielen="' + esc(sp.id) + '">' + spielenSymbol(sp) + esc(spielenText(sp)) + "</button></div>" +
+          startKnoepfe(sp) + "</div>" +
       "</div></article>";
   }
 
@@ -700,8 +724,8 @@
               '<span class="sp-knopf sp-knopf--glas sp-knopf--gross sp-demnaechst">' + esc(t.demnaechst) + "</span></div>"
             : '<div class="sp-spielbox">' +
               '<div><h2>' + esc(t.spieleName(sp.name)) + "</h2><p>" + esc(t.imBrowser) +
-                ((sp.geraete || []).indexOf("handy") < 0 ? " " + esc(t.nurPc) : "") + (extern ? " " + esc(t.neuerTab) : "") + "</p></div>" +
-              '<button type="button" class="sp-knopf sp-knopf--play sp-knopf--gross" data-spielen="' + esc(sp.id) + '">' + ICONS.play + esc(t.jetztSpielen) + "</button>" +
+                ((sp.geraete || []).indexOf("handy") < 0 ? " " + esc(t.nurPc) : "") + (extern ? " " + esc(t.neuerTab) : "") + "</p>" + (sp.neuerTab || !EIGENE_FENSTER ? "" : '<p class="sp-spielbox__arten">' + esc(t.startarten) + "</p>") + "</div>" +
+              startKnoepfe(sp, true) +
             "</div>") +
           // Favorit und Bibliothek (shop/profil.js setzt den Zustand des Sterns).
           (vorschau ? "" : '<div class="pf-spielextra"><button type="button" class="pf-favknopf" data-fav-knopf="' + esc(sp.id) + '" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>' + esc(t.favoritAn) + "</span></button>" +
@@ -740,6 +764,74 @@
 
   // ---- Spielfenster -------------------------------------------------------------------
 
+  // Wie diese Seite geoeffnet wurde: "fenster" (eigenes Fenster, eigener Eintrag
+  // in der Taskleiste), "tab" (neuer Tab) oder "" (Spiel liegt ueber der Seite).
+  const STARTART = (() => {
+    const w = new URLSearchParams(location.search).get("startart");
+    return w === "fenster" || w === "tab" ? w : "";
+  })();
+  // Am Handy gibt es keine eigenen Fenster: dort startet "Spielen" direkt hier.
+  const EIGENE_FENSTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const spielFensterOffen = new Map();
+  const spielTabs = new Set();
+  const vollbildMoeglich = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+
+  function vollbildAn() {
+    const f = app.querySelector("[data-spielfenster]");
+    if (f && vollbildMoeglich() && !document.fullscreenElement) f.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  }
+
+  // Unten im Vollbild: welche Tasten wieder hinausfuehren.
+  function ausstiegHtml() {
+    if (!EIGENE_FENSTER) return "<span>" + esc(t.endeHandy) + "</span>";
+    const mac = /Mac/.test(navigator.platform || "");
+    const tasten = (...k) => k.map((x) => "<kbd>" + x + "</kbd>").join("");
+    const strg = zustand.sprache === "de" ? "Strg" : "Ctrl";
+    const teile = ["<span>" + tasten("Esc") + esc(t.endeVollbild) + "</span>"];
+    if (STARTART === "fenster") teile.push("<span>" + (mac ? tasten("⌘", "W") : tasten("Alt", "F4")) + esc(t.endeFenster) + "</span>");
+    if (STARTART === "tab") teile.push("<span>" + (mac ? tasten("⌘", "W") : tasten(strg, "W")) + esc(t.endeTab) + "</span>");
+    return teile.join("");
+  }
+  let ausstiegTimer = 0;
+  function ausstiegZeigen() {
+    const el = app.querySelector("[data-ausstieg]");
+    clearTimeout(ausstiegTimer);
+    if (!el) return;
+    const an = !!document.fullscreenElement;
+    el.innerHTML = an ? ausstiegHtml() : "";
+    el.classList.toggle("ist-an", an);
+    if (an) ausstiegTimer = setTimeout(() => el.classList.remove("ist-an"), 7000);
+  }
+
+  // Ein neues Fenster darf erst nach einem Klick oder Tastendruck darin ins
+  // Vollbild (Regel der Browser). Darum steht vor dem Spiel ein Startbild; das
+  // Spiel laedt erst danach und laeuft nicht ungesehen los.
+  function startBild(sp) {
+    return '<button type="button" class="sp-spiel__start" data-spiel-start>' +
+      '<img src="' + esc(sp.bild) + '" alt="">' +
+      '<span class="sp-knopf sp-knopf--play sp-knopf--gross">' + ICONS.play + esc(vollbildMoeglich() ? t.startKnopf : t.startKnopfOhne) + "</span>" +
+      (EIGENE_FENSTER ? "<span>" + esc(t.startHinweis) + "</span>" : "") + "</button>";
+  }
+  function spielRahmen(sp) {
+    return '<iframe src="' + esc(spielAdresse(sp)) + '" title="' + esc(sp.name) + '" allow="autoplay; fullscreen; gamepad"></iframe>';
+  }
+  function spielZaehlen(sp) {
+    // Spielzeit und Erfolge: solange das Spiel laeuft, zaehlt shop/profil.js mit.
+    if (window.MIWALE_PROFIL_UI) window.MIWALE_PROFIL_UI.spielStart(sp.id);
+  }
+  function startBildWeg() {
+    const start = app.querySelector("[data-spiel-start]");
+    const sp = PER_ID.get(adresse().id);
+    if (!start || !sp) return;
+    vollbildAn();
+    start.insertAdjacentHTML("afterend", spielRahmen(sp));
+    start.remove();
+    const rahmen = app.querySelector("[data-spielfenster] iframe");
+    rahmen.addEventListener("load", () => rahmen.focus(), { once: true });
+    rahmen.focus();
+    spielZaehlen(sp);
+  }
+
   function spielFenster(sp) {
     return '<div class="sp-spiel" role="dialog" aria-modal="true" aria-label="' + esc(t.spieleName(sp.name)) + '" data-spielfenster>' +
       '<div class="sp-spiel__kopf"><strong>' + esc(sp.name) + "</strong>" +
@@ -747,7 +839,8 @@
         '<span class="pf-spielstatus" data-pf-spiel></span>' +
         '<button type="button" class="sp-knopf sp-knopf--glas" data-vollbild>' + ICONS.voll + '<span data-vollbild-text>' + esc(t.vollbild) + "</span></button>" +
         '<button type="button" class="sp-knopf sp-knopf--glas" data-schliessen>' + ICONS.zu + esc(t.schliessen) + "</button></div>" +
-      '<iframe src="' + esc(spielAdresse(sp)) + '" title="' + esc(sp.name) + '" allow="autoplay; fullscreen; gamepad"></iframe>' +
+      (STARTART ? startBild(sp) : spielRahmen(sp)) +
+      '<div class="sp-ausstieg" role="status" data-ausstieg></div>' +
     "</div>";
   }
 
@@ -832,10 +925,9 @@
       if (!offen) {
         fenster.innerHTML = spielFenster(sp);
         document.documentElement.classList.add("sp-gesperrt");
-        // Spielzeit und Erfolge: solange das Fenster offen ist, zaehlt shop/profil.js mit.
-        if (window.MIWALE_PROFIL_UI) window.MIWALE_PROFIL_UI.spielStart(sp.id);
+        if (!STARTART) spielZaehlen(sp);
         pausiereVideos(true);
-        const zu = fenster.querySelector("[data-schliessen]");
+        const zu = fenster.querySelector("[data-spiel-start]") || fenster.querySelector("[data-schliessen]");
         if (zu) zu.focus();
       }
     } else if (offen) {
@@ -951,13 +1043,29 @@
 
   // ---- Ereignisse ------------------------------------------------------------------------
 
-  function spielStarten(id) {
+  // art "tab": neuer Browser-Tab. Sonst ein eigenes Fenster ueber den ganzen
+  // Bildschirm; am Handy das Spielfenster hier, gleich im Vollbild.
+  function spielStarten(id, art) {
     const sp = PER_ID.get(id);
     if (!sp) return;
     // Noch nicht erschienen: zur Spielseite mit dem Datum.
     if (sp.demnaechst) { geheZu({ seite: "spiel", id, spielt: false }); return; }
     if (sp.neuerTab) { window.open(spielAdresse(sp), "_blank", "noopener"); return; }
+    if (art === "tab" || (EIGENE_FENSTER && !STARTART)) {
+      const url = pfad({ seite: "spiel", id, spielt: true }) + "?startart=" + (art === "tab" ? "tab" : "fenster");
+      if (art === "tab") { const tab = window.open(url, "_blank"); if (tab) { spielTabs.add(tab); return; } }
+      else {
+        // Laeuft es schon, nur nach vorn holen: neu laden wuerde das Spiel abbrechen.
+        const offen = spielFensterOffen.get(id);
+        if (offen && !offen.closed) { offen.focus(); return; }
+        const s = window.screen;
+        const w = window.open(url, "_blank", "popup=yes,left=" + (s.availLeft || 0) + ",top=" + (s.availTop || 0) + ",width=" + s.availWidth + ",height=" + s.availHeight);
+        if (w) { spielFensterOffen.set(id, w); return; }
+      }
+      // Vom Browser blockiert: dann eben hier.
+    }
     geheZu({ seite: "spiel", id, spielt: true });
+    vollbildAn();
   }
 
   // Vom Formular zurueck zur Liste der Game Requests: wie beim Spielfenster
@@ -969,6 +1077,12 @@
 
   function spielSchliessen() {
     const ort = adresse();
+    if (STARTART) {
+      window.close();
+      // Laesst sich der Tab nicht schliessen (Adresse von Hand geoeffnet): zur Spielseite.
+      setTimeout(() => { if (!window.closed) location.replace("/games/" + ort.id); }, 200);
+      return;
+    }
     if (zustand.eigeneEintraege > 0) { try { history.back(); return; } catch (e) { /* dann ersetzen */ } }
     geheZu({ seite: "spiel", id: ort.id, spielt: false }, true);
   }
@@ -978,14 +1092,22 @@
     if (!ziel) return;
     const d = ziel.dataset;
 
-    if ("spielen" in d) { e.preventDefault(); spielStarten(d.spielen); return; }
+    if ("spielen" in d) {
+      // Links (Bibliothek, Profil) oeffnen mit Strg/Cmd weiter selbst einen Tab.
+      if (ziel.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      e.preventDefault();
+      spielStarten(d.spielen, d.startart);
+      return;
+    }
+    if ("spielStart" in d) { startBildWeg(); return; }
     if (d.verlauf) { history.go(Number(d.verlauf)); return; }
     if ("neuLaden" in d) { location.reload(); return; }
     if ("schliessen" in d) { spielSchliessen(); return; }
     if ("vollbild" in d) {
       const f = app.querySelector("[data-spielfenster]");
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else if (f && f.requestFullscreen) f.requestFullscreen().catch(() => {});
+      else if (f && f.querySelector("[data-spiel-start]")) startBildWeg();
+      else vollbildAn();
       return;
     }
     if (d.sprache) {
@@ -1133,12 +1255,29 @@
     zeichne();
   });
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && app.querySelector("[data-spielfenster]") && !document.fullscreenElement) spielSchliessen();
+    if (!app.querySelector("[data-spielfenster]")) return;
+    // Eigenes Fenster und Tab: Esc beendet nur das Vollbild, nie das Spiel.
+    // Vor dem Start legt jede Taste los (Tab und Enter bedienen die Knoepfe).
+    if (STARTART) {
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || /^(Escape|Tab|Enter| |Shift|F\d+)$/.test(e.key)) return;
+      if (app.querySelector("[data-spiel-start]")) { e.preventDefault(); startBildWeg(); }
+      return;
+    }
+    if (e.key === "Escape" && !document.fullscreenElement) spielSchliessen();
   });
+  // Zurueck aus einem geschlossenen Spiel: dort lief die Spielzeit weiter, also neu holen.
+  // Kurz warten: der Fokus kommt oft, bevor das Fenster als geschlossen gilt.
+  window.addEventListener("focus", () => setTimeout(() => {
+    let zu = false;
+    for (const [id, w] of spielFensterOffen) if (w.closed) { spielFensterOffen.delete(id); zu = true; }
+    for (const w of spielTabs) if (w.closed) { spielTabs.delete(w); zu = true; }
+    if (zu && window.MIWALE_PROFIL_UI) window.MIWALE_PROFIL_UI.laden();
+  }, 500));
   SEITENWEISE.addEventListener("change", () => zeigeReiheSeite(zustand.reiheSeite, true));
   document.addEventListener("fullscreenchange", () => {
     const txt = app.querySelector("[data-vollbild-text]");
     if (txt) txt.textContent = document.fullscreenElement ? t.vollbildAus : t.vollbild;
+    ausstiegZeigen();
   });
 
   // Fuer das Studio (shop/studio.js): die Vorschau zeigt den Entwurf mit derselben

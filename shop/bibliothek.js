@@ -21,7 +21,7 @@
       sort: { name: "Alphabetical", zuletzt: "Recently played", zeit: "Hours played" }, sortieren: "Sort by",
       keineTreffer: "No game matches your search.",
       favoritAn: "Add to favorites", favoritAus: "Remove from favorites", favoritenLeer: "Click the star on a game to pin it here.",
-      spielen: "Play", shopSeite: "Store page", bewertungen: "Reviews", zurueck: "Library",
+      spielen: "Play", imBrowser: "Play in Browser", shopSeite: "Store page", bewertungen: "Reviews", zurueck: "Library",
       spielzeit: "Playtime", zuletztGespielt: "Last played", erfolge: "Achievements", nie: "Never", keine: "None yet",
       erfolgeTitel: "Achievements", erfolgeFortschritt: (a, b) => "You've unlocked " + a + " of " + b + " (" + (b ? Math.round((a / b) * 100) : 0) + "%)",
       erfolgeGast: "Sign in to earn achievements and keep your playtime on every device.", anmelden: "Sign in",
@@ -35,7 +35,7 @@
       sort: { name: "Alphabetisch", zuletzt: "Zuletzt gespielt", zeit: "Spielstunden" }, sortieren: "Sortieren nach",
       keineTreffer: "Kein Spiel passt zur Suche.",
       favoritAn: "Zu Favoriten", favoritAus: "Aus Favoriten entfernen", favoritenLeer: "Klick auf den Stern eines Spiels, um es hier anzuheften.",
-      spielen: "Spielen", shopSeite: "Shop-Seite", bewertungen: "Bewertungen", zurueck: "Bibliothek",
+      spielen: "Spielen", imBrowser: "Im Browser spielen", shopSeite: "Shop-Seite", bewertungen: "Bewertungen", zurueck: "Bibliothek",
       spielzeit: "Spielzeit", zuletztGespielt: "Zuletzt gespielt", erfolge: "Erfolge", nie: "Nie", keine: "Noch keine",
       erfolgeTitel: "Erfolge", erfolgeFortschritt: (a, b) => "Du hast " + a + " von " + b + " freigeschaltet (" + (b ? Math.round((a / b) * 100) : 0) + " %)",
       erfolgeGast: "Melde dich an, um Erfolge zu sammeln und deine Spielzeit auf jedem Gerät zu behalten.", anmelden: "Anmelden",
@@ -92,7 +92,7 @@
           '<span class="bib-kachel__zeit">' + (z.sek ? esc(t().stunden(z.sek)) : "") + "</span></span>" +
         (angemeldet() && liste.length ? '<span class="bib-kachel__balken" title="' + esc(t().erfolge + " " + frei + "/" + liste.length) + '"><span style="width:' + Math.round((frei / liste.length) * 100) + '%"></span></span>' : "") +
       "</a>" +
-      '<a class="bib-kachel__play" href="/games/' + esc(sp.id) + '/spielen" data-link aria-label="' + esc(t().spielen + " " + sp.name) + '">' + ICON.play + "</a>" +
+      '<a class="bib-kachel__play" href="/games/' + esc(sp.id) + '/spielen" data-spielen="' + esc(sp.id) + '" aria-label="' + esc(t().spielen + " " + sp.name) + '">' + ICON.play + "</a>" +
       sternKnopf(sp.id, "bib-kachel__stern") +
     "</div>";
   }
@@ -163,7 +163,8 @@
         '<a class="bib-held__zurueck" href="/library" data-link>' + ICON.zurueck + esc(t().zurueck) + "</a>" +
         '<h1 class="bib-held__name">' + esc(sp.name) + "</h1></div>" +
       '<div class="bib-aktionen">' +
-        '<a class="bib-play" href="/games/' + esc(sp.id) + '/spielen" data-link>' + ICON.play + esc(t().spielen) + "</a>" +
+        '<a class="bib-play" href="/games/' + esc(sp.id) + '/spielen" data-spielen="' + esc(sp.id) + '">' + ICON.play + esc(t().spielen) + "</a>" +
+        (sp.neuerTab ? "" : '<button type="button" class="bib-play bib-play--tab" data-spielen="' + esc(sp.id) + '" data-startart="tab">' + esc(t().imBrowser) + "</button>") +
         '<a class="bib-wert" href="#bib-erfolge"><small>' + esc(t().spielzeit) + "</small><strong>" + esc(z.sek ? t().stunden(z.sek) : t().keine) + "</strong></a>" +
         '<a class="bib-wert" href="#bib-erfolge"><small>' + esc(t().zuletztGespielt) + "</small><strong>" + esc(z.zuletzt ? datum(z.zuletzt) : t().nie) + "</strong></a>" +
         '<a class="bib-wert" href="#bib-erfolge"><small>' + esc(t().erfolge) + "</small><strong>" + frei + " / " + liste.length + '</strong><span class="bib-balken"><span style="width:' + (liste.length ? Math.round((frei / liste.length) * 100) : 0) + '%"></span></span></a>' +

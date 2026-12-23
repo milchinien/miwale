@@ -37,6 +37,12 @@
 
   let sitzung = zufall(20);
   let nr = 0;
+  // Spiel in eigenem Fenster oder Tab (shop/shop.js): derselbe Besuch, keine neue Sitzung.
+  window.MIWALE_SITZUNG = () => ({ sitzung, nr });
+  try {
+    const von = window.opener && window.opener.MIWALE_SITZUNG && window.opener.MIWALE_SITZUNG();
+    if (von) { sitzung = von.sitzung; nr = von.nr; }
+  } catch (e) { /* fremde Seite: eigene Sitzung */ }
   let zuletztAktiv = Date.now();
   let zuletztEreignis = Date.now();
   let aufruf = null; // { id, nr, pfad, q, utm, akt, scr, erster }
