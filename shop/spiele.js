@@ -30,6 +30,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/trickshot-goblins-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/trickshot-goblins-trailer.webm",
+      "poster": "assets/games/shop/trickshot-goblins-trailer.webp",
       "screens": [
         "assets/games/shop/trickshot-goblins-1.webp",
         "assets/games/shop/trickshot-goblins-2.webp",
@@ -415,6 +417,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/aleator-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/aleator-trailer.webm",
+      "poster": "assets/games/shop/aleator-trailer.webp",
       "screens": [
         "assets/games/shop/aleator-1.webp",
         "assets/games/shop/aleator-2.webp",
@@ -487,6 +491,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/veggie-planet-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/veggie-planet-trailer.webm",
+      "poster": "assets/games/shop/veggie-planet-trailer.webp",
       "screens": [
         "assets/games/shop/veggie-planet-1.webp",
         "assets/games/shop/veggie-planet-2.webp",
@@ -562,6 +568,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/zombie-horde-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/zombie-horde-trailer.webm",
+      "poster": "assets/games/shop/zombie-horde-trailer.webp",
       "screens": [
         "assets/games/shop/zombie-horde-1.webp",
         "assets/games/shop/zombie-horde-2.webp",
@@ -636,6 +644,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/last-ember-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/last-ember-trailer.webm",
+      "poster": "assets/games/shop/last-ember-trailer.webp",
       "screens": [
         "assets/games/shop/last-ember-1.webp",
         "assets/games/shop/last-ember-2.webp",
@@ -710,6 +720,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/keepers-light-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/keepers-light-trailer.webm",
+      "poster": "assets/games/shop/keepers-light-trailer.webp",
       "screens": [
         "assets/games/shop/keepers-light-1.webp",
         "assets/games/shop/keepers-light-2.webp",
@@ -784,6 +796,8 @@ window.MIWALE_SPIELE = [
       "assets/games/shop/jack-vs-the-turnip-ancestors-2.webp"
     ],
     "medien": {
+      "trailer": "assets/games/shop/jack-vs-the-turnip-ancestors-trailer.webm",
+      "poster": "assets/games/shop/jack-vs-the-turnip-ancestors-trailer.webp",
       "screens": [
         "assets/games/shop/jack-vs-the-turnip-ancestors-1.webp",
         "assets/games/shop/jack-vs-the-turnip-ancestors-2.webp",
@@ -1136,6 +1150,75 @@ window.MIWALE_SPIELE = [
           "Keine Anmeldung nötig"
         ],
         "steuerung": "Je nach Spiel: Pfeiltasten und Leertaste in der Asymptoten-Raserei, mit der Maus zielen und klicken in der Polstellen-Panik, Mausklicks im Funktions-Graffiti."
+      }
+    }
+  },
+  {
+    "id": "castle-scaremore",
+    "name": "Castle Scaremore",
+    "veroeffentlicht": "2026-09-29",
+    "geraete": [
+      "pc",
+      "handy"
+    ],
+    "status": {
+      "en": "Playable prototype",
+      "de": "Spielbarer Prototyp"
+    },
+    "spielen": "/games/castle-scaremore/index.html",
+    "bild": "assets/games/shop/castle-scaremore-trailer.webp",
+    "bilder": [
+      "assets/games/auto/castle-scaremore-1.jpg",
+      "assets/games/auto/castle-scaremore-0.jpg"
+    ],
+    "medien": {
+      "trailer": "assets/games/shop/castle-scaremore-trailer.webm",
+      "poster": "assets/games/shop/castle-scaremore-trailer.webp",
+      "screens": [
+        "assets/games/auto/castle-scaremore-1.jpg",
+        "assets/games/auto/castle-scaremore-0.jpg"
+      ]
+    },
+    "texte": {
+      "en": {
+        "kurz": "Be the ghost of the castle: jump out at the right moment, scare the visitors and turn their frights into bigger hauntings.",
+        "tags": [
+          "Idle",
+          "Timing",
+          "Incremental"
+        ],
+        "ueber": [
+          "Visitors stroll through your castle. Wait until they reach the suit of armor, then tap: the better your timing, the more Frights you earn, and perfect scares in a row build a combo.",
+          "Spend Frights on more visitors, scarier scares and new rooms. Collect cards, dress up your ghost and complete quests."
+        ],
+        "features": [
+          "Timed scares with perfect hits and combos",
+          "Different visitors, from tourists and kids to the police",
+          "Upgrades, cards, ghost outfits and quests",
+          "Several castle rooms to unlock",
+          "Playable on PC and on your phone"
+        ],
+        "steuerung": "Click, tap or press Space when a visitor reaches the armor."
+      },
+      "de": {
+        "kurz": "Sei das Schlossgespenst: Spring im richtigen Moment hervor, erschrecke die Besucher und mach aus ihrem Schrecken noch größeren Spuk.",
+        "tags": [
+          "Idle",
+          "Timing",
+          "Incremental"
+        ],
+        "ueber": [
+          "Besucher spazieren durch dein Schloss. Warte, bis sie bei der Ritterrüstung sind, und tippe dann: Je besser dein Timing, desto mehr Frights bekommst du, und perfekte Schrecken hintereinander bauen eine Combo auf.",
+          "Mit Frights kaufst du mehr Besucher, schlimmere Schrecken und neue Räume. Sammle Karten, verkleide dein Gespenst und erfülle Quests."
+        ],
+        "features": [
+          "Schrecken mit Timing, Perfect-Treffern und Combos",
+          "Verschiedene Besucher, von Touristen und Kindern bis zur Polizei",
+          "Upgrades, Karten, Gespenster-Outfits und Quests",
+          "Mehrere Schlossräume zum Freischalten",
+          "Spielbar am PC und am Handy"
+        ],
+        "steuerung": "Klicken, tippen oder Leertaste, wenn ein Besucher bei der Rüstung ist."
       }
     }
   }

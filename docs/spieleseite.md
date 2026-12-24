@@ -67,6 +67,12 @@ eigene Aufnahmen faellt die Seite auf die Bilder aus `bilder` zurueck.
 Screenshots als WebP, Trailer als VP9-WebM mit hoechstens 960×540 (siehe
 "Ladezeit").
 
+**Gameplay-Trailer.** Jedes Spiel im Katalog hat einen; `npm run check:games` bricht
+ab, wenn einer fehlt (bei automatisch aufgenommenen Spielen nur eine Warnung).
+Aufgenommen werden sie mit `node tools/trailer-aufnahme.mjs <id>`, die Szenen
+stehen in `tools/trailer-szenen.mjs`. Das Werkzeug haelt die Uhr des Spiels an und
+erfasst Bild fuer Bild, ruckelt also nie. `--probe` macht nur ein Kontaktblatt.
+
 Oben rechts fuehrt **Portfolio →** nach `/portfolio`. `/games` leitet auf `/` um.
 
 ## Bewertungen

@@ -31,6 +31,11 @@ for (const katalog of ['shop/spiele.js','shop/spiele-auto.js']) new Function('wi
 for (const spiel of window.MIWALE_SPIELE) {
   if (spiel.spielen.startsWith('/games/') && !manifest[spiel.id]) throw new Error(`Catalog starts ${spiel.spielen}, but there is no bundle for ${spiel.id}`);
   for (const bild of [spiel.bild, ...(spiel.bilder || [])]) if (!existsSync(join(site,bild))) throw new Error(`Missing image for ${spiel.id}: ${bild}`);
+  // Jedes Spiel zeigt Gameplay. Automatisch aufgenommene haben anfangs noch kein Video, das soll den Abgleich nicht stoppen.
+  const { trailer, poster } = spiel.medien || {};
+  if (!trailer && !spiel.auto) throw new Error(`No gameplay video for ${spiel.id}; see tools/trailer-aufnahme.mjs`);
+  if (!trailer) console.warn(`WARNING: no gameplay video for ${spiel.id} yet; see tools/trailer-aufnahme.mjs`);
+  for (const m of [trailer, poster]) if (m && !existsSync(join(site,m))) throw new Error(`Missing media for ${spiel.id}: ${m}`);
   for (const l of ['en','de']) if (!spiel.texte?.[l]?.kurz) throw new Error(`Missing ${l} text for ${spiel.id}`);
 }
 console.log(`${window.MIWALE_SPIELE.length} games in the catalog, all startable`);

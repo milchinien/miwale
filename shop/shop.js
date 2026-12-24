@@ -356,7 +356,7 @@
   function mediumHtml(m, klasse, autoplay) {
     if (m.typ === "video") {
       const spielt = autoplay && !WENIG_BEWEGUNG.matches && !DATEN_SPAREN;
-      return '<video class="' + klasse + '" src="' + esc(m.src) + '" poster="' + esc(m.poster) + '" muted loop playsinline preload="' + (spielt ? "auto" : "none") + '"' + (spielt ? " autoplay" : "") + ' aria-label="' + esc(t.trailer) + '"></video>';
+      return '<video class="' + klasse + '" src="' + esc(m.src) + '" poster="' + esc(m.poster) + '" muted loop playsinline preload="' + (spielt ? "auto" : "none") + '"' + (spielt ? " autoplay" : klasse === "sp-galerie__medium" ? " controls" : "") + ' aria-label="' + esc(t.trailer) + '"></video>';
     }
     return '<img class="' + klasse + '" src="' + esc(m.src) + '" alt="" loading="lazy" decoding="async">';
   }
