@@ -1,4 +1,11 @@
 {
+  "trickshot-goblins": {
+    "path": "games/trickshot-goblins/",
+    "sha256": "9a4e9fefe7aeb7e151aa372c5a4887d850aa7fc630043e6dbcf104fc695e0753",
+    "repo": null,
+    "commit": null,
+    "handy": false
+  },
   "timberline-idle": {
     "path": "games/timberline-idle/",
     "sha256": "eed0ef8fb5c33c451dcb5a019d251ae482d8dd021b52d5beb16be48c301128ec",
@@ -26,6 +33,13 @@
     "repo": null,
     "commit": null,
     "handy": true
+  },
+  "veggie-planet": {
+    "path": "games/veggie-planet/",
+    "sha256": "37d0d23f6693eba70070115b60759b14659851005405d849ca0499f0853cb202",
+    "repo": null,
+    "commit": null,
+    "handy": false
   },
   "zombie-horde": {
     "path": "games/zombie-horde/",
@@ -61,19 +75,5 @@
     "repo": "milchinien/Castle-Scaremore",
     "commit": "204dac23b8a75d0215178172796235bbfe154fb9",
     "handy": true
-  },
-  "veggie-planet": {
-    "path": "games/veggie-planet/",
-    "sha256": "37d0d23f6693eba70070115b60759b14659851005405d849ca0499f0853cb202",
-    "repo": null,
-    "commit": null,
-    "handy": false
-  },
-  "trickshot-goblins": {
-    "path": "games/trickshot-goblins/",
-    "sha256": "9a4e9fefe7aeb7e151aa372c5a4887d850aa7fc630043e6dbcf104fc695e0753",
-    "repo": null,
-    "commit": null,
-    "handy": false
   }
 }
